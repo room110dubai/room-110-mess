@@ -817,7 +817,7 @@ body.natday-home .top-logo [stroke="#1e3a8a"]{stroke:url(#uaeLogoGrad)!important
     <div class="modal-content">
       <button class="modal-close" onclick="closeModals()">&times;</button>
       <h3 style="color:#111;margin-bottom:6px">Statements</h3>
-      <p style="font-size:12px;color:#6b7280;margin-bottom:12px">Monthly statements are generated automatically once the month closes (after the 4th of the next month).</p>
+      <p style="font-size:12px;color:#6b7280;margin-bottom:12px">Monthly statements are generated automatically once the month closes (4th midnight / 5th 12:00 AM).</p>
       <div id="stmtList" style="max-height:55vh;overflow-y:auto"></div>
     </div>
   </div>
@@ -1384,12 +1384,12 @@ function countVacationDays(v) {
 }
 
 var vacMode = "new", vacEditId = null;
-var STMT_CLOSE_DAY = 4;
-function isStmtGenerated(ym) { return !!(generatedStatements && generatedStatements[ym]) && ym < todayISO().slice(0, 7); }
+var STMT_CLOSE_DAY = 5;
+function isStmtGenerated(ym) { return isStmtClosed(ym); }
 function isStmtClosed(ym) {
   var today = todayISO();
   if(ym >= today.slice(0, 7)) return false;
-  return !!(generatedStatements && generatedStatements[ym]) || today >= getNextMonthYM(ym) + "-" + pad2(STMT_CLOSE_DAY);
+  return today >= getNextMonthYM(ym) + "-" + pad2(STMT_CLOSE_DAY);
 }
 function minVacFrom() {
   var curYM = todayISO().slice(0, 7), pm = getPreviousMonthYM(curYM);
@@ -1927,8 +1927,9 @@ function renderExpensesTab() {
   if(!cur) return;
   var cName = cur.firstName || cur.name;
   populateExpensePeriodDropdown();
-  var ym = selectedExpYM, netPrev = calculatePreviousMonthOverdue(cName, ym);
+  var ym = selectedExpYM, prevClosed = isStmtClosed(getPreviousMonthYM(ym)), netPrev = prevClosed ? calculatePreviousMonthOverdue(cName, ym) : 0;
   var odState = "settled";
+  if($("expTabOverdueBox")) $("expTabOverdueBox").style.display = "flex";
   if($("expTabOverdueAmt") && $("expTabOverdueTitle")) odState = applyOverdueUI($("expTabOverdueTitle"), $("expTabOverdueAmt"), netPrev, ym);
   if($("expPayNowBtn")) $("expPayNowBtn").style.display = odState === "payable" ? "" : "none";
 
@@ -2823,7 +2824,7 @@ function render(){
   var visibleBal = isSuper() ? s.st.filter(function(m){ return Math.abs(m.net) >= 0.005; }) : s.st.filter(function(m){ return m.name === cName; });
   $("tb").innerHTML = visibleBal.length === 0 ? "<tr><td colspan='4' style='text-align:center;color:#6b7280;font-style:italic'>All balances are settled.</td></tr>" : visibleBal.map(function(m){ return "<tr><td><b>"+escHtml(m.name)+"</b></td><td>"+m.pd.toFixed(1)+"</td><td>"+m.sh.toFixed(1)+"</td><td class='"+(m.net>=0?"g":"r")+"'>"+(m.net>=0?"+":"")+m.net.toFixed(2)+"</td></tr>"; }).join("");
 
-  var currentYM = todayISO().slice(0, 7), netPrev = calculatePreviousMonthOverdue(cName, currentYM);
+  var currentYM = todayISO().slice(0, 7), prevHomeClosed = isStmtClosed(getPreviousMonthYM(currentYM)), netPrev = prevHomeClosed ? calculatePreviousMonthOverdue(cName, currentYM) : 0;
   if($("homeOverdueCard") && $("homeOverdueAmt") && $("homeOverdueTitle")) {
     $("homeOverdueCard").style.display = "flex";
     applyOverdueUI($("homeOverdueTitle"), $("homeOverdueAmt"), netPrev, currentYM);
