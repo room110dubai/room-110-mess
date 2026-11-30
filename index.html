@@ -1259,6 +1259,11 @@ function tab(n){
   $("vNotif").className = "hide"; render();
   if(n==3) {
     setupAddExpenseTabRestrictions();
+    if($("pby")) {
+      var mePby = cur.firstName || cur.name;
+      $("pby").value = mePby;
+      if(!$("pby").value && $("pby").options.length) $("pby").selectedIndex = 0;
+    }
     if($("stype")) {
       var targetSt = lastSel.stype || (isGuest() ? "c" : "a");
       $("stype").value = targetSt;
@@ -2192,7 +2197,7 @@ function buildSummaryPdf() {
   function sgnCol(n) { return Math.abs(n) < 0.005 ? GRAY : (n > 0 ? GREEN : RED); }
   var st = stats().st, byName = {};
   st.forEach(function(r){ byName[r.name] = r; });
-  var list = users.map(function(u){
+  var list = users.filter(function(u){ return u.r !== "superadmin"; }).map(function(u){
     var r = byName[u.firstName || u.name] || { pd: 0, sh: 0, adj: 0, net: 0 };
     return { mid: u.mid || "-", name: ((u.firstName || u.name) + " " + (u.lastName || "")).trim(), role: roleLabel(u.r), active: u.active !== false, pd: r.pd, sh: r.sh, adj: r.adj, net: r.net };
   }).filter(function(r){ return r.active || Math.abs(r.pd) + Math.abs(r.sh) + Math.abs(r.adj) > 0.004; })
@@ -2643,6 +2648,7 @@ function addExImpl(e){
   lastSel = {desc:d, vendor:vendor, pby:pb, stype:st};
   safeSetItem("r110_last", JSON.stringify(lastSel));
   $("amt").value = ""; $("expNote").value = ""; $("expDate").value = todayISO();
+  if($("pby")) { $("pby").value = cName; if(!$("pby").value && $("pby").options.length) $("pby").selectedIndex = 0; }
   selectedExpYM = dateVal.slice(0, 7);
   save(true);
   tab(2);
@@ -2650,7 +2656,7 @@ function addExImpl(e){
 
 function applyLastSelections(){
   function setIf(id, v) { var el = $(id); if(!el || !v) return; for(var i = 0; i < el.options.length; i++) if(el.options[i].value === v) { el.value = v; return; } }
-  setIf("desc", lastSel.desc); setIf("expVendor", lastSel.vendor); setIf("pby", lastSel.pby); setIf("stype", lastSel.stype);
+  setIf("desc", lastSel.desc); setIf("expVendor", lastSel.vendor); setIf("stype", lastSel.stype);
   onSplitTypeChange();
 }
 
