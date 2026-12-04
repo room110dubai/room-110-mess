@@ -1326,6 +1326,7 @@ function loadCloudData(isManual){
       var fresh = users.find(function(x){ return x.u === cur.u; });
       if(fresh) { if(fresh.active === false) logout(); else { cur = fresh; cur.lastActive = Date.now(); } }
     }
+    if(migrateOrphanName("Harikrishnan", "Hari")) { addedSuper = true; pwMig = true; }
     setCloudStatus('live'); applyTheme(); checkSuperAdminWelcome(); render();
     if(addedSuper && Date.now() - lastSuperSave > 15000) { lastSuperSave = Date.now(); save(pwMig); }
     if(readLost) scheduleReadSync();
@@ -2067,23 +2068,64 @@ function buildEqualSplits(a, al, pb) {
   return splits;
 }
 
+function sameName(a, b) {
+  return String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+}
+function hasUserSplit(x, uName) {
+  if(x.splits) {
+    if(x.splits[uName] !== undefined) return true;
+    return Object.keys(x.splits).some(function(k){ return sameName(k, uName); });
+  }
+  return !!(x.al && x.al.some(function(k){ return sameName(k, uName); }));
+}
 function getUserShare(x, uName) {
-  if(x.splits && x.splits[uName] !== undefined) return Number(x.splits[uName]);
-  if(x.al && x.al.indexOf(uName) > -1) return Number(x.amt) / x.al.length;
+  if(x.splits) {
+    if(x.splits[uName] !== undefined) return Number(x.splits[uName]);
+    var sk = Object.keys(x.splits).find(function(k){ return sameName(k, uName); });
+    if(sk !== undefined) return Number(x.splits[sk]);
+  }
+  if(x.al && x.al.some(function(k){ return sameName(k, uName); })) return Number(x.amt) / x.al.length;
   return 0;
+}
+function renameMemberRefs(oldN, newN) {
+  if(!oldN || !newN || oldN === newN) return;
+  exps.forEach(function(x){
+    if(sameName(x.pb, oldN)) x.pb = newN;
+    if(sameName(x.by, oldN)) x.by = newN;
+    if(Array.isArray(x.al)) x.al = x.al.map(function(k){ return sameName(k, oldN) ? newN : k; });
+    if(x.splits) {
+      Object.keys(x.splits).forEach(function(k){
+        if(k !== newN && sameName(k, oldN)) { x.splits[newN] = (x.splits[newN] || 0) + Number(x.splits[k] || 0); delete x.splits[k]; }
+      });
+    }
+  });
+  payments.forEach(function(p){ if(sameName(p.from, oldN)) p.from = newN; if(sameName(p.to, oldN)) p.to = newN; });
+  groups.forEach(function(g){ if(Array.isArray(g.members)) g.members = g.members.map(function(k){ return sameName(k, oldN) ? newN : k; }); if(sameName(g.owner, oldN)) g.owner = newN; });
+  notifications.forEach(function(n){ if(sameName(n.targetUser, oldN)) n.targetUser = newN; });
+}
+function migrateOrphanName(oldN, newN) {
+  var hasNew = users.some(function(u){ return sameName(memberName(u), newN); });
+  var hasOld = users.some(function(u){ return sameName(memberName(u), oldN); });
+  if(!hasNew || hasOld) return false;
+  var dirty = exps.some(function(x){ return sameName(x.pb, oldN) || sameName(x.by, oldN) || hasUserSplit(x, oldN); }) ||
+    payments.some(function(p){ return sameName(p.from, oldN) || sameName(p.to, oldN); }) ||
+    groups.some(function(g){ return (g.members && g.members.some(function(k){ return sameName(k, oldN); })) || sameName(g.owner, oldN); });
+  if(!dirty) return false;
+  renameMemberRefs(oldN, newN);
+  return true;
 }
 
 function calculatePreviousMonthOverdue(cName, ym) {
   var pr = periodRange(getPreviousMonthYM(ym)), opening = 0, purchases = 0, expenses = 0, paySum = 0;
   exps.forEach(function(x){
-    var d = expDate(x), paid = x.pb == cName ? Number(x.amt) : 0, share = getUserShare(x, cName);
+    var d = expDate(x), paid = sameName(x.pb, cName) ? Number(x.amt) : 0, share = getUserShare(x, cName);
     if(!paid && !share) return;
     if(d < pr.start) opening += paid - share;
     else if(d <= pr.end) { purchases += paid; expenses += share; }
   });
   payments.forEach(function(p){
-    if(!p.verified || (p.from != cName && p.to != cName)) return;
-    var eff = (p.from == cName ? Number(p.amt) : 0) - (p.to == cName ? Number(p.amt) : 0);
+    if(!p.verified || (!sameName(p.from, cName) && !sameName(p.to, cName))) return;
+    var eff = (sameName(p.from, cName) ? Number(p.amt) : 0) - (sameName(p.to, cName) ? Number(p.amt) : 0);
     if(p.date < pr.start) opening += eff;
     else if(p.date <= pr.end) paySum += eff;
     else if(ym === todayISO().slice(0, 7) && p.date <= todayISO()) paySum += eff;
@@ -2145,13 +2187,13 @@ function renderExpensesTab() {
   var entries = [], purchTotal = 0, shareTotal = 0, purchCnt = 0, shareCnt = 0;
   exps.forEach(function(x){
     if(expDate(x).slice(0, 7) !== ym) return;
-    var mine = x.pb == cName, inSplit = x.splits ? (x.splits[cName] !== undefined) : (x.al && x.al.indexOf(cName) > -1);
+    var mine = sameName(x.pb, cName), inSplit = hasUserSplit(x, cName);
     var share = getUserShare(x, cName);
     if(mine) { purchTotal += Number(x.amt); purchCnt++; }
-    if(inSplit || (x.splits && x.splits[cName] > 0)) { shareTotal += share; shareCnt++; }
+    if(inSplit || share > 0) { shareTotal += share; shareCnt++; }
     if(expView === "all") { entries.push({ x: x, kind: "bill", amt: Number(x.amt), ord: 0 }); return; }
     if(mine && expView !== "expenses") entries.push({ x: x, kind: "purchase", amt: Number(x.amt), ord: 0 });
-    if((inSplit || (x.splits && x.splits[cName] > 0)) && expView !== "purchases") entries.push({ x: x, kind: "expense", amt: share, ord: 1 });
+    if((inSplit || share > 0) && expView !== "purchases") entries.push({ x: x, kind: "expense", amt: share, ord: 1 });
   });
   $("expPurchAmt").innerText = "AED " + money(purchTotal);
   $("expPurchCnt").innerText = purchCnt + (purchCnt === 1 ? " bill" : " bills") + " paid by me";
@@ -2180,10 +2222,10 @@ function renderExpensesTab() {
   });
   $("expList").innerHTML = html || '<div style="font-size:13px;color:#6b7280;font-style:italic;padding:14px 0">Nothing recorded in this period.</div>';
 
-  var myPays = payments.filter(function(p){ return p.verified && (p.from == cName || p.to == cName) && p.date.slice(0, 7) === ym; }).sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+  var myPays = payments.filter(function(p){ return p.verified && (sameName(p.from, cName) || sameName(p.to, cName)) && p.date.slice(0, 7) === ym; }).sort(function(a, b){ return a.date < b.date ? 1 : -1; });
   $("payListCard").className = myPays.length ? "card" : "card hide";
   $("payList").innerHTML = myPays.map(function(p){
-    var sent = p.from == cName;
+    var sent = sameName(p.from, cName);
     return '<div class="exp-row"><div><div class="exp-row-title">' + (sent ? 'Paid to ' + escHtml(p.to) : 'Received from ' + escHtml(p.from)) + ' (Verified)</div><div class="exp-row-sub">' + fmtDate(p.date) + '</div></div><div style="display:flex;align-items:center;gap:6px"><div class="exp-row-amt" style="color:' + (sent ? '#dc2626' : '#059669') + '">' + (sent ? '-' : '+') + 'AED ' + money(p.amt) + '</div>' + ((sent || isSuper()) ? '<button class="btn btn-s" style="background:#6b7280;padding:5px 9px" onclick="delPay(' + p.id + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</div></div>';
   }).join('');
 }
@@ -2306,16 +2348,16 @@ function buildStatementPdf(ym) {
   refreshEtisalatAccruals();
   var cName = cur.firstName || cur.name, pr = periodRange(ym), opening = 0, purchases = 0, expenses = 0, paySum = 0, rows = [];
   exps.forEach(function(x){
-    var d = expDate(x), paid = x.pb == cName ? Number(x.amt) : 0, share = getUserShare(x, cName);
+    var d = expDate(x), paid = sameName(x.pb, cName) ? Number(x.amt) : 0, share = getUserShare(x, cName);
     if(!paid && !share) return;
     if(d < pr.start) opening += paid - share;
     else if(d <= pr.end) { purchases += paid; expenses += share; rows.push({ d: d, id: Number(x.id), desc: x.desc + (x.vendor ? " - " + x.vendor : "") + (x.note ? " | " + x.note : ""), by: x.pb, purch: paid, exp: share, pay: 0, eff: paid - share }); }
   });
   payments.forEach(function(p){
-    if(!p.verified || (p.from != cName && p.to != cName)) return;
-    var eff = (p.from == cName ? Number(p.amt) : 0) - (p.to == cName ? Number(p.amt) : 0);
+    if(!p.verified || (!sameName(p.from, cName) && !sameName(p.to, cName))) return;
+    var eff = (sameName(p.from, cName) ? Number(p.amt) : 0) - (sameName(p.to, cName) ? Number(p.amt) : 0);
     if(p.date < pr.start) opening += eff;
-    else if(p.date <= pr.end) { paySum += eff; rows.push({ d: p.date, id: Number(p.id), desc: p.from == cName ? "Payment to " + p.to : "Payment from " + p.from, by: p.from, purch: 0, exp: 0, pay: eff, eff: eff }); }
+    else if(p.date <= pr.end) { paySum += eff; rows.push({ d: p.date, id: Number(p.id), desc: sameName(p.from, cName) ? "Payment to " + p.to : "Payment from " + p.from, by: p.from, purch: 0, exp: 0, pay: eff, eff: eff }); }
   });
   rows.sort(function(a, b){ return a.d < b.d ? -1 : (a.d > b.d ? 1 : a.id - b.id); });
   var closing = opening + purchases - expenses + paySum;
@@ -2412,14 +2454,14 @@ function buildSummaryPdf(ym) {
   var list = users.filter(function(u){ return u.r !== "superadmin"; }).map(function(u){
     var uName = u.firstName || u.name, op = 0, pd = 0, sh = 0, adj = 0;
     exps.forEach(function(x){
-      var d = expDate(x), paid = x.pb == uName ? Number(x.amt) : 0, share = getUserShare(x, uName);
+      var d = expDate(x), paid = sameName(x.pb, uName) ? Number(x.amt) : 0, share = getUserShare(x, uName);
       if(!paid && !share) return;
       if(d < pr.start) op += paid - share;
       else if(d <= pr.end) { pd += paid; sh += share; }
     });
     verifiedPays.forEach(function(p){
-      if(p.from != uName && p.to != uName) return;
-      var eff = (p.from == uName ? Number(p.amt) : 0) - (p.to == uName ? Number(p.amt) : 0);
+      if(!sameName(p.from, uName) && !sameName(p.to, uName)) return;
+      var eff = (sameName(p.from, uName) ? Number(p.amt) : 0) - (sameName(p.to, uName) ? Number(p.amt) : 0);
       if(p.date < pr.start) op += eff;
       else if(p.date <= pr.end) adj += eff;
     });
@@ -2806,8 +2848,10 @@ function saveEditedUser(e){
     if(user.r === "superadmin" && (r !== "superadmin" || !targetActive) && users.filter(function(x){ return x.r === "superadmin" && x.active !== false; }).length <= 1) return alert("At least one active Super Admin is required.");
     var rawPh = $("eUPhone").value.trim(), ph = rawPh ? normalizeUaePhone(rawPh) : "";
     if(ph === null) return alert("Enter a valid UAE number (e.g. 05XXXXXXXX or +9715XXXXXXXX).");
+    var oldFn = user.firstName || user.name;
     user.joinDate = $("eUJoin").value || ""; user.phone = ph;
-    user.firstName = fn; user.lastName = ln; user.name = fn; user.u = u; if(p) setPassword(user, p, user.id !== cur.id); user.r = r; user.mess = $("eUMess").checked; user.active = targetActive;
+    user.firstName = fn; user.lastName = ln; user.name = fn; user.u = u;
+    if(oldFn && fn && oldFn !== fn) renameMemberRefs(oldFn, fn); if(p) setPassword(user, p, user.id !== cur.id); user.r = r; user.mess = $("eUMess").checked; user.active = targetActive;
     closeModals(); save(true);
   }
 }
@@ -2971,8 +3015,10 @@ function updateProfile(e){
   if(users.some(function(x){ return (x.firstName || x.name || "").toLowerCase() === newFn.toLowerCase() && x.id !== cur.id; })) return alert("A user with this first name already exists!");
   var myPh = normalizeUaePhone($("editPhone").value);
   if(!myPh) return alert("Enter a valid UAE number (e.g. 05XXXXXXXX or +9715XXXXXXXX).");
+  var oldProfFn = cur.firstName || cur.name;
   cur.phone = myPh;
-  cur.firstName = newFn; cur.lastName = newLn; cur.name = newFn; if(newPass) setPassword(cur, newPass, false);
+  cur.firstName = newFn; cur.lastName = newLn; cur.name = newFn;
+  if(oldProfFn && newFn && oldProfFn !== newFn) renameMemberRefs(oldProfFn, newFn); if(newPass) setPassword(cur, newPass, false);
 
   if(fileInput.files && fileInput.files[0]){
     var reader = new FileReader();
@@ -2999,9 +3045,9 @@ function stats(){
   var verifiedPayments = payments.filter(function(p){ return p.verified; });
   var st = users.map(function(u){
     var uName = u.firstName || u.name;
-    var pd = exps.filter(function(x){ return x.pb == uName; }).reduce(function(s,x){ return s + Number(x.amt); }, 0);
+    var pd = exps.filter(function(x){ return sameName(x.pb, uName); }).reduce(function(s,x){ return s + Number(x.amt); }, 0);
     var sh = exps.reduce(function(s,x){ return s + getUserShare(x, uName); }, 0);
-    var adj = verifiedPayments.reduce(function(s,p){ return s + (p.from == uName ? Number(p.amt) : 0) - (p.to == uName ? Number(p.amt) : 0); }, 0);
+    var adj = verifiedPayments.reduce(function(s,p){ return s + (sameName(p.from, uName) ? Number(p.amt) : 0) - (sameName(p.to, uName) ? Number(p.amt) : 0); }, 0);
     return {name:uName, pd:pd, sh:sh, adj:adj, net:pd-sh+adj};
   });
   return {tot:tot, st:st};
@@ -3055,8 +3101,8 @@ function render(){
   }
 
   var monthExps = exps.filter(function(x){ return expDate(x).slice(0, 7) === currentYM; });
-  var myPurchases = monthExps.reduce(function(t,x){ return x.pb == cName ? t + Number(x.amt) : t; }, 0);
-  var forMe = monthExps.reduce(function(t,x){ return x.pb != cName ? t + getUserShare(x, cName) : t; }, 0);
+  var myPurchases = monthExps.reduce(function(t,x){ return sameName(x.pb, cName) ? t + Number(x.amt) : t; }, 0);
+  var forMe = monthExps.reduce(function(t,x){ return !sameName(x.pb, cName) ? t + getUserShare(x, cName) : t; }, 0);
   var myShareTotal = monthExps.reduce(function(t,x){ return t + getUserShare(x, cName); }, 0);
   $("dashMonthLabel").innerText = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   $("dashPaid").innerText = "AED " + myPurchases.toFixed(2);
