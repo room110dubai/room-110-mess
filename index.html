@@ -589,6 +589,7 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
         </div>
         <div style="display:flex;gap:8px;margin-top:8px">
           <button id="expSumBtn" class="btn btn-s hide" style="flex:1;margin:0;background:#1e3a8a" onclick="openSummaryReport(selectedExpYM)"><i class="fa-solid fa-scale-balanced"></i> Summary Report</button>
+          <button id="expSendStmtBtn" class="btn btn-s hide" style="flex:1;margin:0;background:#d97706" onclick="sendMonthlyStatementsNow(selectedExpYM)"><i class="fa-solid fa-paper-plane"></i> Send Statements</button>
         </div>
         <div style="display:flex;justify-content:flex-end;align-items:center;margin-top:10px">
           <button id="expAllBtn" class="hide" style="background:none;border:none;color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;padding:0" onclick="setExpView('all')">Super Admin: everyone's expenses</button>
@@ -613,6 +614,7 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
       <form id="addExpForm" novalidate onsubmit="addEx(event)">
         <label>Amount (AED)</label><input id="amt" type="number" step="any" inputmode="decimal" placeholder="0.00" oninput="onAmountInput()">
         <label>Date</label><input id="expDate" type="date" onchange="onExpenseDateChange()" style="height:46px;padding:10px 12px">
+        <div id="expDateClosedWarn" class="hide" style="background:#fee2e2;border:1px solid #fecaca;color:#dc2626;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:700;margin-top:6px"></div>
         <label>Items / Category</label><select id="desc" style="margin-bottom:6px"></select>
         <label style="display:flex;justify-content:space-between;align-items:center">Vendor <button type="button" style="background:none;border:none;color:#2563eb;font-size:12px;font-weight:700;cursor:pointer;padding:0" onclick="openQuickVendor()">+ New vendor</button></label><select id="expVendor"></select>
         <label>Description</label><textarea id="expNote" rows="1" placeholder="Optional note (e.g. weekly vegetables)"></textarea>
@@ -1327,7 +1329,7 @@ function loadCloudData(isManual){
       if(fresh) { if(fresh.active === false) logout(); else { cur = fresh; cur.lastActive = Date.now(); } }
     }
     if(migrateOrphanName("Harikrishnan", "Hari")) { addedSuper = true; pwMig = true; }
-    setCloudStatus('live'); applyTheme(); checkSuperAdminWelcome(); render();
+    setCloudStatus('live'); applyTheme(); checkSuperAdminWelcome(); render(); runAutoStatementAndReminders();
     if(addedSuper && Date.now() - lastSuperSave > 15000) { lastSuperSave = Date.now(); save(pwMig); }
     if(readLost) scheduleReadSync();
   }).catch(function(){ setCloudStatus('error'); });
@@ -1398,7 +1400,7 @@ function login(e){
 function openDashboard(){
   $("loginBox").className = "hide"; $("loginFooter").className = "hide"; $("appBox").className = "";
   document.body.style.background = "#f8fafc"; document.body.style.justifyContent = "flex-start"; document.body.style.padding = "0";
-  applyTheme(); updateDateTime(); checkSuperAdminWelcome(); pingUserActivity(false); tab(1); applyLastSelections();
+  applyTheme(); updateDateTime(); checkSuperAdminWelcome(); pingUserActivity(false); tab(1); applyLastSelections(); runAutoStatementAndReminders();
   if(cur && cur.mustChange) openForcePasswordModal();
 }
 
@@ -1439,12 +1441,23 @@ function tab(n){
   }
 }
 
+function checkExpenseDateClosed() {
+  var dVal = ($("expDate") && $("expDate").value) || todayISO(), dYM = dVal.slice(0, 7), closed = isStmtClosed(dYM);
+  var w = $("expDateClosedWarn"), btn = $("saveExpBtn");
+  if(w) {
+    w.className = closed ? "" : "hide";
+    if(closed) w.innerHTML = '<i class="fa-solid fa-lock"></i> Statement for ' + monthLabel(dYM) + ' is already generated. You cannot add expenses for this closed period.';
+  }
+  if(btn) btn.disabled = isLandlord() || closed;
+  return closed;
+}
 function setupAddExpenseTabRestrictions() {
   var banner = $("landlordRestrictedBanner"), form = $("addExpForm"), btn = $("saveExpBtn");
   if(!form || !banner || !btn) return;
   var lock = isLandlord();
-  banner.className = lock ? "" : "hide"; btn.disabled = lock;
+  banner.className = lock ? "" : "hide";
   form.querySelectorAll("input, select, textarea").forEach(function(inp){ inp.disabled = lock; });
+  checkExpenseDateClosed();
 }
 
 function openNotifications() {
@@ -2036,6 +2049,7 @@ function onSplitTypeChange() {
 }
 function onAmountInput() { if($("stype") && $("stype").value === "custom") validateCustomSplitTotal(); }
 function onExpenseDateChange() {
+  checkExpenseDateClosed();
   var stEl = $("stype");
   if(!stEl || stEl.value === "custom" || stEl.value === "c") return;
   var sp = getSplitMembers($("expDate") ? $("expDate").value : todayISO()), cbox = $("cbox");
@@ -2133,6 +2147,89 @@ function calculatePreviousMonthOverdue(cName, ym) {
   return opening + purchases - expenses + paySum;
 }
 
+function sendMonthlyStatementsNow(ym) {
+  if(!isSuper()) return;
+  ym = ym || getPreviousMonthYM(todayISO().slice(0, 7));
+  if(!confirm("Send " + monthLabel(ym) + " statement PDFs to all members and post summary to Room 110 group?")) return;
+  if(!generatedStatements) generatedStatements = {};
+  delete generatedStatements["sent_" + ym];
+  var pr = periodRange(ym), curYM = todayISO().slice(0, 7), verifiedPays = payments.filter(function(p){ return p.verified; }), lines = [], mLabel = monthLabel(ym);
+  generatedStatements[ym] = true; generatedStatements["sent_" + ym] = true;
+  users.filter(function(u){ return u.r !== "superadmin" && u.active !== false; }).forEach(function(u){
+    var uName = memberName(u), op = 0, pd = 0, sh = 0, adj = 0;
+    exps.forEach(function(x){
+      var d = expDate(x), paid = sameName(x.pb, uName) ? Number(x.amt) : 0, share = getUserShare(x, uName);
+      if(!paid && !share) return;
+      if(d < pr.start) op += paid - share; else if(d <= pr.end) { pd += paid; sh += share; }
+    });
+    verifiedPays.forEach(function(p){
+      if(!sameName(p.from, uName) && !sameName(p.to, uName)) return;
+      var eff = (sameName(p.from, uName) ? Number(p.amt) : 0) - (sameName(p.to, uName) ? Number(p.amt) : 0);
+      if(p.date < pr.start) op += eff; else if(p.date <= pr.end) adj += eff;
+    });
+    var bal = op + pd - sh + adj;
+    if(Math.abs(op) + Math.abs(pd) + Math.abs(sh) + Math.abs(adj) > 0.004) {
+      var stTxt = Math.abs(bal) < 0.005 ? "Settled" : (bal < 0 ? "Pays AED " + money(Math.abs(bal)) : "Gets +AED " + money(bal));
+      lines.push("• " + uName + ": " + stTxt);
+      var dmText = "📄 <b>" + escHtml(mLabel) + " Statement Generated</b><br>Opening: AED " + money(op) + " | Purchases: AED " + money(pd) + " | Expense: AED " + money(sh) + "<br><b>Closing Balance: " + (bal < -0.004 ? "-" : "") + "AED " + money(Math.abs(bal)) + " (" + (Math.abs(bal) < 0.005 ? "Settled" : (bal < 0 ? "Payable by " + fmtDate(getNextMonthYM(ym) + "-15") : "Receivable")) + ")</b><br><button type=\"button\" class=\"btn btn-s\" style=\"margin-top:6px;background:#dc2626;color:#fff;padding:5px 10px\" onclick=\"openStatement('" + ym + "')\"><i class=\"fa-solid fa-file-pdf\"></i> Open " + escHtml(mLabel) + " Statement PDF</button>";
+      msgs.push({ id: Math.floor(Date.now() + Math.random() * 10000), sender: "Super", target: uName, text: dmText, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: true, delivered: true, isRead: false, reactions: {} });
+      notifications.unshift({ id: Math.floor(Date.now() + Math.random() * 10000), targetUser: uName, title: mLabel + " Statement Ready", body: "Your " + mLabel + " statement is generated (" + stTxt + ").", type: "statement", meta: { ym: ym }, time: Date.now(), read: false });
+    }
+  });
+  if(lines.length) {
+    var grpText = "📊 <b>" + escHtml(mLabel) + " STATEMENT SUMMARY</b><br>" + lines.map(escHtml).join("<br>") + "<br>Please settle dues by " + fmtDate(getNextMonthYM(ym) + "-15") + ".";
+    msgs.push({ id: Math.floor(Date.now() + Math.random() * 10000), sender: "Super Admin", target: "group_room110", text: grpText, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: true, delivered: true, isRead: false, reactions: {} });
+  }
+  save(true);
+  alert(mLabel + " statements & group summary sent!");
+}
+function runAutoStatementAndReminders() {
+  if(!cur || !exps.length) return;
+  var today = todayISO(), curYM = today.slice(0, 7), pm = getPreviousMonthYM(curYM);
+  if(!isStmtClosed(pm)) return;
+  if(!generatedStatements) generatedStatements = {};
+  var changed = false, pr = periodRange(pm), verifiedPays = payments.filter(function(p){ return p.verified; });
+  if(!generatedStatements["sent_" + pm]) {
+    generatedStatements[pm] = true; generatedStatements["sent_" + pm] = true; changed = true;
+    var lines = [], mLabel = monthLabel(pm);
+    users.filter(function(u){ return u.r !== "superadmin" && u.active !== false; }).forEach(function(u){
+      var uName = memberName(u), op = 0, pd = 0, sh = 0, adj = 0;
+      exps.forEach(function(x){
+        var d = expDate(x), paid = sameName(x.pb, uName) ? Number(x.amt) : 0, share = getUserShare(x, uName);
+        if(!paid && !share) return;
+        if(d < pr.start) op += paid - share; else if(d <= pr.end) { pd += paid; sh += share; }
+      });
+      verifiedPays.forEach(function(p){
+        if(!sameName(p.from, uName) && !sameName(p.to, uName)) return;
+        var eff = (sameName(p.from, uName) ? Number(p.amt) : 0) - (sameName(p.to, uName) ? Number(p.amt) : 0);
+        if(p.date < pr.start) op += eff; else if(p.date <= pr.end) adj += eff;
+      });
+      var bal = op + pd - sh + adj;
+      if(Math.abs(op) + Math.abs(pd) + Math.abs(sh) + Math.abs(adj) > 0.004) {
+        var stTxt = Math.abs(bal) < 0.005 ? "Settled" : (bal < 0 ? "Pays AED " + money(Math.abs(bal)) : "Gets +AED " + money(bal));
+        lines.push("• " + uName + ": " + stTxt);
+        var dmText = "📄 <b>" + escHtml(mLabel) + " Statement Generated</b><br>Opening: AED " + money(op) + " | Purchases: AED " + money(pd) + " | Expense: AED " + money(sh) + "<br><b>Closing Balance: " + (bal < -0.004 ? "-" : "") + "AED " + money(Math.abs(bal)) + " (" + (Math.abs(bal) < 0.005 ? "Settled" : (bal < 0 ? "Payable by " + fmtDate(curYM + "-15") : "Receivable")) + ")</b><br><button type=\"button\" class=\"btn btn-s\" style=\"margin-top:6px;background:#dc2626;color:#fff;padding:5px 10px\" onclick=\"openStatement('" + pm + "')\"><i class=\"fa-solid fa-file-pdf\"></i> Open " + escHtml(mLabel) + " Statement PDF</button>";
+        msgs.push({ id: Math.floor(Date.now() + Math.random() * 10000), sender: "Super", target: uName, text: dmText, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: true, delivered: true, isRead: false, reactions: {} });
+        notifications.unshift({ id: Math.floor(Date.now() + Math.random() * 10000), targetUser: uName, title: mLabel + " Statement Ready", body: "Your " + mLabel + " statement is generated (" + stTxt + ").", type: "statement", meta: { ym: pm }, time: Date.now(), read: false });
+      }
+    });
+    if(lines.length) {
+      var grpText = "📊 <b>" + escHtml(mLabel) + " STATEMENT SUMMARY</b><br>" + lines.map(escHtml).join("<br>") + "<br>Please settle dues by " + fmtDate(curYM + "-15") + ".";
+      msgs.push({ id: Math.floor(Date.now() + Math.random() * 10000), sender: "Super Admin", target: "group_room110", text: grpText, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: true, delivered: true, isRead: false, reactions: {} });
+    }
+  }
+  if(!generatedStatements["rem_" + today]) {
+    generatedStatements["rem_" + today] = true; changed = true;
+    users.filter(function(u){ return u.r !== "superadmin" && u.active !== false; }).forEach(function(u){
+      var uName = memberName(u), due = calculatePreviousMonthOverdue(uName, curYM);
+      if(due < -0.004) {
+        var remTxt = "⏰ <b>Daily Outstanding Reminder</b><br>You have an outstanding balance of <b>AED " + money(Math.abs(due)) + "</b>" + (today <= curYM + "-15" ? " (due by " + fmtDate(curYM + "-15") + ")" : " (overdue)") + ".<br><button type=\"button\" class=\"btn btn-s\" style=\"margin-top:6px;background:#059669;color:#fff;padding:5px 10px\" onclick=\"openPaymentModal()\"><i class=\"fa-solid fa-money-bill-transfer\"></i> Pay Now</button>";
+        msgs.push({ id: Math.floor(Date.now() + Math.random() * 10000), sender: "Super", target: uName, text: remTxt, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: true, delivered: true, isRead: false, reactions: {} });
+      }
+    });
+  }
+  if(changed) save(true);
+}
 function broadcastStatementReminder() {
   if(!isSuper()) return;
   var s = stats(), reminderText = "📊 *MONTHLY STATEMENT & PAYMENT REMINDER*\nTotal Room Spend: AED " + s.tot.toFixed(2) + "\n";
@@ -2201,7 +2298,7 @@ function renderExpensesTab() {
   $("expShareCnt").innerText = shareCnt + (shareCnt === 1 ? " share" : " shares");
 
   if(expView === "all" && !isSuper()) { expView = "mine"; return renderExpensesTab(); }
-  $("expAllBtn").className = isSuper() ? "" : "hide"; $("expSumBtn").className = isSuper() ? "btn btn-s" : "btn btn-s hide";
+  $("expAllBtn").className = isSuper() ? "" : "hide"; $("expSumBtn").className = isSuper() ? "btn btn-s" : "btn btn-s hide"; if($("expSendStmtBtn")) $("expSendStmtBtn").className = isSuper() ? "btn btn-s" : "btn btn-s hide";
   $("tilePurch").className = "exp-tile" + (expView === "purchases" ? " active" : "");
   $("tileExp").className = "exp-tile" + (expView === "expenses" ? " active" : "");
   var titles = { mine: "Your activity (" + MONTHS[Number(ym.slice(5,7))-1] + " " + ym.slice(0,4) + ")", purchases: "Purchases only", expenses: "Expenses only", all: "Everyone's expenses (Super Admin)" };
@@ -2871,6 +2968,7 @@ function addExImpl(e){
   if(!pb) return alert("Please select who paid in 'Paid By'.");
   var dateVal = $("expDate").value || todayISO();
   if(dateVal > todayISO()) return alert("Expenses cannot be dated in the future.");
+  if(isStmtClosed(dateVal.slice(0, 7))) return alert("Statement for " + monthLabel(dateVal.slice(0, 7)) + " is already generated. Expenses cannot be added for a closed period.");
   var vendor = $("expVendor").value || "";
   var note = $("expNote").value.trim();
   var st = ($("stype") && $("stype").value) ? $("stype").value : (isGuest() ? "c" : "a");
