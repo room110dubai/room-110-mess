@@ -2349,6 +2349,7 @@ function verifyPaymentRequest(paymentId, approved, notifId) {
     if(p.to !== cName && !isSuper() && !isLandlord()) return alert("Only the payment recipient can verify or reject this transaction.");
     if(approved) {
       p.verified = true;
+      msgs.push({ id: Math.floor(Date.now() + Math.random() * 10000), sender: "Super Admin", target: "group_room110", text: "✅ <b>Payment Approved</b><br>" + escHtml(p.from) + " paid <b>AED " + money(p.amt) + "</b> to " + escHtml(p.to) + " (verified by " + escHtml(cName) + ").", timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: true, delivered: true, isRead: false, reactions: {} });
       addNotification(p.from, "Payment Approved", cur.firstName + " verified and approved your payment of AED " + money(p.amt) + ".", "payment_verified", null, true);
       alert("Payment approved successfully!");
     } else {
