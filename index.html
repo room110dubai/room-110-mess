@@ -1199,7 +1199,7 @@ payments.forEach(function(p){ if(p.verified === undefined) p.verified = true; })
 
 var expView = "mine", selectedExpYM = todayISO().slice(0, 7);
 var lastSel = safeParse("r110_last", {});
-var lastSuperSave = 0, lastLocalSaveTime = 0, lastCloudChars = 0, lastCloudFetch = 0;
+var lastSuperSave = 0, lastLocalSaveTime = 0, lastCloudChars = 0, lastCloudFetch = 0, hasLoadedCloud = false, deletedExpIds = {}, deletedPayIds = {};
 ensureSuperAdmin();
 
 var sid = localStorage.getItem("r110_saved_uid"); try { sid = sid || sessionStorage.getItem("r110_sess_uid"); } catch(err) {}
@@ -1280,7 +1280,7 @@ function loadCloudData(isManual){
   setCloudStatus('syncing');
   if(!isManual && lastCloudChars > 1500000 && Date.now() - lastCloudFetch < 20000) return;
   fetch(CLOUD_URL).then(function(res){ return res.text(); }).then(function(txt){
-    lastCloudChars = txt.length; lastCloudFetch = Date.now(); var data = JSON.parse(txt);
+    lastCloudChars = txt.length; lastCloudFetch = Date.now(); var data = JSON.parse(txt); hasLoadedCloud = true;
     if (!isManual && (Date.now() - lastLocalSaveTime < 15000)) return;
     var addedSuper = false, pwMig = false, readLost = false;
     if(data && data.users && data.users.length) {
@@ -1363,10 +1363,40 @@ function save(syncToCloud){
   try { render(); } catch(err) { console.error("Render error", err); }
   if(syncToCloud && CLOUD_URL){
     setCloudStatus('syncing');
-    fetch(CLOUD_URL, {
-      method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify({users: users, exps: exps, utilities: utilities, generatedStatements: generatedStatements, msgs: msgs, notifications: notifications, categories: categories, emergencyContacts: emergencyContacts, groups: groups, vendors: vendors, payments: payments})
-    }).then(function(){ setCloudStatus('saved'); }).catch(function(){ setCloudStatus('error'); });
+    var postCloud = function() {
+      lastLocalSaveTime = Date.now();
+      return fetch(CLOUD_URL, {
+        method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain;charset=utf-8"},
+        body: JSON.stringify({users: users, exps: exps, utilities: utilities, generatedStatements: generatedStatements, msgs: msgs, notifications: notifications, categories: categories, emergencyContacts: emergencyContacts, groups: groups, vendors: vendors, payments: payments})
+      });
+    };
+    fetch(CLOUD_URL).then(function(r){ return r.text(); }).then(function(txt){
+      try {
+        var cd = JSON.parse(txt);
+        if(cd && Array.isArray(cd.exps)) {
+          var exIds = {}; exps.forEach(function(x){ exIds[String(x.id)] = true; });
+          var extraE = cd.exps.filter(function(cx){ return !exIds[String(cx.id)] && !deletedExpIds[String(cx.id)]; });
+          if(extraE.length) { exps = exps.concat(extraE); safeSetItem("r110_e", JSON.stringify(expsForLocal())); }
+        }
+        if(cd && Array.isArray(cd.payments)) {
+          var pIds = {}; payments.forEach(function(p){ pIds[String(p.id)] = true; });
+          var extraP = cd.payments.filter(function(cp){ return !pIds[String(cp.id)] && !deletedPayIds[String(cp.id)]; });
+          if(extraP.length) { payments = payments.concat(extraP); safeSetItem("r110_pay", JSON.stringify(payments)); }
+        }
+        if(cd && Array.isArray(cd.msgs)) {
+          var mIds = {}; msgs.forEach(function(m){ mIds[String(m.id)] = true; });
+          var extraM = cd.msgs.filter(function(cm){ return !mIds[String(cm.id)]; });
+          if(extraM.length) { msgs = msgs.concat(extraM); safeSetItem("r110_m", JSON.stringify(msgs)); }
+        }
+        if(cd && Array.isArray(cd.notifications)) {
+          var nIds = {}; notifications.forEach(function(n){ nIds[String(n.id)] = true; });
+          var extraN = cd.notifications.filter(function(cn){ return !nIds[String(cn.id)]; });
+          if(extraN.length) { notifications = notifications.concat(extraN); safeSetItem("r110_notif", JSON.stringify(notifications)); }
+        }
+        try { render(); } catch(e) {}
+      } catch(e) {}
+      return postCloud();
+    }).catch(function(){ return postCloud(); }).then(function(){ setCloudStatus('saved'); }).catch(function(){ setCloudStatus('error'); });
   }
 }
 
@@ -1400,7 +1430,7 @@ function login(e){
 function openDashboard(){
   $("loginBox").className = "hide"; $("loginFooter").className = "hide"; $("appBox").className = "";
   document.body.style.background = "#f8fafc"; document.body.style.justifyContent = "flex-start"; document.body.style.padding = "0";
-  applyTheme(); updateDateTime(); checkSuperAdminWelcome(); pingUserActivity(false); tab(1); applyLastSelections(); runAutoStatementAndReminders();
+  applyTheme(); updateDateTime(); checkSuperAdminWelcome(); pingUserActivity(false); tab(1); applyLastSelections();
   if(cur && cur.mustChange) openForcePasswordModal();
 }
 
@@ -2184,7 +2214,7 @@ function sendMonthlyStatementsNow(ym) {
   alert(mLabel + " statements & group summary sent!");
 }
 function runAutoStatementAndReminders() {
-  if(!cur || !exps.length) return;
+  if(!cur || !hasLoadedCloud || !exps.length) return;
   var today = todayISO(), curYM = today.slice(0, 7), pm = getPreviousMonthYM(curYM);
   if(!isStmtClosed(pm)) return;
   if(!generatedStatements) generatedStatements = {};
@@ -2361,7 +2391,7 @@ function verifyPaymentRequest(paymentId, approved, notifId) {
   if(n) { n.verified = approved; n.read = true; }
   save(true); renderNotificationsList();
 }
-function delPay(id) { if(confirm("Delete this payment?")) { payments = payments.filter(function(p){ return p.id != id; }); save(true); } }
+function delPay(id) { if(confirm("Delete this payment?")) { deletedPayIds[String(id)] = true; payments = payments.filter(function(p){ return p.id != id; }); save(true); } }
 
 function openStatementModal() {
   var earliest = todayISO().slice(0, 7);
@@ -3103,7 +3133,7 @@ function saveEditedExp(e) {
 function delEx(id){
   if(isLandlord()) return;
   var x = exps.find(function(t){ return t.id == id; });
-  if(x && canEditExp(x) && confirm("Delete expense?")) { exps = exps.filter(function(t){ return t.id != id; }); save(true); }
+  if(x && canEditExp(x) && confirm("Delete expense?")) { deletedExpIds[String(id)] = true; exps = exps.filter(function(t){ return t.id != id; }); save(true); }
 }
 
 function updateProfile(e){
