@@ -1491,7 +1491,8 @@ function loginWithFaceId(){
     if(!j || j.error || !j.token) { $("err").innerText = (j && j.error) ? j.error : "Biometric login not enabled yet."; return; }
     TOKEN = j.token;
     try { localStorage.removeItem("r110_tok"); sessionStorage.removeItem("r110_tok"); (keep ? localStorage : sessionStorage).setItem("r110_tok", TOKEN); } catch(err) {}
-    return fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.json(); }).then(function(data){
+    var dataP = (j.data && j.data.users) ? Promise.resolve(j.data) : fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.json(); });
+    return dataP.then(function(data){
       if(!data || data.error || !data.users) { $("err").innerText = "Could not load data."; return; }
       users = data.users; users.forEach(migrateUserVacations); ensureMemberIds();
       var found = users.find(function(x){ return x.u === (j.u || ""); });
@@ -1607,7 +1608,8 @@ function login(e){
     if(j.error) { $("err").innerText = j.error === "locked" ? "Too many failed attempts. Try again in 15 minutes." : "Invalid User ID or Password"; return; }
     TOKEN = j.token;
     try { localStorage.removeItem("r110_tok"); sessionStorage.removeItem("r110_tok"); (keep ? localStorage : sessionStorage).setItem("r110_tok", TOKEN); } catch(err) {}
-    return fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.json(); }).then(function(data){
+    var dataP = (j.data && j.data.users) ? Promise.resolve(j.data) : fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.json(); });
+    return dataP.then(function(data){
       if(!data || data.error || !data.users) { $("err").innerText = "Could not load data."; return; }
       users = data.users; users.forEach(migrateUserVacations); ensureMemberIds();
       var found = users.find(function(x){ return String(x.u).toLowerCase() === u; });
