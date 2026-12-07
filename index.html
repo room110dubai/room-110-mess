@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=yes,viewport-fit=cover">
 <title>Room 110 Mess</title>
 <link rel="apple-touch-icon" href="logo.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0;-webkit-tap-highlight-color:transparent}
-body{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#111;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;position:relative;overflow-x:hidden;transition:background-color .25s ease,color .25s ease}
+body{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#111;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));position:relative;overflow-x:hidden;transition:background-color .25s ease,color .25s ease}
 .wrap,.login-box,#loginFooter,#appBox{position:relative;z-index:2}
 .wrap{max-width:750px;margin:auto;padding:16px 14px 115px;width:100%}
 .wrap.chat-fullscreen-wrap,.wrap.notif-fullscreen-wrap{max-width:100%;padding:0;margin:0}
@@ -287,10 +287,24 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
     <label>User ID</label><input id="uid" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Enter User ID">
     <label>Password</label><div style="position:relative"><input id="upass" name="password" autocomplete="current-password" type="password" required placeholder="Enter Password" style="padding-right:46px"><button type="button" id="pwEye" onclick="togglePw()" aria-label="Show password" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:none;padding:10px;cursor:pointer;color:#6b7280;font-size:16px"><i class="fa-solid fa-eye"></i></button></div>
     <div style="display:flex;align-items:center;gap:8px;margin:14px 0">
-      <input type="checkbox" id="keepMe" checked style="width:16px;height:16px;cursor:pointer">
+      <input type="checkbox" id="keepMe" style="width:16px;height:16px;cursor:pointer">
       <label for="keepMe" style="margin:0;cursor:pointer;font-weight:500;color:#374151">Keep me logged in</label>
     </div>
-    <button class="btn">Login to Dashboard</button>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:16px">
+      <button class="btn" style="flex:1;margin-top:0">Login to Dashboard</button>
+      <button type="button" id="faceIdBtn" onclick="loginWithFaceId()" title="Sign in with Face ID / Fingerprint" aria-label="Sign in with Face ID or Fingerprint" style="width:46px;height:46px;border-radius:10px;border:1.5px solid #1e3a8a;background:#eff6ff;color:#1e3a8a;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+          <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+          <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
+          <path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+          <path d="M9 9v1.5"/>
+          <path d="M15 9v1.5"/>
+          <path d="M12 9v3.5l-1 .5"/>
+          <path d="M9.5 15.5c.8.8 1.6 1.2 2.5 1.2s1.7-.4 2.5-1.2"/>
+        </svg>
+      </button>
+    </div>
   </form>
 </div>
 <div id="loginFooter" class="footer-text">Copyright &copy; Shyam Sathyan 2026</div>
@@ -654,6 +668,14 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
           <div class="prof-menu-row" onclick="openProfPage('appearance')">
             <div class="prof-row-left"><span class="prof-row-icon" style="background:#ede9fe;color:#7c3aed"><i class="fa-solid fa-circle-half-stroke"></i></span>Appearance</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
+          </div>
+          <div id="faceIdRow" class="prof-menu-row" onclick="setupFaceId()">
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:#dbeafe;color:#1d4ed8"><i class="fa-solid fa-fingerprint"></i></span>Face ID / Fingerprint</div>
+            <span id="faceIdStatus" style="font-size:11px;font-weight:700;color:#6b7280">Tap to Enable</span>
+          </div>
+          <div id="pushNotifRow" class="prof-menu-row" onclick="togglePushNotifications()">
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:#dcfce7;color:#15803d"><i class="fa-solid fa-bell"></i></span>Push Notifications</div>
+            <span id="pushNotifStatus" style="font-size:11px;font-weight:700;color:#6b7280">Tap to Enable</span>
           </div>
           <div class="prof-menu-row" onclick="logout()">
             <div class="prof-row-left" style="color:#dc2626"><span class="prof-row-icon" style="background:#fee2e2;color:#dc2626"><i class="fa-solid fa-right-from-bracket"></i></span>Logout</div>
@@ -1347,6 +1369,227 @@ function togglePw() {
   i.type = show ? "text" : "password";
   $("pwEye").innerHTML = '<i class="fa-solid ' + (show ? "fa-eye-slash" : "fa-eye") + '"></i>';
 }
+// === Firebase Web Push Config (paste from Firebase Console > Project Settings) ===
+var FIREBASE_CONFIG = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+var FIREBASE_VAPID_KEY = "";
+
+var swRegPromise = null;
+if ("serviceWorker" in navigator) {
+  swRegPromise = navigator.serviceWorker.register("./sw.js").catch(function(){ return null; });
+}
+
+function b64uToBuf(s){
+  var b = atob(String(s).replace(/-/g, "+").replace(/_/g, "/"));
+  var a = new Uint8Array(b.length);
+  for(var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+  return a.buffer;
+}
+function bufToB64u(buf){
+  var a = new Uint8Array(buf), s = "";
+  for(var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function updateFaceIdUI(){
+  var el = $("faceIdStatus");
+  if(!el || !cur) return;
+  var enabled = false;
+  try { enabled = localStorage.getItem("r110_faceid_u") === cur.u; } catch(err) {}
+  el.textContent = enabled ? "Enabled" : "Tap to Enable";
+  el.style.color = enabled ? "#16a34a" : "#6b7280";
+}
+function setupFaceId(){
+  if(!window.PublicKeyCredential) { alert("Face ID / Fingerprint is not supported on this browser."); return; }
+  if(!cur || !TOKEN) { alert("Please sign in first."); return; }
+  fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ t: TOKEN, action: "webauthn_reg_opts" }) })
+  .then(function(r){ return r.json(); })
+  .then(function(opts){
+    if(!opts || opts.error || !opts.challenge) throw new Error((opts && opts.error) || "Could not start biometric setup");
+    return navigator.credentials.create({
+      publicKey: {
+        challenge: b64uToBuf(opts.challenge),
+        rp: { name: "Room 110 Mess", id: location.hostname },
+        user: { id: new TextEncoder().encode(cur.u), name: cur.u, displayName: cur.firstName || cur.name || cur.u },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "required", requireResidentKey: true },
+        timeout: 60000
+      }
+    }).then(function(cred){ return { cred: cred, challenge: opts.challenge }; });
+  })
+  .then(function(res){
+    var cred = res.cred;
+    var spki = cred.response.getPublicKey ? cred.response.getPublicKey() : null;
+    if(!spki) throw new Error("Please update your browser/OS to enable Passkeys.");
+    var raw65 = new Uint8Array(spki).slice(-65);
+    return fetch(CLOUD_URL, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({
+        t: TOKEN,
+        action: "webauthn_reg",
+        id: bufToB64u(cred.rawId),
+        pubKey: bufToB64u(raw65.buffer),
+        challenge: res.challenge,
+        clientDataJSON: bufToB64u(cred.response.clientDataJSON)
+      })
+    }).then(function(r){ return r.json(); });
+  })
+  .then(function(j){
+    if(!j || !j.ok) throw new Error((j && j.error) || "Registration failed");
+    try { localStorage.setItem("r110_faceid_u", cur.u); } catch(err) {}
+    updateFaceIdUI();
+    alert("Face ID / Fingerprint enabled! Next time, tap the biometric icon next to Login.");
+  })
+  .catch(function(err){
+    if(err && err.name === "NotAllowedError") return;
+    alert("Biometric setup failed: " + (err && err.message ? err.message : err));
+  });
+}
+function loginWithFaceId(){
+  if(!window.PublicKeyCredential) { $("err").innerText = "Face ID / Fingerprint is not supported on this browser."; return; }
+  var u = ($("uid") ? $("uid").value.trim().toLowerCase() : "");
+  var keep = $("keepMe") ? $("keepMe").checked : false;
+  $("err").innerText = "Waiting for Face ID / Fingerprint...";
+  fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ action: "webauthn_auth_opts", u: u }) })
+  .then(function(r){ return r.json(); })
+  .then(function(opts){
+    if(!opts || opts.error || !opts.challenge) throw new Error((opts && opts.error) || "Could not start biometric login");
+    var pk = { challenge: b64uToBuf(opts.challenge), rpId: location.hostname, userVerification: "required", timeout: 60000 };
+    if(Array.isArray(opts.allowCredentials) && opts.allowCredentials.length) {
+      pk.allowCredentials = opts.allowCredentials.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid) }; });
+    }
+    return navigator.credentials.get({ publicKey: pk });
+  })
+  .then(function(assertion){
+    $("err").innerText = "Signing in...";
+    return fetch(CLOUD_URL, {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify({
+        action: "webauthn_auth",
+        id: bufToB64u(assertion.rawId),
+        clientDataJSON: bufToB64u(assertion.response.clientDataJSON),
+        authenticatorData: bufToB64u(assertion.response.authenticatorData),
+        signature: bufToB64u(assertion.response.signature)
+      })
+    }).then(function(r){ return r.json(); });
+  })
+  .then(function(j){
+    if(!j || j.error || !j.token) { $("err").innerText = (j && j.error) ? j.error : "Biometric login not enabled yet."; return; }
+    TOKEN = j.token;
+    try { localStorage.removeItem("r110_tok"); sessionStorage.removeItem("r110_tok"); (keep ? localStorage : sessionStorage).setItem("r110_tok", TOKEN); } catch(err) {}
+    return fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.json(); }).then(function(data){
+      if(!data || data.error || !data.users) { $("err").innerText = "Could not load data."; return; }
+      users = data.users; users.forEach(migrateUserVacations); ensureMemberIds();
+      var found = users.find(function(x){ return x.u === (j.u || ""); });
+      if(!found) { $("err").innerText = "User not found."; return; }
+      cur = found; hasLoadedCloud = true;
+      if(Array.isArray(data.exps)) exps = data.exps;
+      if(Array.isArray(data.utilities)) utilities = data.utilities;
+      if(data.generatedStatements && typeof data.generatedStatements === "object") generatedStatements = data.generatedStatements;
+      if(Array.isArray(data.msgs)) msgs = data.msgs;
+      if(Array.isArray(data.notifications)) notifications = data.notifications;
+      if(Array.isArray(data.categories)) categories = data.categories;
+      if(Array.isArray(data.emergencyContacts)) emergencyContacts = data.emergencyContacts;
+      if(Array.isArray(data.groups)) groups = data.groups;
+      if(Array.isArray(data.vendors)) vendors = data.vendors;
+      if(Array.isArray(data.payments)) payments = data.payments;
+      try {
+        localStorage.setItem("r110_u", JSON.stringify(users.map(pubUser)));
+        localStorage.setItem("r110_e", JSON.stringify(exps));
+        localStorage.setItem("r110_util", JSON.stringify(utilities));
+        localStorage.setItem("r110_gen_stmt", JSON.stringify(generatedStatements));
+        localStorage.setItem("r110_m", JSON.stringify(msgs));
+        localStorage.setItem("r110_notif", JSON.stringify(notifications));
+        localStorage.setItem("r110_cat", JSON.stringify(categories));
+        localStorage.setItem("r110_ec", JSON.stringify(emergencyContacts));
+        localStorage.setItem("r110_grp", JSON.stringify(groups));
+        localStorage.setItem("r110_ven", JSON.stringify(vendors));
+        localStorage.setItem("r110_pay", JSON.stringify(payments));
+      } catch(err) {}
+      if(keep) { safeSetItem("r110_saved_uid", cur.u); try { sessionStorage.removeItem("r110_sess_uid"); } catch(err) {} }
+      else { try { sessionStorage.setItem("r110_sess_uid", cur.u); } catch(err) {} localStorage.removeItem("r110_saved_uid"); }
+      $("err").innerText = ""; $("upass").value = "";
+      openDashboard();
+      if(cur && (cur.mustChange || j.mustChange)) openForcePasswordModal();
+    });
+  })
+  .catch(function(err){
+    if(err && err.name === "NotAllowedError") { $("err").innerText = ""; return; }
+    $("err").innerText = (err && err.message) ? err.message : "Biometric sign-in cancelled.";
+  });
+}
+
+function updatePushUI(){
+  var el = $("pushNotifStatus");
+  if(!el) return;
+  var tok = "";
+  try { tok = localStorage.getItem("r110_fcm_tok") || ""; } catch(err) {}
+  if(tok && typeof Notification !== "undefined" && Notification.permission === "granted") {
+    el.textContent = "Enabled"; el.style.color = "#16a34a";
+  } else {
+    el.textContent = "Tap to Enable"; el.style.color = "#6b7280";
+  }
+}
+function loadFirebaseSdk_(){
+  if(window.firebase && window.firebase.messaging) return Promise.resolve();
+  function loadScript(src){
+    return new Promise(function(res, rej){
+      var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    });
+  }
+  return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+    .then(function(){ return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"); });
+}
+function togglePushNotifications(){
+  if(!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey || !FIREBASE_VAPID_KEY) {
+    alert("Add your FIREBASE_CONFIG and FIREBASE_VAPID_KEY in index.html first to enable push notifications.");
+    return;
+  }
+  if(!("Notification" in window) || !swRegPromise) {
+    alert("Push notifications require a modern browser (on iPhone, add Room 110 to your Home Screen first).");
+    return;
+  }
+  var existing = "";
+  try { existing = localStorage.getItem("r110_fcm_tok") || ""; } catch(err) {}
+  if(existing) {
+    fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ t: TOKEN, action: "remove_push_token", fcmToken: existing }) })
+    .then(function(){
+      try { localStorage.removeItem("r110_fcm_tok"); } catch(err) {}
+      updatePushUI();
+      alert("Push notifications turned off for this device.");
+    });
+    return;
+  }
+  Notification.requestPermission().then(function(perm){
+    if(perm !== "granted") { alert("Notification permission was denied."); return; }
+    return Promise.all([swRegPromise, loadFirebaseSdk_()]).then(function(vals){
+      var reg = vals[0];
+      if(!reg) throw new Error("Service worker failed to register.");
+      if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      var messaging = firebase.messaging();
+      return messaging.getToken({ vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: reg });
+    }).then(function(fcmToken){
+      if(!fcmToken) throw new Error("Could not get device push token.");
+      return fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ t: TOKEN, action: "save_push_token", fcmToken: fcmToken }) })
+        .then(function(r){ return r.json(); })
+        .then(function(j){
+          if(!j || !j.ok) throw new Error((j && j.error) || "Failed to save push token");
+          try { localStorage.setItem("r110_fcm_tok", fcmToken); } catch(err) {}
+          updatePushUI();
+          alert("Push notifications enabled! You will now receive lock-screen alerts.");
+        });
+    });
+  }).catch(function(err){
+    alert("Push setup failed: " + (err && err.message ? err.message : err));
+  });
+}
 function login(e){
   if(e && e.preventDefault) e.preventDefault();
   var u = $("uid").value.trim().toLowerCase(), p = $("upass").value, keep = $("keepMe").checked;
@@ -1396,7 +1639,7 @@ function tab(n){
   if(n==5) {
     $("editFirstName").value = cur.firstName || cur.name || "";
     $("editLastName").value = cur.lastName || ""; $("editPhone").value = cur.phone || "";
-    renderVacationSection(); showProfMenu();
+    renderVacationSection(); updateFaceIdUI(); updatePushUI(); showProfMenu();
   }
   $("vNotif").className = "hide"; render();
   if(n==3) {
@@ -2144,7 +2387,7 @@ function sendMonthlyStatementsNow(ym) {
   delete generatedStatements["sent_" + ym];
   postStatements(ym);
   save(true);
-  alert(mLabel + " statements & group summary sent!");
+  alert(monthLabel(ym) + " statements & group summary sent!");
 }
 function runAutoStatementAndReminders() {
   if(!cur || !hasLoadedCloud || !exps.length) return;
