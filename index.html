@@ -669,13 +669,13 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
             <div class="prof-row-left"><span class="prof-row-icon" style="background:#ede9fe;color:#7c3aed"><i class="fa-solid fa-circle-half-stroke"></i></span>Appearance</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
-          <div id="faceIdRow" class="prof-menu-row" onclick="setupFaceId()">
+          <div id="faceIdRow" class="prof-menu-row" onclick="openProfPage('faceid')">
             <div class="prof-row-left"><span class="prof-row-icon" style="background:#dbeafe;color:#1d4ed8"><i class="fa-solid fa-fingerprint"></i></span>Face ID / Fingerprint</div>
-            <span id="faceIdStatus" style="font-size:11px;font-weight:700;color:#6b7280">Tap to Enable</span>
+            <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
-          <div id="pushNotifRow" class="prof-menu-row" onclick="togglePushNotifications()">
+          <div id="pushNotifRow" class="prof-menu-row" onclick="openProfPage('push')">
             <div class="prof-row-left"><span class="prof-row-icon" style="background:#dcfce7;color:#15803d"><i class="fa-solid fa-bell"></i></span>Push Notifications</div>
-            <span id="pushNotifStatus" style="font-size:11px;font-weight:700;color:#6b7280">Tap to Enable</span>
+            <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div class="prof-menu-row" onclick="logout()">
             <div class="prof-row-left" style="color:#dc2626"><span class="prof-row-icon" style="background:#fee2e2;color:#dc2626"><i class="fa-solid fa-right-from-bracket"></i></span>Logout</div>
@@ -815,6 +815,38 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
               <div style="font-size:11px;color:#6b7280">Switch between light &amp; dark liquid glass</div>
             </div>
             <label class="sw"><input type="checkbox" id="darkModeToggle" onchange="toggleTheme()"><span></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div id="profPage_faceid" class="hide">
+        <div class="prof-page-head">
+          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
+          <h3 style="color:#111;font-size:18px">Face ID / Fingerprint</h3>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e5e7eb">
+            <div>
+              <strong style="font-size:14px;color:#111">Biometric Login</strong>
+              <div style="font-size:11px;color:#6b7280">Sign in quickly using Face ID or Fingerprint</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="faceIdToggle" onchange="onFaceIdToggle(this)"><span></span></label>
+          </div>
+        </div>
+      </div>
+
+      <div id="profPage_push" class="hide">
+        <div class="prof-page-head">
+          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
+          <h3 style="color:#111;font-size:18px">Push Notifications</h3>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e5e7eb">
+            <div>
+              <strong style="font-size:14px;color:#111">Lock-Screen Alerts</strong>
+              <div style="font-size:11px;color:#6b7280">Receive expense, chat &amp; payment alerts</div>
+            </div>
+            <label class="sw"><input type="checkbox" id="pushNotifToggle" onchange="togglePushNotifications(this)"><span></span></label>
           </div>
         </div>
       </div>
@@ -1397,16 +1429,23 @@ function bufToB64u(buf){
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 function updateFaceIdUI(){
-  var el = $("faceIdStatus");
+  var el = $("faceIdToggle");
   if(!el || !cur) return;
   var enabled = false;
   try { enabled = localStorage.getItem("r110_faceid_u") === cur.u; } catch(err) {}
-  el.textContent = enabled ? "Enabled" : "Tap to Enable";
-  el.style.color = enabled ? "#16a34a" : "#6b7280";
+  el.checked = enabled;
 }
-function setupFaceId(){
-  if(!window.PublicKeyCredential) { alert("Face ID / Fingerprint is not supported on this browser."); return; }
-  if(!cur || !TOKEN) { alert("Please sign in first."); return; }
+function onFaceIdToggle(cb){
+  if(cb && cb.checked) {
+    setupFaceId(cb);
+  } else {
+    try { localStorage.removeItem("r110_faceid_u"); localStorage.removeItem("r110_faceid_cid"); } catch(err) {}
+    updateFaceIdUI();
+  }
+}
+function setupFaceId(cb){
+  if(!window.PublicKeyCredential) { if(cb) cb.checked = false; alert("Face ID / Fingerprint is not supported on this browser."); return; }
+  if(!cur || !TOKEN) { if(cb) cb.checked = false; alert("Please sign in first."); return; }
   fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ t: TOKEN, action: "webauthn_reg_opts" }) })
   .then(function(r){ return r.json(); })
   .then(function(opts){
@@ -1451,6 +1490,8 @@ function setupFaceId(){
     alert("Face ID / Fingerprint enabled! Next time, tap the biometric icon next to Login.");
   })
   .catch(function(err){
+    if(cb) cb.checked = false;
+    updateFaceIdUI();
     if(err && err.name === "NotAllowedError") return;
     alert("Biometric setup failed: " + (err && err.message ? err.message : err));
   });
@@ -1535,15 +1576,11 @@ function loginWithFaceId(){
 }
 
 function updatePushUI(){
-  var el = $("pushNotifStatus");
+  var el = $("pushNotifToggle");
   if(!el) return;
   var tok = "";
   try { tok = localStorage.getItem("r110_fcm_tok") || ""; } catch(err) {}
-  if(tok && typeof Notification !== "undefined" && Notification.permission === "granted") {
-    el.textContent = "Enabled"; el.style.color = "#16a34a";
-  } else {
-    el.textContent = "Tap to Enable"; el.style.color = "#6b7280";
-  }
+  el.checked = !!(tok && typeof Notification !== "undefined" && Notification.permission === "granted");
 }
 function loadFirebaseSdk_(){
   if(window.firebase && window.firebase.messaging) return Promise.resolve();
@@ -1555,28 +1592,31 @@ function loadFirebaseSdk_(){
   return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
     .then(function(){ return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"); });
 }
-function togglePushNotifications(){
+function togglePushNotifications(cb){
   if(!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey || !FIREBASE_VAPID_KEY) {
+    if(cb) cb.checked = false;
     alert("Add your FIREBASE_CONFIG and FIREBASE_VAPID_KEY in index.html first to enable push notifications.");
     return;
   }
   if(!("Notification" in window) || !swRegPromise) {
+    if(cb) cb.checked = false;
     alert("Push notifications require a modern browser (on iPhone, add Room 110 to your Home Screen first).");
     return;
   }
+  var wantOn = cb ? cb.checked : !localStorage.getItem("r110_fcm_tok");
   var existing = "";
   try { existing = localStorage.getItem("r110_fcm_tok") || ""; } catch(err) {}
-  if(existing) {
+  if(!wantOn) {
+    if(!existing) { updatePushUI(); return; }
     fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ t: TOKEN, action: "remove_push_token", fcmToken: existing }) })
     .then(function(){
       try { localStorage.removeItem("r110_fcm_tok"); } catch(err) {}
       updatePushUI();
-      alert("Push notifications turned off for this device.");
     });
     return;
   }
   Notification.requestPermission().then(function(perm){
-    if(perm !== "granted") { alert("Notification permission was denied."); return; }
+    if(perm !== "granted") { if(cb) cb.checked = false; alert("Notification permission was denied."); return; }
     return Promise.all([swRegPromise, loadFirebaseSdk_()]).then(function(vals){
       var reg = vals[0];
       if(!reg) throw new Error("Service worker failed to register.");
@@ -1595,6 +1635,8 @@ function togglePushNotifications(){
         });
     });
   }).catch(function(err){
+    if(cb) cb.checked = false;
+    updatePushUI();
     alert("Push setup failed: " + (err && err.message ? err.message : err));
   });
 }
@@ -1727,7 +1769,7 @@ function updateDockBadges() {
   if($("profileNotifDot")) $("profileNotifDot").className = unreadNotifs > 0 ? "dock-dot" : "dock-dot hide";
 }
 
-var PROF_PAGES = ["ec","contacts","members","services","dewa","etisalat","vacation","appearance"];
+var PROF_PAGES = ["ec","contacts","members","services","dewa","etisalat","vacation","appearance","faceid","push"];
 function openProfPage(name) {
   if(isGuest() && (name === 'dewa' || name === 'etisalat' || name === 'vacation')) return;
   $("profMenu").className = "hide";
@@ -1735,6 +1777,8 @@ function openProfPage(name) {
   if(name === 'vacation') renderVacationSection();
   if(name === 'dewa') renderDewaPage();
   if(name === 'etisalat') renderEtisalatPage();
+  if(name === 'faceid') updateFaceIdUI();
+  if(name === 'push') updatePushUI();
   window.scrollTo(0, 0);
 }
 function showProfMenu() {
