@@ -1496,6 +1496,18 @@ function setupFaceId(cb){
     alert("Biometric setup failed: " + (err && err.message ? err.message : err));
   });
 }
+var _waPreOpts = null;
+function prefetchFaceIdOpts(){
+  if(!window.PublicKeyCredential) return;
+  var savedU = "", savedCid = "";
+  try { savedU = localStorage.getItem("r110_faceid_u") || ""; savedCid = localStorage.getItem("r110_faceid_cid") || ""; } catch(err) {}
+  if(!savedU && !savedCid) return;
+  fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ action: "webauthn_auth_opts", u: savedU }) })
+  .then(function(r){ return r.json(); })
+  .then(function(opts){
+    if(opts && opts.challenge) _waPreOpts = { opts: opts, u: savedU, ts: Date.now() };
+  }).catch(function(){});
+}
 function loginWithFaceId(){
   if(!window.PublicKeyCredential) { $("err").innerText = "Face ID / Fingerprint is not supported on this browser."; return; }
   var savedU = "", savedCid = "";
@@ -1503,17 +1515,28 @@ function loginWithFaceId(){
   var u = ($("uid") && $("uid").value.trim()) ? $("uid").value.trim().toLowerCase() : savedU;
   var keep = $("keepMe") ? $("keepMe").checked : false;
   $("err").innerText = "Waiting for Face ID / Fingerprint...";
-  fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ action: "webauthn_auth_opts", u: u }) })
-  .then(function(r){ return r.json(); })
-  .then(function(opts){
-    if(!opts || opts.error || !opts.challenge) throw new Error((opts && opts.error) || "Could not start biometric login");
-    var pk = { challenge: b64uToBuf(opts.challenge), rpId: location.hostname, userVerification: "required", timeout: 60000 };
-    var cids = (Array.isArray(opts.allowCredentials) && opts.allowCredentials.length) ? opts.allowCredentials : (savedCid && (!u || u === savedU) ? [savedCid] : []);
-    if(cids.length) {
-      pk.allowCredentials = cids.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid), transports: ["internal"] }; });
-    }
-    return navigator.credentials.get({ publicKey: pk });
-  })
+  var pre = (_waPreOpts && (Date.now() - _waPreOpts.ts < 240000) && _waPreOpts.u === u) ? _waPreOpts.opts : null;
+  _waPreOpts = null;
+  var getCredP;
+  if(pre) {
+    var pk0 = { challenge: b64uToBuf(pre.challenge), rpId: location.hostname, userVerification: "required", timeout: 60000 };
+    var cids0 = (Array.isArray(pre.allowCredentials) && pre.allowCredentials.length) ? pre.allowCredentials : (savedCid && (!u || u === savedU) ? [savedCid] : []);
+    if(cids0.length) pk0.allowCredentials = cids0.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid), transports: ["internal"] }; });
+    getCredP = navigator.credentials.get({ publicKey: pk0 });
+  } else {
+    getCredP = fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ action: "webauthn_auth_opts", u: u }) })
+    .then(function(r){ return r.json(); })
+    .then(function(opts){
+      if(!opts || opts.error || !opts.challenge) throw new Error((opts && opts.error) || "Could not start biometric login");
+      var pk = { challenge: b64uToBuf(opts.challenge), rpId: location.hostname, userVerification: "required", timeout: 60000 };
+      var cids = (Array.isArray(opts.allowCredentials) && opts.allowCredentials.length) ? opts.allowCredentials : (savedCid && (!u || u === savedU) ? [savedCid] : []);
+      if(cids.length) {
+        pk.allowCredentials = cids.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid), transports: ["internal"] }; });
+      }
+      return navigator.credentials.get({ publicKey: pk });
+    });
+  }
+  getCredP
   .then(function(assertion){
     $("err").innerText = "Signing in...";
     return fetch(CLOUD_URL, {
@@ -1570,6 +1593,7 @@ function loginWithFaceId(){
     });
   })
   .catch(function(err){
+    prefetchFaceIdOpts();
     if(err && err.name === "NotAllowedError") { $("err").innerText = ""; return; }
     $("err").innerText = (err && err.message) ? err.message : "Biometric sign-in cancelled.";
   });
@@ -1676,7 +1700,7 @@ function logout(){
   cur = null; TOKEN = ""; localStorage.removeItem("r110_tok"); try { sessionStorage.removeItem("r110_tok"); } catch(err) {} localStorage.removeItem("r110_saved_uid"); try { sessionStorage.removeItem("r110_sess_uid"); } catch(err) {}
   document.body.classList.remove("dark-page", "xmas-home", "ny-home", "dec-home");
   if($("globalSnow")) $("globalSnow").className = "global-snow hide";
-  $("appBox").className = "hide"; $("loginBox").className = "login-box"; $("loginFooter").className = "footer-text";
+  $("appBox").className = "hide"; $("loginBox").className = "login-box"; prefetchFaceIdOpts(); $("loginFooter").className = "footer-text";
   document.body.style.padding = "20px"; setRandomBackground(); document.body.style.justifyContent = "center";
 }
 
@@ -3543,7 +3567,7 @@ function render(){
   }
 }
 
-if(cur) openDashboard();
+if(cur) openDashboard(); else prefetchFaceIdOpts();
 </script>
 </body>
 </html>
