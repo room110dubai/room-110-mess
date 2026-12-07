@@ -1,16 +1,48 @@
-// Room 110 Mess Service Worker (PWA Install + Lock-Screen Push Notifications)
+// Room 110 Mess Service Worker (Instant Shell Cache + PWA Install + Lock-Screen Push)
+var CACHE_NAME = 'r110-shell-v2';
+var CORE_ASSETS = ['./', './index.html', './logo.png', './manifest.json'];
+
 self.addEventListener('install', function (event) {
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.addAll(CORE_ASSETS).catch(function () {});
+    })
+  );
 });
 
 self.addEventListener('activate', function (event) {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(
+        keys.filter(function (k) { return k !== CACHE_NAME; })
+            .map(function (k) { return caches.delete(k); })
+      );
+    }).then(function () { return self.clients.claim(); })
+  );
 });
 
-// Required by Chrome on Android (including Realme) for "Install app"
+// Stale-While-Revalidate for app shell & static CDNs -> instant startup on tap
 self.addEventListener('fetch', function (event) {
-  // Pass-through network handler so live Google Apps Script & Sheets data stays fresh
-  return;
+  if (event.request.method !== 'GET') return;
+  var url = new URL(event.request.url);
+  var isSameOrigin = url.origin === self.location.origin;
+  var isStaticCdn = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'cdn.jsdelivr.net';
+  if (!isSameOrigin && !isStaticCdn) return;
+
+  event.respondWith(
+    caches.open(CACHE_NAME).then(function (cache) {
+      return cache.match(event.request).then(function (cached) {
+        var netFetch = fetch(event.request).then(function (resp) {
+          if (resp && resp.status === 200) {
+            cache.put(event.request, resp.clone());
+          }
+          return resp;
+        }).catch(function () { return cached; });
+        return cached || netFetch;
+      });
+    })
+  );
 });
 
 // Handle incoming Web Push / FCM notifications when app is closed or in background
