@@ -1427,18 +1427,22 @@ function setupFaceId(){
     var spki = cred.response.getPublicKey ? cred.response.getPublicKey() : null;
     if(!spki) throw new Error("Please update your browser/OS to enable Passkeys.");
     var raw65 = new Uint8Array(spki).slice(-65);
+    var cid = bufToB64u(cred.rawId);
     return fetch(CLOUD_URL, {
       method: "POST",
       headers: {"Content-Type": "text/plain;charset=utf-8"},
       body: JSON.stringify({
         t: TOKEN,
         action: "webauthn_reg",
-        id: bufToB64u(cred.rawId),
+        id: cid,
         pubKey: bufToB64u(raw65.buffer),
         challenge: res.challenge,
         clientDataJSON: bufToB64u(cred.response.clientDataJSON)
       })
-    }).then(function(r){ return r.json(); });
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.ok) { try { localStorage.setItem("r110_faceid_cid", cid); } catch(err) {} }
+      return j;
+    });
   })
   .then(function(j){
     if(!j || !j.ok) throw new Error((j && j.error) || "Registration failed");
@@ -1453,7 +1457,9 @@ function setupFaceId(){
 }
 function loginWithFaceId(){
   if(!window.PublicKeyCredential) { $("err").innerText = "Face ID / Fingerprint is not supported on this browser."; return; }
-  var u = ($("uid") ? $("uid").value.trim().toLowerCase() : "");
+  var savedU = "", savedCid = "";
+  try { savedU = localStorage.getItem("r110_faceid_u") || ""; savedCid = localStorage.getItem("r110_faceid_cid") || ""; } catch(err) {}
+  var u = ($("uid") && $("uid").value.trim()) ? $("uid").value.trim().toLowerCase() : savedU;
   var keep = $("keepMe") ? $("keepMe").checked : false;
   $("err").innerText = "Waiting for Face ID / Fingerprint...";
   fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ action: "webauthn_auth_opts", u: u }) })
@@ -1461,8 +1467,9 @@ function loginWithFaceId(){
   .then(function(opts){
     if(!opts || opts.error || !opts.challenge) throw new Error((opts && opts.error) || "Could not start biometric login");
     var pk = { challenge: b64uToBuf(opts.challenge), rpId: location.hostname, userVerification: "required", timeout: 60000 };
-    if(Array.isArray(opts.allowCredentials) && opts.allowCredentials.length) {
-      pk.allowCredentials = opts.allowCredentials.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid) }; });
+    var cids = (Array.isArray(opts.allowCredentials) && opts.allowCredentials.length) ? opts.allowCredentials : (savedCid && (!u || u === savedU) ? [savedCid] : []);
+    if(cids.length) {
+      pk.allowCredentials = cids.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid), transports: ["internal"] }; });
     }
     return navigator.credentials.get({ publicKey: pk });
   })
