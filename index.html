@@ -259,6 +259,9 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
 .global-snow i{position:absolute;top:-14px;border-radius:50%;background:rgba(255,255,255,0.92);box-shadow:0 0 6px rgba(56,189,248,0.75);opacity:0;animation:globalsnowfall linear infinite}
 @keyframes globalsnowfall{0%{transform:translateY(-14px) translateX(0);opacity:0}10%{opacity:.92}90%{opacity:.85}100%{transform:translateY(105vh) translateX(24px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.global-snow{display:none}}
+.bdayday{border-radius:18px;margin-bottom:12px;padding:16px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#be185d 0%,#7c3aed 100%);box-shadow:0 8px 24px rgba(124,58,237,.25)}
+.bdayday .t1{font-size:16px;font-weight:900;line-height:1.2}
+.bdayday .t2{font-size:12px;font-weight:700;color:#fde68a;margin-top:4px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -429,6 +432,7 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
     <!-- TAB 1: HOME -->
     <div id="v1">
       <div id="natDayBanner" class="hide"></div>
+      <div id="bdayBanner" class="hide"></div>
       <div class="welcome-profile-card">
         <div style="display:flex;align-items:center;gap:12px">
           <div style="position:relative">
@@ -877,6 +881,7 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
         <label>Last Name</label><input id="editLastName" type="text" required style="margin-bottom:12px" placeholder="Last Name">
         <label>Profile Picture (Upload Image)</label><input id="editAvatarFile" type="file" accept="image/*" style="margin-bottom:12px;padding:8px">
         <label>UAE Mobile Number</label><input id="editPhone" type="tel" inputmode="tel" required placeholder="05XXXXXXXX or +9715XXXXXXXX" style="margin-bottom:12px">
+        <label>Birthday (optional, year is not stored)</label><input id="editBday" type="date" style="margin-bottom:12px">
         <label>New Password (Leave blank to keep current)</label><input id="editPass" name="new-password" autocomplete="new-password" type="password" placeholder="New password" style="margin-bottom:16px">
         <button class="btn" style="margin-top:0">Save Changes</button>
       </form>
@@ -926,6 +931,7 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
         <label>Last Name</label><input id="eULastName" required style="margin-bottom:12px">
         <label>Date of Joining</label><input id="eUJoin" type="date" style="margin-bottom:12px">
         <label>UAE Mobile Number</label><input id="eUPhone" type="tel" inputmode="tel" placeholder="05XXXXXXXX or +9715XXXXXXXX" style="margin-bottom:12px">
+        <label>Birthday (year is not stored)</label><input id="eUBday" type="date" style="margin-bottom:12px">
         <label>User ID</label><input id="eUId" required style="margin-bottom:12px">
         <label>Password (Leave blank to keep)</label><input id="eUPass" type="password" placeholder="New password" style="margin-bottom:12px">
         <label>Role</label>
@@ -1713,7 +1719,7 @@ function tab(n){
   }
   if(n==5) {
     $("editFirstName").value = cur.firstName || cur.name || "";
-    $("editLastName").value = cur.lastName || ""; $("editPhone").value = cur.phone || "";
+    $("editLastName").value = cur.lastName || ""; $("editPhone").value = cur.phone || ""; $("editBday").value = cur.bday ? "2000-" + cur.bday : "";
     renderVacationSection(); updateFaceIdUI(); updatePushUI(); showProfMenu();
   }
   $("vNotif").className = "hide"; render();
@@ -2302,6 +2308,24 @@ function renderNatDay() {
   }
 }
 
+function renderBday() {
+  var el = $("bdayBanner"); if(!el) return;
+  var t0 = new Date(), list = []; t0.setHours(0, 0, 0, 0);
+  if(cur) users.forEach(function(u){
+    if(u.active === false || !/^\d{2}-\d{2}$/.test(u.bday || "")) return;
+    var mm = Number(u.bday.slice(0, 2)), dd = Number(u.bday.slice(3, 5)), d = new Date(t0.getFullYear(), mm - 1, dd);
+    if(d < t0) d = new Date(t0.getFullYear() + 1, mm - 1, dd);
+    var diff = Math.round((d - t0) / 86400000);
+    if(diff <= 7) list.push({ name: memberName(u), diff: diff, me: u.u === cur.u, label: dd + " " + MONTHS[mm - 1] });
+  });
+  if(!list.length) { setHtmlIfChanged(el, ""); el.className = "hide"; return; }
+  list.sort(function(a, b){ return a.diff - b.diff; });
+  var today = list.filter(function(x){ return x.diff === 0; });
+  var title = today.length ? (today.some(function(x){ return x.me; }) ? "Happy Birthday, " + escHtml(memberName(cur)) + "! &#127874;" : "Today is " + today.map(function(x){ return escHtml(x.name); }).join(" & ") + "'s birthday! &#127874;") : "Birthday week &#127881;";
+  var rows = list.map(function(x){ return escHtml(x.name) + " &bull; " + (x.diff === 0 ? "today" : (x.diff === 1 ? "tomorrow" : "in " + x.diff + " days")) + " (" + x.label + ")"; }).join("<br>");
+  setHtmlIfChanged(el, '<div style="font-size:34px;line-height:1;flex-shrink:0">&#127880;</div><div><div class="t1">' + title + '</div><div class="t2">' + rows + '</div></div>');
+  el.className = "bdayday";
+}
 function onSplitTypeChange() {
   var stEl = $("stype"); if(!stEl) return;
   if(!stEl.value) stEl.value = isGuest() ? "c" : "a";
@@ -2897,7 +2921,7 @@ function openEditUserModal(id) {
   $("editUserId").value = u.id; $("eUFirstName").value = u.firstName || u.name || ""; $("eULastName").value = u.lastName || "";
   $("eUId").value = u.u; $("eUPass").value = ""; $("eURole").value = u.r;
   $("eUMess").checked = u.mess !== false; $("eUActive").checked = u.active !== false;
-  $("eUJoin").value = u.joinDate || ""; $("eUPhone").value = u.phone || "";
+  $("eUJoin").value = u.joinDate || ""; $("eUPhone").value = u.phone || ""; $("eUBday").value = u.bday ? "2000-" + u.bday : "";
   $("editUserModal").className = "modal-overlay";
 }
 function closeModals() {
@@ -3201,7 +3225,7 @@ function saveEditedUser(e){
     var rawPh = $("eUPhone").value.trim(), ph = rawPh ? normalizeUaePhone(rawPh) : "";
     if(ph === null) return alert("Enter a valid UAE number (e.g. 05XXXXXXXX or +9715XXXXXXXX).");
     var oldFn = user.firstName || user.name;
-    user.joinDate = $("eUJoin").value || ""; user.phone = ph;
+    user.joinDate = $("eUJoin").value || ""; user.phone = ph; user.bday = ($("eUBday").value || "").slice(5);
     user.firstName = fn; user.lastName = ln; user.name = fn; user.u = u;
     if(oldFn && fn && oldFn !== fn) renameMemberRefs(oldFn, fn); if(p) setPassword(user, p, user.id !== cur.id); user.r = r; user.mess = $("eUMess").checked; user.active = targetActive;
     closeModals(); save(true);
@@ -3369,7 +3393,7 @@ function updateProfile(e){
   var myPh = normalizeUaePhone($("editPhone").value);
   if(!myPh) return alert("Enter a valid UAE number (e.g. 05XXXXXXXX or +9715XXXXXXXX).");
   var oldProfFn = cur.firstName || cur.name;
-  cur.phone = myPh;
+  cur.phone = myPh; cur.bday = ($("editBday").value || "").slice(5);
   cur.firstName = newFn; cur.lastName = newLn; cur.name = newFn;
   if(oldProfFn && newFn && oldProfFn !== newFn) renameMemberRefs(oldProfFn, newFn); if(newPass) setPassword(cur, newPass, false);
 
@@ -3427,7 +3451,7 @@ function render(){
     $("cardAvatar").innerHTML = init; $("profAvatar").innerHTML = init;
   }
 
-  updateDateTime(); updateDockBadges(); renderNatDay();
+  updateDateTime(); updateDockBadges(); renderNatDay(); renderBday();
   $("profName").innerText = (cur.firstName || cur.name) + " " + (cur.lastName || "");
   $("profRole").innerText = roleLabel(cur.r);
   $("membersRow").classList.toggle("hide", !isSuper());
