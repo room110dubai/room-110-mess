@@ -53,8 +53,12 @@ body.dark-page .chat-main-pane{background:#000000!important}
 body.dark-page .chat-contact-item{border-bottom-color:#141414!important}
 body.dark-page .chat-contact-item:hover,body.dark-page .chat-contact-item.active{background:#141414!important}
 body.dark-page .ck{color:#d4d4d4}
-body.dark-page .msg-other{background:#1f1f1f;color:#f8fafc;border-color:#2a2a2a}
-body.dark-page .msg-me{background:#2e2e2e;color:#f8fafc}
+body.dark-page .msg-other{background:#1e293b;color:#f8fafc;border-color:#334155}
+body.dark-page .msg-me{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff}
+body.dark-page .chat-search-box input{background:#141414!important;color:#f8fafc!important}
+body.dark-page .chat-back-btn{background:#262626;color:#93c5fd}
+body.dark-page .chat-date-pill{background:rgba(255,255,255,0.12);color:#cbd5e1}
+body.dark-page .chat-last-msg{color:#94a3b8}
 body.dark-page .floating-dock{background:rgba(12,12,12,0.46);border:1px solid rgba(255,255,255,0.22);box-shadow:0 12px 32px rgba(0,0,0,0.55),inset 0 1px 1px rgba(255,255,255,0.28),inset 0 -1px 1px rgba(255,255,255,0.10)}
 body.dark-page .dock-item{color:#fff}
 body.dark-page .dock-item.active{background:rgba(255,255,255,0.22);box-shadow:inset 0 1px 1px rgba(255,255,255,0.32),0 2px 8px rgba(0,0,0,0.25)}
@@ -91,28 +95,61 @@ th{color:#111}
 .logo-svg{width:100%;max-width:340px;height:auto;margin:0 auto 6px;display:block}
 .footer-text{text-align:center;color:#fff;font-size:12px;margin-top:16px;text-shadow:0 1px 4px rgba(0,0,0,0.9);font-weight:600}
 #v4{padding:0;margin:0;border:none;border-radius:0;box-shadow:none;background:transparent}
-.chat-container,.notif-container{display:flex;flex-direction:column;height:calc(100vh - 110px);width:100%;background:#fff;overflow:hidden;padding-bottom:96px}
-.chat-sidebar{width:100%;display:flex;flex-direction:column;height:100%;background:#fff}
-.chat-search{padding:10px 14px;border-bottom:1px solid #e5e7eb}
-.chat-list-scroll{flex:1;overflow-y:auto}
-.chat-contact-item{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;border-bottom:1px solid #f3f4f6;transition:background .2s}
-.chat-contact-item:hover,.chat-contact-item.active{background:#f1f5f9}
-.contact-avatar{width:44px;height:44px;border-radius:50%;background:#1e3a8a;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;overflow:visible}
+.wrap.chat-fullscreen-wrap{max-width:750px;padding:6px 14px 82px;margin:auto}
+.chat-container{display:flex;flex-direction:column;height:calc(100dvh - 158px);min-height:430px;width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:22px;box-shadow:0 12px 32px rgba(15,23,42,0.08);overflow:hidden}
+.chat-icon-btn{width:34px;height:34px;border-radius:50%;border:none;background:#f1f5f9;color:#475569;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;flex-shrink:0;transition:background .15s,color .15s}
+.chat-icon-btn:hover{background:#e2e8f0;color:#1e3a8a}
+.chat-icon-btn.rec{background:#dc2626;color:#fff;animation:pulse-blink 1s infinite ease-in-out}
+.chat-emoji-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#fff;border-top:1px solid #e2e8f0;max-height:130px;overflow-y:auto}
+.chat-emoji-bar button{background:none;border:none;font-size:21px;cursor:pointer;padding:3px 5px;border-radius:8px}
+.chat-emoji-bar button:hover{background:#f1f5f9}
+.chat-attach-tray{display:flex;gap:16px;padding:14px 18px;background:#fff;border-top:1px solid #e2e8f0;justify-content:space-around}
+.chat-attach-item{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;cursor:pointer;font-size:11.5px;font-weight:700;color:#334155}
+.chat-attach-ic{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,0.12)}
+.chat-doc-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.08);color:inherit;text-decoration:none;font-size:12.5px;font-weight:700;margin-bottom:4px}
+.msg-me .chat-doc-chip{background:rgba(255,255,255,0.18);color:#fff}
+body.dark-page .chat-attach-tray{background:#141414;border-top-color:#2a2a2a}
+body.dark-page .chat-attach-item{color:#e2e8f0}
+body.dark-page .chat-icon-btn{background:#262626;color:#cbd5e1}
+body.dark-page .chat-emoji-bar{background:#141414;border-top-color:#2a2a2a}
+.notif-container{display:flex;flex-direction:column;height:calc(100vh - 110px);width:100%;background:#fff;overflow:hidden;padding-bottom:96px}
+.chat-sidebar{width:100%;display:flex;flex-direction:column;height:100%;background:transparent}
+.chat-top-head{padding:16px 18px 10px;display:flex;justify-content:space-between;align-items:center}
+.chat-search{padding:0 16px 12px;border-bottom:1px solid rgba(226,232,240,0.8)}
+.chat-search-box{position:relative;display:flex;align-items:center}
+.chat-search-box i{position:absolute;left:13px;color:#94a3b8;font-size:13px;pointer-events:none}
+.chat-search-box input{padding:9px 14px 9px 36px;height:40px;font-size:13.5px;border-radius:20px;background:#f1f5f9;border:1px solid transparent;transition:all .2s}
+.chat-search-box input:focus{background:#fff;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(59,130,246,0.12)}
+.chat-list-scroll{flex:1;overflow-y:auto;padding:4px 0}
+.chat-contact-item{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:2px 8px;border-radius:14px;cursor:pointer;transition:background .18s,transform .12s}
+.chat-contact-item:hover,.chat-contact-item.active{background:#eff6ff}
+.chat-contact-item:active{transform:scale(0.99)}
+.chat-preview-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:3px}
+.chat-last-msg{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.chat-unread-pill{background:#2563eb;color:#fff;font-size:10.5px;font-weight:800;min-width:19px;height:19px;padding:0 6px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.chat-time-lbl{font-size:10.5px;color:#94a3b8;font-weight:600;flex-shrink:0}
+.contact-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;overflow:visible;box-shadow:0 2px 8px rgba(30,58,138,0.16)}
 .contact-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .online-dot,.offline-dot{position:absolute;bottom:0;right:0;width:12px;height:12px;border:2px solid #fff;border-radius:50%;z-index:2}
 .online-dot{background:#10b981}.offline-dot{background:#9ca3af}
-.chat-main-pane{display:flex;flex-direction:column;height:100%;background:#efeae2}
-.chat-header-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f0f2f5;border-bottom:1px solid #e2e8f0}
+.chat-main-pane{display:flex;flex-direction:column;height:100%;background:linear-gradient(180deg,#f8fafc 0%,#eff6ff 100%)}
+.chat-header-bar{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(226,232,240,0.85)}
+.chat-back-btn{width:34px;height:34px;border-radius:50%;border:none;background:#f1f5f9;color:#1e3a8a;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0}
 .chat-messages-scroll{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.chat-input-bar{display:flex;gap:8px;padding:10px 12px;background:#f0f2f5;border-top:1px solid #e2e8f0;align-items:center}
-.msg-bubble{max-width:80%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.45;position:relative;box-shadow:0 1px 2px rgba(0,0,0,0.08);user-select:none}
-.msg-me{background:#d9fdd3;color:#111;align-self:flex-end;border-top-right-radius:4px}
-.msg-other{background:#fff;color:#111;align-self:flex-start;border-top-left-radius:4px}
-.msg-system{background:#fef3c7;border:1px solid #fde68a;color:#92400e;align-self:flex-start;border-top-left-radius:4px}
-.msg-meta{font-size:10px;color:#667781;margin-top:4px;text-align:right;font-weight:600;display:flex;align-items:center;justify-content:flex-end;gap:3px}
-.msg-reactions{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
-.reaction-pill{background:rgba(0,0,0,0.06);padding:2px 6px;border-radius:10px;font-size:11px;cursor:pointer}
-.readonly-notice{text-align:center;padding:12px;font-size:12px;font-weight:600;color:#6b7280;background:#f8fafc;border-top:1px solid #e2e8f0}
+.chat-date-pill{align-self:center;background:rgba(15,23,42,0.07);color:#475569;font-size:10.5px;font-weight:700;padding:4px 11px;border-radius:12px;margin:6px 0 4px}
+.chat-input-bar{display:flex;gap:8px;padding:10px 12px;background:rgba(255,255,255,0.94);border-top:1px solid rgba(226,232,240,0.85);align-items:center}
+.chat-send-btn{background:linear-gradient(135deg,#2563eb,#1e3a8a);color:#fff;border:none;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 3px 10px rgba(37,99,235,0.3);transition:transform .12s}
+.chat-send-btn:active{transform:scale(0.92)}
+.msg-bubble{max-width:80%;padding:10px 14px;border-radius:18px;font-size:13.5px;line-height:1.45;position:relative;box-shadow:0 2px 6px rgba(15,23,42,0.06);user-select:none;word-wrap:break-word}
+.msg-me{background:linear-gradient(135deg,#2563eb,#1e3a8a);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.msg-me .msg-meta{color:rgba(255,255,255,0.8)}
+.msg-other{background:#fff;color:#0f172a;align-self:flex-start;border-bottom-left-radius:5px;border:1px solid rgba(226,232,240,0.9)}
+.msg-system{background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;color:#92400e;align-self:flex-start;border-radius:14px}
+.msg-meta{font-size:10px;color:#64748b;margin-top:4px;text-align:right;font-weight:600;display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.msg-reactions{display:flex;gap:4px;margin-top:5px;flex-wrap:wrap}
+.reaction-pill{background:rgba(15,23,42,0.07);padding:2px 7px;border-radius:10px;font-size:11px;cursor:pointer}
+.msg-me .reaction-pill{background:rgba(255,255,255,0.18);color:#fff}
+.readonly-notice{text-align:center;padding:12px;font-size:12px;font-weight:600;color:#64748b;background:#f8fafc;border-top:1px solid #e2e8f0}
 .notif-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#f0f2f5;border-bottom:1px solid #e2e8f0}
 .notif-scroll{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 .notif-card{background:#f8fafc;border:1px solid #e5e7eb;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:background .2s}
@@ -590,32 +627,57 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
     <div id="v4" class="hide">
       <div class="chat-container">
         <div id="chatSidebar" class="chat-sidebar">
-          <div style="padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center">
-            <h3 style="color:#111;font-size:18px">Chats</h3>
+          <div class="chat-top-head">
+            <h3 style="color:#111;font-size:20px;font-weight:800;letter-spacing:-0.3px">Chats</h3>
             <span style="font-size:11px;color:#1e3a8a;font-weight:700;background:#eff6ff;padding:4px 10px;border-radius:12px">Room 110</span>
           </div>
-          <div class="chat-search"><input id="chatSearchInput" placeholder="Search members or group..." oninput="filterChatContacts()" style="padding:9px 14px;font-size:13px;border-radius:20px;background:#f8fafc"></div>
+          <div class="chat-search">
+            <div class="chat-search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="chatSearchInput" placeholder="Search members or group..." oninput="filterChatContacts()">
+            </div>
+          </div>
           <div id="chatContactsList" class="chat-list-scroll"></div>
         </div>
         <div id="chatMainPane" class="chat-main-pane hide">
           <div class="chat-header-bar">
-            <div style="display:flex;align-items:center;gap:10px">
-              <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:7px 11px" onclick="backToChatList()"><i class="fa-solid fa-arrow-left"></i></button>
-              <div id="activeChatAvatar" class="contact-avatar" style="width:38px;height:38px;font-size:15px">R</div>
-              <div>
-                <div id="activeChatName" style="font-size:15px;font-weight:700;color:#111">Room 110</div>
-                <div id="activeChatStatus" style="font-size:11px;color:#6b7280">Online</div>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1">
+              <button class="chat-back-btn" onclick="backToChatList()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+              <div onclick="openChatInfoModal()" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer" title="Tap for details &amp; clear chat">
+                <div id="activeChatAvatar" class="contact-avatar" style="width:38px;height:38px;font-size:15px">R</div>
+                <div style="min-width:0">
+                  <div id="activeChatName" style="font-size:15px;font-weight:800;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Room 110</div>
+                  <div id="activeChatStatus" style="font-size:11px;color:#64748b;font-weight:500">Tap for info</div>
+                </div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:6px">
-              <button id="sendReminderBtn" class="btn btn-s hide" style="background:#d97706;color:#fff;font-size:11px;padding:6px 10px" onclick="broadcastStatementReminder()" title="Send Payment Statement Reminder"><i class="fa-solid fa-file-invoice-dollar"></i> Remind</button>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+              <button id="sendReminderBtn" class="btn btn-s hide" style="background:#d97706;color:#fff;font-size:11px;padding:6px 10px;border-radius:12px" onclick="broadcastStatementReminder()" title="Send Payment Statement Reminder"><i class="fa-solid fa-file-invoice-dollar"></i> Remind</button>
               <span id="activeChatBadge" style="font-size:10px;background:#d1fae5;color:#059669;padding:4px 9px;border-radius:10px;font-weight:700">Group</span>
             </div>
           </div>
           <div id="chatMessagesScroll" class="chat-messages-scroll"></div>
+          <div id="chatAttachTray" class="chat-attach-tray hide">
+            <button type="button" class="chat-attach-item" onclick="$('chatPhotoInput').click()">
+              <span class="chat-attach-ic" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9)"><i class="fa-solid fa-images"></i></span>Photos
+            </button>
+            <button type="button" class="chat-attach-item" onclick="$('chatCameraInput').click()">
+              <span class="chat-attach-ic" style="background:linear-gradient(135deg,#ec4899,#be185d)"><i class="fa-solid fa-camera"></i></span>Camera
+            </button>
+            <button type="button" class="chat-attach-item" onclick="$('chatDocInput').click()">
+              <span class="chat-attach-ic" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"><i class="fa-solid fa-file-lines"></i></span>Document
+            </button>
+          </div>
+          <div id="chatEmojiBar" class="chat-emoji-bar hide"></div>
+          <input type="file" id="chatPhotoInput" accept="image/*" class="hide" onchange="sendChatPhoto(this)">
+          <input type="file" id="chatCameraInput" accept="image/*" capture="environment" class="hide" onchange="sendChatPhoto(this)">
+          <input type="file" id="chatDocInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,application/pdf" class="hide" onchange="sendChatDoc(this)">
           <form id="chatInputForm" onsubmit="sendActiveChatMsg(event)" class="chat-input-bar">
-            <input id="activeChatInput" placeholder="Type a message..." required style="margin:0;flex:1;padding:10px 14px;background:#fff;border-radius:22px;border:1px solid #d1d5db;font-size:13.5px">
-            <button class="btn btn-s" style="background:#00a884;color:#fff;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0"><i class="fa-solid fa-paper-plane" style="font-size:15px"></i></button>
+            <button type="button" id="chatPlusBtn" class="chat-icon-btn" onclick="toggleChatAttachMenu()" title="Attach" aria-label="Attach"><i class="fa-solid fa-plus"></i></button>
+            <input id="activeChatInput" placeholder="Message..." oninput="onChatInput()" style="margin:0;flex:1;padding:10px 14px;height:40px;background:#f1f5f9;border-radius:22px;border:1px solid transparent;font-size:13.5px;min-width:0">
+            <button type="submit" id="chatSendBtn" class="chat-send-btn hide" aria-label="Send"><i class="fa-solid fa-paper-plane" style="font-size:14px"></i></button>
+            <button type="button" id="chatVoiceBtn" class="chat-icon-btn" onclick="toggleVoiceRecord()" title="Voice Message" aria-label="Voice Message"><i class="fa-solid fa-microphone"></i></button>
+            <button type="button" id="chatEmojiBtn" class="chat-icon-btn" onclick="toggleChatEmojiBar()" title="Emojis" aria-label="Emojis"><i class="fa-regular fa-face-smile"></i></button>
           </form>
           <div id="chatReadOnlyNotice" class="readonly-notice hide"><i class="fa-solid fa-lock" style="margin-right:4px"></i> Only Super Admin can post announcements &amp; statement reminders here.</div>
         </div>
@@ -1040,7 +1102,13 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
     </div>
   </div>
 
-  <div id="receiptModal" class="modal-overlay hide">
+  <div id="chatInfoModal" class="modal-overlay hide">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+      <div id="chatInfoBody"></div>
+    </div>
+  </div>
+  <div id="receiptModal","chatInfoModal" class="modal-overlay hide">
     <div class="modal-content" style="padding:16px">
       <button class="modal-close" onclick="closeModals()">&times;</button>
       <h3 id="receiptTitle" style="color:#111;margin-bottom:4px;padding-right:36px;font-size:16px">Receipt</h3>
@@ -1705,7 +1773,7 @@ window.addEventListener("popstate", function(){
   if(!cur) return;
   _handlingPop = true;
   try {
-    var modals = ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal"];
+    var modals = ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal","chatInfoModal"];
     var openModal = modals.some(function(id){ var el = $(id); return el && el.className.indexOf("hide") === -1; });
     if(openModal) { closeModals(); return; }
     if($("vNotif") && $("vNotif").className.indexOf("hide") === -1) { tab(1); return; }
@@ -3002,27 +3070,51 @@ function backToChatList() { $("chatSidebar").style.display = "flex"; $("chatMain
 function filterChatContacts() { renderChatContactsList(); }
 function lastChatTime(matchFn) { var t = 0; msgs.forEach(function(m){ if(matchFn(m) && (Number(m.timeEpoch) || 0) > t) t = Number(m.timeEpoch); }); return t; }
 
+function chatPlainPreview(m) {
+  if(!m) return "";
+  if(m.img) return "📷 Photo";
+  if(m.audio) return "🎤 Voice message";
+  if(m.doc) return "📄 " + (m.docName || "Document");
+  var t = String(m.text || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return t.length > 48 ? t.slice(0, 48) + "..." : t;
+}
+function getChatClearTs(target) {
+  if(!cur) return 0;
+  var cName = cur.firstName || cur.name;
+  try { return Number(localStorage.getItem("r110_chat_clear_" + cName + "_" + target) || 0); } catch(e) { return 0; }
+}
+function chatMetaSummary(matchFn, cName, fallbackText) {
+  var list = msgs.filter(matchFn);
+  var last = list.length ? list[list.length - 1] : null;
+  var unread = list.filter(function(m){ return m.sender !== cName && !isReadByMe(m, cName); }).length;
+  var preview = last ? ((last.sender === cName ? "You: " : "") + chatPlainPreview(last)) : fallbackText;
+  var timeLbl = last && last.timestamp ? stripSeconds(last.timestamp) : "";
+  return { ts: last ? (Number(last.timeEpoch) || 0) : 0, preview: preview, timeLbl: timeLbl, unread: unread };
+}
 function renderChatContactsList() {
   var filter = ($("chatSearchInput").value || "").toLowerCase(), cName = cur.firstName || cur.name, items = [];
   if("super admin room 110 announcements statements".includes(filter)) {
-    items.push({ ts: lastChatTime(function(m){ return m.target === 'superadmin_channel'; }), html: '<div class="chat-contact-item '+(activeChatTarget==='superadmin_channel'?'active':'')+'" onclick="selectChatTarget(\'superadmin_channel\')"><div class="contact-avatar" style="background:#d97706"><i class="fa-solid fa-bullhorn"></i><span class="online-dot"></span></div><div style="flex:1"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700;font-size:14px;color:#111">Super Admin</span><span style="font-size:10px;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:8px;font-weight:700">Official</span></div><div style="font-size:11px;color:#6b7280">Welcome notices &amp; payment reminders</div></div></div>' });
+    var sm = chatMetaSummary(function(m){ return m.target === 'superadmin_channel'; }, cName, "Welcome notices & payment reminders");
+    items.push({ ts: sm.ts, html: '<div class="chat-contact-item '+(activeChatTarget==='superadmin_channel'?'active':'')+'" onclick="selectChatTarget(\'superadmin_channel\')"><div class="contact-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fa-solid fa-bullhorn"></i><span class="online-dot"></span></div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-weight:700;font-size:14.5px;color:#111">Super Admin <span style="font-size:9.5px;background:#fef3c7;color:#92400e;padding:2px 6px;border-radius:8px;font-weight:800;margin-left:4px">Official</span></span><span class="chat-time-lbl">'+escHtml(sm.timeLbl)+'</span></div><div class="chat-preview-row"><span class="chat-last-msg">'+escHtml(sm.preview)+'</span>'+(sm.unread?'<span class="chat-unread-pill">'+sm.unread+'</span>':'')+'</div></div></div>' });
   }
   if("room 110".includes(filter)) {
-    items.push({ ts: lastChatTime(function(m){ return m.target === 'group_room110' || !m.target; }), html: '<div class="chat-contact-item '+(activeChatTarget==='group_room110'?'active':'')+'" onclick="selectChatTarget(\'group_room110\')"><div class="contact-avatar" style="background:#1e3a8a"><i class="fa-solid fa-users"></i></div><div style="flex:1"><div style="font-weight:700;font-size:14px;color:#111">Room 110</div><div style="font-size:11px;color:#6b7280">Group • ' + users.filter(function(u){ return u.active !== false; }).length + ' members</div></div></div>' });
+    var gm = chatMetaSummary(function(m){ return m.target === 'group_room110' || !m.target; }, cName, 'Group • ' + users.filter(function(u){ return u.active !== false; }).length + ' members');
+    items.push({ ts: gm.ts, html: '<div class="chat-contact-item '+(activeChatTarget==='group_room110'?'active':'')+'" onclick="selectChatTarget(\'group_room110\')"><div class="contact-avatar"><i class="fa-solid fa-users"></i></div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-weight:700;font-size:14.5px;color:#111">Room 110</span><span class="chat-time-lbl">'+escHtml(gm.timeLbl)+'</span></div><div class="chat-preview-row"><span class="chat-last-msg">'+escHtml(gm.preview)+'</span>'+(gm.unread?'<span class="chat-unread-pill">'+gm.unread+'</span>':'')+'</div></div></div>' });
   }
   users.forEach(function(u){
     if(u.active === false) return;
     var uName = u.firstName || u.name;
     if(uName === cName || !uName.toLowerCase().includes(filter)) return;
     var st = getOnlineStatusInfo(u), av = u.avatar ? '<img src="'+u.avatar+'">' : escHtml(uName.charAt(0).toUpperCase());
+    var dm = chatMetaSummary(function(m){ return (m.target === uName && m.sender === cName) || (m.target === cName && m.sender === uName); }, cName, st.text);
     items.push({
-      ts: lastChatTime(function(m){ return (m.target === uName && m.sender === cName) || (m.target === cName && m.sender === uName); }),
-      html: '<div class="chat-contact-item '+(activeChatTarget===uName?'active':'')+'" onclick="selectChatTarget(' + escHtml(JSON.stringify(uName)) + ')"><div class="contact-avatar">'+av+'<span class="'+(st.isOnline?'online-dot':'offline-dot')+'"></span></div><div style="flex:1"><div style="font-weight:700;font-size:14px;color:#111">'+escHtml(uName)+'</div><div style="font-size:11px;color:'+(st.isOnline?'#059669':'#6b7280')+';font-weight:'+(st.isOnline?'600':'400')+';margin-top:2px">'+escHtml(st.text)+'</div></div></div>'
+      ts: dm.ts,
+      html: '<div class="chat-contact-item '+(activeChatTarget===uName?'active':'')+'" onclick="selectChatTarget(' + escHtml(JSON.stringify(uName)) + ')"><div class="contact-avatar">'+av+'<span class="'+(st.isOnline?'online-dot':'offline-dot')+'"></span></div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-weight:700;font-size:14.5px;color:#111">'+escHtml(uName)+'</span><span class="chat-time-lbl">'+escHtml(dm.timeLbl)+'</span></div><div class="chat-preview-row"><span class="chat-last-msg" style="'+(dm.ts?'':(st.isOnline?'color:#059669;font-weight:600':''))+'">'+escHtml(dm.preview)+'</span>'+(dm.unread?'<span class="chat-unread-pill">'+dm.unread+'</span>':'')+'</div></div></div>'
     });
   });
   items.forEach(function(it, idx){ it.idx = idx; });
   items.sort(function(a, b){ return (b.ts - a.ts) || (a.idx - b.idx); });
-  $("chatContactsList").innerHTML = items.map(function(it){ return it.html; }).join('') || '<div style="padding:20px;text-align:center;color:#6b7280;font-size:13px">No chats found.</div>';
+  $("chatContactsList").innerHTML = items.map(function(it){ return it.html; }).join('') || '<div style="padding:24px;text-align:center;color:#64748b;font-size:13px">No chats found.</div>';
 }
 
 function renderChatActivePane() {
@@ -3050,7 +3142,9 @@ function renderChatActivePane() {
 
 function renderChatMessages() {
   var sc = $("chatMessagesScroll"), wasAtBottom = (sc.scrollHeight - sc.scrollTop - sc.clientHeight) < 80, cName = cur.firstName || cur.name;
+  var clearedAt = getChatClearTs(activeChatTarget);
   var targetMsgs = msgs.filter(function(m){
+    if(clearedAt && (Number(m.timeEpoch) || 0) <= clearedAt) return false;
     if(activeChatTarget === 'superadmin_channel') return m.target === 'superadmin_channel';
     if(activeChatTarget === 'group_room110') return m.target === 'group_room110' || !m.target;
     return (m.target === activeChatTarget && m.sender === cName) || (m.target === cName && m.sender === activeChatTarget);
@@ -3058,13 +3152,21 @@ function renderChatMessages() {
   var chatVisible = $("v4").className.indexOf("hide") === -1 && !document.hidden, readChanged = false;
   if(chatVisible) targetMsgs.forEach(function(m){ if(m.sender !== cName && markMsgRead(m, cName)) readChanged = true; });
   if(readChanged) scheduleReadSync();
+  var lastDay = "", todayStr = todayISO(), yestD = new Date(); yestD.setDate(yestD.getDate() - 1); var yestStr = toISO(yestD);
   sc.innerHTML = targetMsgs.map(function(m){
+    var mDay = m.timeEpoch ? toISO(new Date(Number(m.timeEpoch))) : "";
+    var dayHtml = "";
+    if(mDay && mDay !== lastDay) {
+      lastDay = mDay;
+      var dLbl = mDay === todayStr ? "Today" : (mDay === yestStr ? "Yesterday" : fmtDate(mDay));
+      dayHtml = '<div class="chat-date-pill">' + dLbl + '</div>';
+    }
     var isMe = m.sender === cName, bubbleClass = m.isSystem ? 'msg-system' : (isMe ? 'msg-me' : 'msg-other'), reactionsHtml = '';
     if(m.reactions) for(var em in m.reactions) reactionsHtml += '<span class="reaction-pill" onclick="reactToMessage(\''+escHtml(m.id)+'\', \''+escHtml(em)+'\')">'+em+' '+m.reactions[em].length+'</span>';
-    var senderHeader = m.isSystem ? '<div style="font-size:10px;font-weight:800;color:#b45309;margin-bottom:3px"><i class="fa-solid fa-shield-halved"></i> Super Admin</div>' : (activeChatTarget === 'group_room110' && !isMe ? '<div style="font-size:10px;font-weight:700;color:#1e3a8a;margin-bottom:2px">'+escHtml(m.sender)+'</div>' : '');
-    var ticksHtml = (isMe && !m.isSystem) ? (msgSeen(m) ? '<span style="color:#53bdeb;font-size:12px;font-weight:bold;margin-left:3px" title="Read">✓✓</span>' : '<span style="color:#667781;font-size:12px;margin-left:3px">'+(m.delivered?'✓✓':'✓')+'</span>') : '';
-    return '<div class="msg-bubble '+bubbleClass+'" oncontextmenu="openMsgMenu(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchstart="startMsgLongPress(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchend="cancelMsgLongPress()" ontouchmove="cancelMsgLongPress()">' + senderHeader + '<div>'+safeMsg(m)+'</div><div class="msg-meta"><span>'+(m.edited ? '(edited) ' : '')+stripSeconds(m.timestamp)+'</span>'+ticksHtml+'</div>' + (reactionsHtml ? '<div class="msg-reactions">'+reactionsHtml+'</div>' : '') + '</div>';
-  }).join('') || '<div style="text-align:center;color:#667781;font-size:12px;margin-top:20px">No messages yet. Say hello!</div>';
+    var senderHeader = m.isSystem ? '<div style="font-size:10px;font-weight:800;color:#b45309;margin-bottom:3px"><i class="fa-solid fa-shield-halved"></i> Super Admin</div>' : (activeChatTarget === 'group_room110' && !isMe ? '<div style="font-size:10.5px;font-weight:800;color:#2563eb;margin-bottom:3px">'+escHtml(m.sender)+'</div>' : '');
+    var ticksHtml = (isMe && !m.isSystem) ? (msgSeen(m) ? '<span style="color:#93c5fd;font-size:11.5px;font-weight:bold" title="Read">✓✓</span>' : '<span style="opacity:0.75;font-size:11.5px">'+(m.delivered?'✓✓':'✓')+'</span>') : '';
+    return dayHtml + '<div class="msg-bubble '+bubbleClass+'" oncontextmenu="openMsgMenu(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchstart="startMsgLongPress(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchend="cancelMsgLongPress()" ontouchmove="cancelMsgLongPress()">' + senderHeader + ''+(m.img ? '<img src="'+m.img+'" onclick="showReceiptData(this.src, \'Chat Photo\', \''+escHtml(m.sender)+' • '+escHtml(stripSeconds(m.timestamp))+'\')" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin-bottom:'+(m.text?'6px':'0')+';cursor:pointer">' : '')+(m.audio ? '<audio controls src="'+m.audio+'" style="max-width:215px;height:36px;display:block;margin-bottom:'+(m.text?'6px':'0')+'"></audio>' : '')+(m.doc ? '<a class="chat-doc-chip" href="'+m.doc+'" download="'+escHtml(m.docName || 'document')+'"><i class="fa-solid fa-file-arrow-down"></i><span>'+escHtml(m.docName || 'Document')+'</span></a>' : '')+(m.text ? '<div>'+safeMsg(m)+'</div>' : '')+'<div class="msg-meta"><span>'+(m.edited ? '(edited) ' : '')+stripSeconds(m.timestamp)+'</span>'+ticksHtml+'</div>' + (reactionsHtml ? '<div class="msg-reactions">'+reactionsHtml+'</div>' : '') + '</div>';
+  }).join('') || '<div style="text-align:center;color:#64748b;font-size:13px;margin-top:30px">No messages yet. Say hello!</div>';
   if(wasAtBottom || forceChatScroll) sc.scrollTop = sc.scrollHeight;
   forceChatScroll = false; updateDockBadges();
 }
@@ -3075,27 +3177,144 @@ function startMsgLongPress(e, msgId, isMe) {
 }
 function cancelMsgLongPress() { if(longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; } }
 
+
+var CHAT_EMOJIS = ["😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","😉","😍","🥰","😘","😋","😜","🤪","😎","🤩","🥳","😏","😔","😢","😭","😤","😡","🤯","😱","🤔","🤗","🤭","🤫","😴","🤤","🤒","👍","👎","👏","🙌","🤝","🙏","💪","✌️","🤞","👌","🫶","❤️","🧡","💛","💚","💙","💜","🖤","💔","🔥","✨","⭐","🎉","🎊","🎂","🎁","❄️","☀️","🌧️","⚡","🏠","🛒","🍽️","🍕","🍔","☕","🍵","💰","💵","💳","🧾","📄","✅","❌","⚠️","⏰","🚗","✈️","🏖️","📶"];
+function onChatInput() {
+  var hasTxt = !!($("activeChatInput") && $("activeChatInput").value.trim().length > 0);
+  if($("chatSendBtn")) $("chatSendBtn").classList.toggle("hide", !hasTxt);
+  if($("chatVoiceBtn")) $("chatVoiceBtn").classList.toggle("hide", hasTxt);
+}
+function toggleChatAttachMenu() {
+  if($("chatEmojiBar")) $("chatEmojiBar").classList.add("hide");
+  if($("chatAttachTray")) $("chatAttachTray").classList.toggle("hide");
+}
+function sendChatDoc(input) {
+  var f = input.files && input.files[0]; input.value = ""; if(!f) return;
+  if(f.size > 300000) return alert("Document is too large (max 300 KB).");
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper());
+    msgs.push({ id: Date.now(), sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: "", doc: ev.target.result, docName: f.name || "document", timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} });
+    if($("chatAttachTray")) $("chatAttachTray").classList.add("hide");
+    if($("chatAttachTray")) $("chatAttachTray").classList.add("hide"); forceChatScroll = true; save(true); renderChatMessages();
+  };
+  reader.readAsDataURL(f);
+}
+function toggleChatEmojiBar() {
+  if($("chatAttachTray")) $("chatAttachTray").classList.add("hide");
+  var bar = $("chatEmojiBar"); if(!bar) return;
+  if(!bar.innerHTML) {
+    bar.innerHTML = CHAT_EMOJIS.map(function(em){ return '<button type="button" onclick="insertChatEmoji(\'' + em + '\')">' + em + '</button>'; }).join('');
+  }
+  bar.classList.toggle("hide");
+}
+function insertChatEmoji(em) {
+  var inp = $("activeChatInput"); if(!inp) return;
+  inp.value += em; onChatInput(); inp.focus();
+}
+function sendChatPhoto(input) {
+  var f = input.files && input.files[0]; input.value = ""; if(!f) return;
+  if(!/^image\//.test(f.type || "") && !/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name || "")) return alert("Please select a photo.");
+  compressReceipt(f, function(out){
+    if(!out) return alert("Could not process image.");
+    var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper());
+    msgs.push({ id: Date.now(), sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: "", img: out, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} });
+    forceChatScroll = true; save(true); renderChatMessages();
+  });
+}
+var _voiceRec = null, _voiceChunks = [], _voiceTimer = null;
+function toggleVoiceRecord() {
+  var btn = $("chatVoiceBtn");
+  if(_voiceRec && _voiceRec.state === "recording") {
+    _voiceRec.stop();
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+    return alert("Voice recording is not supported on this browser.");
+  }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+    _voiceChunks = [];
+    var mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
+    _voiceRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    _voiceRec.ondataavailable = function(ev){ if(ev.data && ev.data.size > 0) _voiceChunks.push(ev.data); };
+    _voiceRec.onstop = function(){
+      clearTimeout(_voiceTimer);
+      if(btn) { btn.className = "chat-icon-btn"; btn.innerHTML = '<i class="fa-solid fa-microphone"></i>'; }
+      stream.getTracks().forEach(function(t){ t.stop(); });
+      var blob = new Blob(_voiceChunks, { type: _voiceRec.mimeType || "audio/webm" });
+      if(blob.size > 250000) return alert("Voice message is too long (keep under ~20 seconds).");
+      var reader = new FileReader();
+      reader.onload = function(ev){
+        var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper());
+        msgs.push({ id: Date.now(), sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: "", audio: ev.target.result, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} });
+        forceChatScroll = true; save(true); renderChatMessages();
+      };
+      reader.readAsDataURL(blob);
+    };
+    _voiceRec.start();
+    if(btn) { btn.className = "chat-icon-btn rec"; btn.innerHTML = '<i class="fa-solid fa-stop"></i>'; }
+    _voiceTimer = setTimeout(function(){ if(_voiceRec && _voiceRec.state === "recording") _voiceRec.stop(); }, 20000);
+  }).catch(function(){ alert("Microphone permission is needed to record voice messages."); });
+}
+function openChatInfoModal() {
+  var body = $("chatInfoBody"); if(!body) return;
+  var html = "";
+  if(activeChatTarget === "group_room110") {
+    var activeCount = users.filter(function(u){ return u.active !== false; }).length;
+    html = '<div style="text-align:center;margin-bottom:14px"><div class="contact-avatar" style="width:64px;height:64px;font-size:24px;margin:0 auto 10px"><i class="fa-solid fa-users"></i></div><h3 style="color:#111;font-size:18px">Room 110</h3><div style="font-size:12px;color:#6b7280">' + activeCount + ' active members</div></div>';
+  } else if(activeChatTarget === "superadmin_channel") {
+    html = '<div style="text-align:center;margin-bottom:14px"><div class="contact-avatar" style="width:64px;height:64px;font-size:24px;margin:0 auto 10px;background:linear-gradient(135deg,#f59e0b,#d97706)"><i class="fa-solid fa-bullhorn"></i></div><h3 style="color:#111;font-size:18px">Super Admin</h3><div style="font-size:12px;color:#6b7280">Official Announcements &amp; Statements</div></div>';
+  } else {
+    var u = users.find(function(x){ return (x.firstName || x.name) === activeChatTarget; });
+    if(!u) return;
+    var full = ((u.firstName || u.name) + " " + (u.lastName || "")).trim();
+    var av = u.avatar ? '<img src="'+u.avatar+'">' : escHtml(activeChatTarget.charAt(0).toUpperCase());
+    var st = getOnlineStatusInfo(u);
+    var bdayStr = (u.bday && /^\d{2}-\d{2}$/.test(u.bday)) ? (Number(u.bday.slice(3,5)) + " " + MONTHS[Number(u.bday.slice(0,2)) - 1]) : "Not added";
+    var phStr = u.phone ? '<a href="tel:' + escHtml(u.phone) + '" style="color:#059669;font-weight:700;text-decoration:none">' + escHtml(fmtPhone(u.phone)) + '</a>' : '<span style="color:#9ca3af">Not added</span>';
+    html = '<div style="text-align:center;margin-bottom:16px"><div class="contact-avatar" style="width:68px;height:68px;font-size:26px;margin:0 auto 10px">' + av + '</div><h3 style="color:#111;font-size:19px">' + escHtml(full) + '</h3><div style="font-size:12px;color:#6b7280">' + roleLabel(u.r) + ' &bull; ' + escHtml(st.text) + '</div></div>' +
+      '<div style="background:#f8fafc;border:1px solid #e5e7eb;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#6b7280"><i class="fa-solid fa-phone" style="margin-right:6px;color:#059669"></i>Mobile</span>' + phStr + '</div>' +
+      '<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#6b7280"><i class="fa-solid fa-cake-candles" style="margin-right:6px;color:#db2777"></i>Birthday</span><strong style="color:#111">' + escHtml(bdayStr) + '</strong></div>' +
+      (u.mid ? '<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#6b7280"><i class="fa-solid fa-id-badge" style="margin-right:6px;color:#2563eb"></i>Member ID</span><strong style="color:#111">' + escHtml(u.mid) + '</strong></div>' : '') +
+      '</div>';
+  }
+  html += '<button class="btn" style="background:#dc2626;margin-top:4px" onclick="clearActiveChat()"><i class="fa-solid fa-broom"></i> Clear Chat</button>';
+  body.innerHTML = html;
+  pushNavState("modal");
+  $("chatInfoModal").className = "modal-overlay";
+}
+function clearActiveChat() {
+  if(!confirm("Clear all messages in this chat for you?")) return;
+  var cName = cur.firstName || cur.name;
+  try { localStorage.setItem("r110_chat_clear_" + cName + "_" + activeChatTarget, String(Date.now())); } catch(e) {}
+  closeModals(); renderChatMessages();
+}
 function sendActiveChatMsg(e) {
   e.preventDefault();
   if(activeChatTarget === 'superadmin_channel' && !isSuper()) return alert("Only Super Admin can send messages here.");
   var input = $("activeChatInput"), txt = input.value.trim(); if(!txt) return;
   var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper());
   msgs.push({ id: Date.now(), sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: escHtml(txt), timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} });
-  forceChatScroll = true; input.value = ""; save(true); renderChatMessages();
+  if($("chatEmojiBar")) $("chatEmojiBar").classList.add("hide"); if($("chatAttachTray")) $("chatAttachTray").classList.add("hide"); forceChatScroll = true; input.value = ""; onChatInput(); save(true); renderChatMessages();
 }
 
 function openMsgMenu(e, msgId, isMe) {
   if(e && e.preventDefault) e.preventDefault();
   if($("activeMsgMenu")) $("activeMsgMenu").remove();
   var msg = msgs.find(function(m){ return m.id == msgId; }); if(!msg) return;
-  var canEdit = (isMe || (isSuper() && msg.isSystem)) && ((Date.now() - (msg.timeEpoch || Date.now())) <= 300000);
+  var canEdit = (isMe || (isSuper() && msg.isSystem)) && !msg.img && !msg.audio && ((Date.now() - (msg.timeEpoch || Date.now())) <= 300000);
+  var canDel = (isMe || isSuper()) && !msg.isWelcome;
   var menu = document.createElement("div"); menu.id = "activeMsgMenu"; menu.className = "msg-action-menu";
   var posX = e.clientX || (window.innerWidth / 2 - 85), posY = e.clientY || (window.innerHeight / 2 - 60);
   menu.style.top = Math.max(10, Math.min(posY, window.innerHeight - 190)) + "px";
   menu.style.left = Math.max(10, Math.min(posX, window.innerWidth - 185)) + "px";
   var html = '<div class="emoji-picker-row">' + ['👍','❤️','😂','😮','😢','🙏'].map(function(em){ return '<button class="emoji-btn" onclick="reactToMessage(\''+escHtml(msgId)+'\', \''+escHtml(em)+'\')">'+em+'</button>'; }).join('') + '</div>';
   if(canEdit && !msg.isWelcome) {
-    html += '<button class="msg-action-btn" onclick="promptEditMessage(\''+escHtml(msgId)+'\')"><i class="fa-solid fa-pen"></i> Edit Message</button><button class="msg-action-btn" style="color:#dc2626" onclick="deleteMessage(\''+escHtml(msgId)+'\')"><i class="fa-solid fa-trash"></i> Delete (< 5m)</button>';
+    html += '<button class="msg-action-btn" onclick="promptEditMessage(\''+escHtml(msgId)+'\')"><i class="fa-solid fa-pen"></i> Edit Message</button>';
+  }
+  if(canDel) {
+    html += '<button class="msg-action-btn" style="color:#dc2626" onclick="deleteMessage(\''+escHtml(msgId)+'\')"><i class="fa-solid fa-trash"></i> Delete Message</button>';
   }
   menu.innerHTML = html; document.body.appendChild(menu);
   setTimeout(function(){
