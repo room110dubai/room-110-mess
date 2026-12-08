@@ -1491,8 +1491,9 @@ function save(syncToCloud){
       try {
         var cd = JSON.parse(txt);
         if(cd && Array.isArray(cd.exps)) {
-          var exIds = {}; exps.forEach(function(x){ exIds[String(x.id)] = true; });
-          var extraE = cd.exps.filter(function(cx){ return !exIds[String(cx.id)] && !deletedExpIds[String(cx.id)]; });
+          var exMap = {}; exps.forEach(function(x){ exMap[String(x.id)] = x; });
+          cd.exps.forEach(function(cx){ var lx = exMap[String(cx.id)]; if(lx && !lx.att && cx.att && !lx._attRemoved) lx.att = cx.att; });
+          var extraE = cd.exps.filter(function(cx){ return !exMap[String(cx.id)] && !deletedExpIds[String(cx.id)]; });
           if(extraE.length) { exps = exps.concat(extraE); safeSetItem("r110_e", JSON.stringify(expsForLocal())); }
         }
         if(cd && Array.isArray(cd.payments)) {
@@ -1806,11 +1807,21 @@ function login(e){
       users = data.users; users.forEach(migrateUserVacations); ensureMemberIds();
       var found = users.find(function(x){ return String(x.u).toLowerCase() === u; });
       if(!found) { $("err").innerText = "Account not found."; return; }
-      cur = found; cur.mustChange = !!j.mustChange; cur.lastActive = Date.now();
+      cur = found; cur.mustChange = !!j.mustChange; cur.lastActive = Date.now(); hasLoadedCloud = true;
+      if(Array.isArray(data.exps)) exps = data.exps;
+      if(data.utilities && typeof data.utilities === "object") utilities = data.utilities;
+      if(data.generatedStatements && typeof data.generatedStatements === "object") generatedStatements = data.generatedStatements;
+      if(Array.isArray(data.msgs)) msgs = data.msgs;
+      if(Array.isArray(data.notifications)) { notifications = data.notifications; pruneOldNotifications(); }
+      if(Array.isArray(data.categories)) categories = data.categories;
+      if(Array.isArray(data.emergencyContacts)) emergencyContacts = data.emergencyContacts;
+      if(Array.isArray(data.groups)) groups = normalizeGroups(data.groups);
+      if(Array.isArray(data.vendors)) vendors = data.vendors;
+      if(Array.isArray(data.payments)) payments = data.payments;
       if(keep) { safeSetItem("r110_saved_uid", cur.u); try { sessionStorage.removeItem("r110_sess_uid"); } catch(err) {} }
       else { try { sessionStorage.setItem("r110_sess_uid", cur.u); } catch(err) {} localStorage.removeItem("r110_saved_uid"); }
       $("err").innerText = ""; $("upass").value = "";
-      openDashboard(); loadCloudData(true);
+      openDashboard();
     });
   }).catch(function(){ $("err").innerText = "Network error. Please try again."; });
 }
@@ -3792,7 +3803,7 @@ function saveEditedExp(e) {
     splits = buildEqualSplits(a, al, pb);
   }
   x.amt = a; x.date = dateVal; x.desc = $("eeDesc").value; x.vendor = $("eeVendor").value; x.note = $("eeNote").value.trim(); x.pb = pb; x.al = al; x.splits = splits; x.splitMode = isCustom ? "custom" : "equal";
-  if(attState.edit !== undefined) { if(attState.edit) x.att = attState.edit; else delete x.att; attState.edit = undefined; }
+  if(attState.edit !== undefined) { if(attState.edit) { x.att = attState.edit; delete x._attRemoved; } else { delete x.att; x._attRemoved = true; } attState.edit = undefined; }
   closeModals(); save(true);
 }
 
