@@ -311,6 +311,24 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
 .bdayday{border-radius:18px;margin-bottom:12px;padding:16px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#be185d 0%,#7c3aed 100%);box-shadow:0 8px 24px rgba(124,58,237,.25)}
 .bdayday .t1{font-size:16px;font-weight:900;line-height:1.2}
 .bdayday .t2{font-size:12px;font-weight:700;color:#fde68a;margin-top:4px;line-height:1.5}
+.bp-ticket{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 20px 44px rgba(15,23,42,0.35);width:100%;max-width:410px;position:relative}
+.bp-head{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);color:#fff;padding:18px 20px 16px;position:relative}
+.bp-route{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.bp-route-line{flex:1;border-top:2px dashed rgba(255,255,255,0.4);position:relative;margin:0 8px;height:1px}
+.bp-route-line i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#172e74;padding:0 6px;color:#93c5fd;font-size:13px}
+.bp-tear{position:relative;height:22px;background:#fff;display:flex;align-items:center}
+.bp-tear::before,.bp-tear::after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.55);top:1px}
+.bp-tear::before{left:-10px}.bp-tear::after{right:-10px}
+.bp-tear-line{width:100%;border-top:2px dashed #cbd5e1;margin:0 14px}
+.bp-body{padding:6px 20px 20px;background:#fff}
+.bp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin-bottom:14px}
+.bp-lbl{font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.6px}
+.bp-val{font-size:13.5px;font-weight:800;color:#0f172a;margin-top:2px}
+.bp-stub{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px}
+body.dark-page .bp-ticket,body.dark-page .bp-tear,body.dark-page .bp-body{background:#141414}
+body.dark-page .bp-tear-line{border-top-color:#334155}
+body.dark-page .bp-val{color:#f8fafc}
+body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
 </style>
 </head>
 <body>
@@ -1128,6 +1146,12 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
     </div>
   </div>
 
+  <div id="expBoardingModal" class="modal-overlay hide" onclick="if(event.target===this) closeModals()">
+    <div class="bp-ticket">
+      <button class="modal-close" onclick="closeModals()" style="top:12px;right:12px;background:rgba(255,255,255,0.18);color:#fff;z-index:2">&times;</button>
+      <div id="expBoardingBody"></div>
+    </div>
+  </div>
   <div id="chatInfoModal" class="modal-overlay hide">
     <div class="modal-content">
       <button class="modal-close" onclick="closeModals()">&times;</button>
@@ -1394,7 +1418,7 @@ function loadCloudData(isManual){
         var loc = notifications.find(function(ln){ return ln.id === inN.id; });
         if(loc) { inN.read = loc.read; inN.verified = loc.verified; }
       });
-      notifications = data.notifications; safeSetItem("r110_notif", JSON.stringify(notifications));
+      notifications = data.notifications; pruneOldNotifications(); safeSetItem("r110_notif", JSON.stringify(notifications));
     }
     if(data && data.msgs && data.msgs.length) {
       var localById = {}, cloudById = {}, cutoffM = Date.now() - 120000;
@@ -1446,6 +1470,7 @@ function toggleTheme(){
 
 function save(syncToCloud){
   pingUserActivity(false);
+  pruneOldNotifications();
   if(syncToCloud) lastLocalSaveTime = Date.now();
   categories = categories.filter(Boolean).sort(function(a,b){ return String(a).localeCompare(String(b)); });
   vendors = vendors.filter(function(v){ return v && v.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
@@ -1799,7 +1824,7 @@ window.addEventListener("popstate", function(){
   if(!cur) return;
   _handlingPop = true;
   try {
-    var modals = ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal","chatInfoModal"];
+    var modals = ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal","chatInfoModal","expBoardingModal"];
     var openModal = modals.some(function(id){ var el = $(id); return el && el.className.indexOf("hide") === -1; });
     if(openModal) { closeModals(); return; }
     if($("vNotif") && $("vNotif").className.indexOf("hide") === -1) { tab(1); return; }
@@ -1885,35 +1910,61 @@ function openNotifications() {
 }
 function closeNotifications() { tab(1); }
 
+function getNotifReadTs(cName) {
+  try { return Number(localStorage.getItem("r110_notif_read_ts_" + cName) || 0); } catch(e) { return 0; }
+}
+function setNotifReadTs(cName) {
+  try { localStorage.setItem("r110_notif_read_ts_" + cName, String(Date.now())); } catch(e) {}
+}
+function isNotifRead(n, cName) {
+  return !!n.read || (Number(n.time || 0) <= getNotifReadTs(cName));
+}
+function pruneOldNotifications() {
+  var cutoff = Date.now() - 15 * 86400000;
+  notifications = (notifications || []).filter(function(n){ return Number(n.time || 0) >= cutoff; });
+}
 function markAllNotificationsRead() {
   var cName = cur.firstName || cur.name;
+  setNotifReadTs(cName);
   notifications.forEach(function(n){ if(n.targetUser === "all" || n.targetUser === cName) n.read = true; });
-  save(false); renderNotificationsList();
+  save(true); renderNotificationsList();
 }
 
 function renderNotificationsList() {
+  pruneOldNotifications();
   var cName = cur.firstName || cur.name;
-  var myNotifs = notifications.filter(function(n){ return n.targetUser === "all" || n.targetUser === cName; });
+  var myNotifs = notifications.filter(function(n){ return n.targetUser === "all" || n.targetUser === cName; }).sort(function(a, b){ return Number(b.time || 0) - Number(a.time || 0); });
+  var todayStr = todayISO(), yestD = new Date(); yestD.setDate(yestD.getDate() - 1); var yestStr = toISO(yestD), lastDay = "";
   $("notifListScroll").innerHTML = myNotifs.map(function(n){
-    var timeStr = new Date(n.time).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    var dObj = new Date(Number(n.time) || Date.now()), nDay = toISO(dObj), dayHdr = "";
+    if(nDay !== lastDay) {
+      lastDay = nDay;
+      var dLbl = nDay === todayStr ? "Today" : (nDay === yestStr ? "Yesterday" : fmtDate(nDay));
+      dayHdr = '<div class="exp-date-head" style="margin:6px 2px 2px">' + dLbl + '</div>';
+    }
+    var timeStr = get12HourShort(dObj);
     var act = "";
     if(n.type === 'payment_request' && !n.verified && n.targetUser === cName) {
       act = '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-s" style="background:#059669;padding:6px 12px" onclick="verifyPaymentRequest(' + n.meta.paymentId + ', true, ' + n.id + ')">Verify & Approve</button><button class="btn btn-s" style="background:#dc2626;padding:6px 12px" onclick="verifyPaymentRequest(' + n.meta.paymentId + ', false, ' + n.id + ')">Reject</button></div>';
     } else if(n.type === 'payment_request' && n.verified) {
       act = '<div style="font-size:11px;color:#059669;font-weight:700;margin-top:4px"><i class="fa-solid fa-check"></i> Approved & Verified</div>';
     }
-    return '<div class="notif-card ' + (!n.read ? 'unread' : '') + '"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-weight:700;font-size:14px;color:#111">' + escHtml(n.title) + '</div><div style="font-size:10px;color:#6b7280">' + timeStr + '</div></div><div style="font-size:13px;color:#374151;line-height:1.4">' + escHtml(n.body) + '</div>' + act + '</div>';
-  }).join('') || '<div style="text-align:center;color:#6b7280;font-size:13px;margin-top:30px">No notifications right now.</div>';
+    var unread = !isNotifRead(n, cName);
+    return dayHdr + '<div class="notif-card ' + (unread ? 'unread' : '') + '"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-weight:700;font-size:14px;color:#111">' + escHtml(n.title) + '</div><div style="font-size:10px;color:#6b7280">' + timeStr + '</div></div><div style="font-size:13px;color:#374151;line-height:1.4">' + escHtml(n.body) + '</div>' + act + '</div>';
+  }).join('') || '<div style="text-align:center;color:#6b7280;font-size:13px;margin-top:30px">No notifications in the last 15 days.</div>';
+  var hadUnread = myNotifs.some(function(n){ return !isNotifRead(n, cName); });
+  setNotifReadTs(cName);
   myNotifs.forEach(function(n){ n.read = true; });
-  save(false); updateDockBadges();
+  save(hadUnread); updateDockBadges();
 }
 
 function updateDockBadges() {
   if(!cur) return;
+  pruneOldNotifications();
   var cName = cur.firstName || cur.name;
   var unreadChats = msgs.filter(function(m){ return (m.target===cName || m.target==='group_room110' || m.target==='superadmin_channel' || !m.target) && !isReadByMe(m, cName) && m.sender!==cName; }).length;
   if($("chatUnreadDot")) $("chatUnreadDot").className = unreadChats > 0 ? "dock-dot" : "dock-dot hide";
-  var unreadNotifs = notifications.filter(function(n){ return (n.targetUser === "all" || n.targetUser === cName) && !n.read; }).length;
+  var unreadNotifs = notifications.filter(function(n){ return (n.targetUser === "all" || n.targetUser === cName) && !isNotifRead(n, cName); }).length;
   if($("notifBadge")) $("notifBadge").className = unreadNotifs > 0 ? "dock-dot" : "dock-dot hide";
   if($("profileNotifDot")) $("profileNotifDot").className = unreadNotifs > 0 ? "dock-dot" : "dock-dot hide";
 }
@@ -2727,9 +2778,9 @@ function renderExpensesTab() {
     var splitCount = x.splits ? Object.keys(x.splits).length : (x.al ? x.al.length : 0);
     var sub = en.kind === "purchase" ? "Purchase &bull; paid by me &bull; split " + splitCount : (en.kind === "expense" ? "Expense &bull; paid by " + escHtml(x.pb) + " &bull; bill AED " + money(x.amt) : "Paid by " + escHtml(x.pb) + " &bull; split " + splitCount);
     if(x.note) sub += '<br><i>' + escHtml(x.note) + '</i>';
-    if(x.att) sub += '<br><a onclick="viewReceipt(' + x.id + ')" style="color:#7c3aed;font-weight:700;cursor:pointer"><i class="fa-solid fa-paperclip"></i> View receipt</a>';
+    if(x.att) sub += '<br><a onclick="event.stopPropagation();viewReceipt(' + x.id + ')" style="color:#7c3aed;font-weight:700;cursor:pointer"><i class="fa-solid fa-paperclip"></i> View receipt</a>';
     var canEdit = canEditExp(x);
-    html += '<div class="exp-row"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="exp-ic" style="background:' + st.bg + ';color:' + st.fg + '"><i class="fa-solid ' + st.ic + '"></i></div><div style="min-width:0"><div class="exp-row-title">' + escHtml(x.desc) + (x.vendor ? ' &bull; ' + escHtml(x.vendor) : '') + '</div><div class="exp-row-sub">' + sub + '</div></div></div><div style="display:flex;align-items:center;gap:5px"><div class="exp-row-amt" style="color:' + st.fg + '">' + st.sign + 'AED ' + money(en.amt) + '</div>' + (canEdit ? '<button class="btn btn-s" style="background:#2563eb;padding:5px 8px" onclick="openEditExp(' + x.id + ')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-s" style="background:#dc2626;padding:5px 9px" onclick="delEx(' + x.id + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</div></div>';
+    html += '<div class="exp-row" style="cursor:pointer" onclick="openExpBoardingPass(' + x.id + ')"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="exp-ic" style="background:' + st.bg + ';color:' + st.fg + '"><i class="fa-solid ' + st.ic + '"></i></div><div style="min-width:0"><div class="exp-row-title">' + escHtml(x.desc) + (x.vendor ? ' &bull; ' + escHtml(x.vendor) : '') + '</div><div class="exp-row-sub">' + sub + '</div></div></div><div style="display:flex;align-items:center;gap:5px"><div class="exp-row-amt" style="color:' + st.fg + '">' + st.sign + 'AED ' + money(en.amt) + '</div>' + (canEdit ? '<button class="btn btn-s" style="background:#2563eb;padding:5px 8px" onclick="event.stopPropagation();openEditExp(' + x.id + ')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-s" style="background:#dc2626;padding:5px 9px" onclick="event.stopPropagation();delEx(' + x.id + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</div></div>';
   });
   $("expList").innerHTML = html || '<div style="font-size:13px;color:#6b7280;font-style:italic;padding:14px 0">Nothing recorded in this period.</div>';
 
@@ -2741,6 +2792,48 @@ function renderExpensesTab() {
   }).join('');
 }
 
+function openExpBoardingPass(id) {
+  var x = exps.find(function(e){ return e.id == id; });
+  if(!x || !$("expBoardingBody")) return;
+  var splitNames = x.splits ? Object.keys(x.splits) : (Array.isArray(x.al) ? x.al.slice() : []);
+  var oweRows = splitNames.map(function(nm){
+    var sh = getUserShare(x, nm);
+    var isPayer = sameName(nm, x.pb);
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed rgba(148,163,184,0.3);font-size:12.5px">' +
+      '<span style="font-weight:700;color:#334155">' + escHtml(nm) + (isPayer ? ' <span style="font-size:10px;background:#dcfce7;color:#15803d;padding:1px 6px;border-radius:8px;font-weight:800;margin-left:4px">PAID</span>' : '') + '</span>' +
+      '<span style="font-weight:800;color:' + (isPayer ? '#059669' : '#dc2626') + '">' + (isPayer ? 'Share ' : 'Owes ') + 'AED ' + money(sh) + '</span></div>';
+  }).join('') || '<div style="font-size:12px;color:#64748b">No split members</div>';
+
+  var html = '<div class="bp-head">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;padding-right:34px">' +
+      '<span style="font-size:10px;font-weight:800;letter-spacing:1.2px;color:#93c5fd;text-transform:uppercase">Room 110 &bull; Expense Pass</span>' +
+      '<span style="font-size:10px;font-weight:800;background:rgba(255,255,255,0.16);padding:3px 9px;border-radius:10px">' + escHtml(x.desc || "Expense") + '</span>' +
+    '</div>' +
+    '<div style="font-size:28px;font-weight:900;margin-top:8px;letter-spacing:-0.5px">AED ' + money(x.amt) + '</div>' +
+    '<div class="bp-route">' +
+      '<div><div style="font-size:9.5px;color:#bfdbfe;font-weight:700;text-transform:uppercase">Paid By</div><div style="font-size:16px;font-weight:900;text-transform:uppercase">' + escHtml(x.pb) + '</div></div>' +
+      '<div class="bp-route-line"><i class="fa-solid fa-receipt"></i></div>' +
+      '<div style="text-align:right"><div style="font-size:9.5px;color:#bfdbfe;font-weight:700;text-transform:uppercase">Split</div><div style="font-size:16px;font-weight:900">' + splitNames.length + ' ' + (splitNames.length === 1 ? 'MEMBER' : 'MEMBERS') + '</div></div>' +
+    '</div>' +
+  '</div>' +
+  '<div class="bp-tear"><div class="bp-tear-line"></div></div>' +
+  '<div class="bp-body">' +
+    '<div class="bp-grid">' +
+      '<div><div class="bp-lbl">Date</div><div class="bp-val">' + escHtml(fmtDate(expDate(x))) + '</div></div>' +
+      '<div><div class="bp-lbl">Category</div><div class="bp-val">' + escHtml(x.desc || "—") + '</div></div>' +
+      '<div><div class="bp-lbl">Vendor</div><div class="bp-val">' + escHtml(x.vendor || "—") + '</div></div>' +
+      '<div><div class="bp-lbl">Added By</div><div class="bp-val">' + escHtml(x.by || x.pb || "—") + '</div></div>' +
+    '</div>' +
+    (x.note ? '<div style="margin-bottom:14px"><div class="bp-lbl">Description</div><div class="bp-val" style="font-weight:600;line-height:1.4">' + escHtml(x.note) + '</div></div>' : '') +
+    '<div class="bp-lbl" style="margin-bottom:6px">Who Owes (' + splitNames.length + ')</div>' +
+    '<div class="bp-stub">' + oweRows + '</div>' +
+    (x.att ? '<button class="btn" style="margin-top:12px;background:#7c3aed" onclick="closeModals();viewReceipt(' + x.id + ')"><i class="fa-solid fa-paperclip"></i> View Attached Receipt</button>' : '') +
+  '</div>';
+
+  $("expBoardingBody").innerHTML = html;
+  pushNavState("modal");
+  $("expBoardingModal").className = "modal-overlay";
+}
 function openPaymentModal() {
   var cName = cur.firstName || cur.name;
   var recipients = users.filter(function(u){ return u.active !== false && u.r !== "superadmin" && memberName(u) !== cName; });
@@ -3060,7 +3153,7 @@ function openEditUserModal(id) {
   pushNavState("modal"); $("editUserModal").className = "modal-overlay";
 }
 function closeModals() {
-  ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal","chatInfoModal"].forEach(function(id){ if($(id)) $(id).className = "modal-overlay hide"; });
+  ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal","chatInfoModal","expBoardingModal"].forEach(function(id){ if($(id)) $(id).className = "modal-overlay hide"; });
 }
 
 var readSyncTimer = null;
