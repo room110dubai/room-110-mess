@@ -110,6 +110,18 @@ th{color:#111}
 .msg-me .chat-doc-chip{background:rgba(255,255,255,0.18);color:#fff}
 body.dark-page .chat-attach-tray{background:#141414;border-top-color:#2a2a2a}
 body.dark-page .chat-attach-item{color:#e2e8f0}
+body.chat-thread-open .header-sticky-container,body.chat-thread-open .floating-dock{display:none!important}
+body.chat-thread-open .wrap.chat-fullscreen-wrap{max-width:100%!important;padding:0!important;margin:0!important}
+body.chat-thread-open .chat-container{height:100dvh!important;min-height:100dvh!important;border-radius:0!important;border:none!important;box-shadow:none!important}
+body.chat-thread-open .chat-header-bar{padding-top:calc(11px + env(safe-area-inset-top))}
+body.chat-thread-open .chat-input-bar{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.chat-rec-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fef2f2;border-top:1px solid #fecaca}
+body.dark-page .chat-rec-bar{background:#2b1111;border-top-color:#7f1d1d}
+.rec-dot{width:10px;height:10px;border-radius:50%;background:#dc2626;animation:pulse-blink 1s infinite ease-in-out;flex-shrink:0}
+.rec-waves{display:flex;align-items:center;gap:3px;height:22px}
+.rec-waves span{width:3px;border-radius:3px;background:#dc2626;animation:recwave .8s ease-in-out infinite}
+.rec-waves span:nth-child(2){animation-delay:.15s}.rec-waves span:nth-child(3){animation-delay:.3s}.rec-waves span:nth-child(4){animation-delay:.45s}.rec-waves span:nth-child(5){animation-delay:.2s}
+@keyframes recwave{0%,100%{height:6px;opacity:.5}50%{height:20px;opacity:1}}
 body.dark-page .chat-icon-btn{background:#262626;color:#cbd5e1}
 body.dark-page .chat-emoji-bar{background:#141414;border-top-color:#2a2a2a}
 .notif-container{display:flex;flex-direction:column;height:calc(100vh - 110px);width:100%;background:#fff;overflow:hidden;padding-bottom:96px}
@@ -672,6 +684,17 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
           <input type="file" id="chatPhotoInput" accept="image/*" class="hide" onchange="sendChatPhoto(this)">
           <input type="file" id="chatCameraInput" accept="image/*" capture="environment" class="hide" onchange="sendChatPhoto(this)">
           <input type="file" id="chatDocInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,application/pdf" class="hide" onchange="sendChatDoc(this)">
+          <div id="chatRecBar" class="chat-rec-bar hide">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="rec-dot"></span>
+              <div class="rec-waves"><span></span><span></span><span></span><span></span><span></span></div>
+              <span id="chatRecTimer" style="font-size:13px;font-weight:800;color:#dc2626;font-variant-numeric:tabular-nums">0:00</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <button type="button" class="chat-icon-btn" onclick="cancelVoiceRecord()" title="Cancel" style="background:#fee2e2;color:#dc2626"><i class="fa-solid fa-trash"></i></button>
+              <button type="button" class="chat-send-btn" onclick="toggleVoiceRecord()" title="Send Voice Message" style="background:#dc2626"><i class="fa-solid fa-paper-plane" style="font-size:14px"></i></button>
+            </div>
+          </div>
           <form id="chatInputForm" onsubmit="sendActiveChatMsg(event)" class="chat-input-bar">
             <button type="button" id="chatPlusBtn" class="chat-icon-btn" onclick="toggleChatAttachMenu()" title="Attach" aria-label="Attach"><i class="fa-solid fa-plus"></i></button>
             <input id="activeChatInput" placeholder="Message..." oninput="onChatInput()" style="margin:0;flex:1;padding:10px 14px;height:40px;background:#f1f5f9;border-radius:22px;border:1px solid transparent;font-size:13.5px;min-width:0">
@@ -1794,13 +1817,14 @@ function openDashboard(){
 
 function logout(){
   cur = null; TOKEN = ""; localStorage.removeItem("r110_tok"); try { sessionStorage.removeItem("r110_tok"); } catch(err) {} localStorage.removeItem("r110_saved_uid"); try { sessionStorage.removeItem("r110_sess_uid"); } catch(err) {}
-  document.body.classList.remove("dark-page", "xmas-home", "ny-home", "dec-home");
+  document.body.classList.remove("dark-page", "xmas-home", "ny-home", "dec-home", "chat-thread-open");
   if($("globalSnow")) $("globalSnow").className = "global-snow hide";
   $("appBox").className = "hide"; $("loginBox").className = "login-box"; prefetchFaceIdOpts(); $("loginFooter").className = "footer-text";
   document.body.style.padding = "20px"; setRandomBackground(); document.body.style.justifyContent = "center";
 }
 
 function tab(n){
+  document.body.classList.remove("chat-thread-open");
   if(n !== 1 && window._activeTab !== n) pushNavState("tab:" + n);
   window._activeTab = n;
   $("mainWrap").className = n == 4 ? "wrap chat-fullscreen-wrap" : "wrap";
@@ -3033,7 +3057,7 @@ function openEditUserModal(id) {
   pushNavState("modal"); $("editUserModal").className = "modal-overlay";
 }
 function closeModals() {
-  ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal"].forEach(function(id){ $(id).className = "modal-overlay hide"; });
+  ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal","chatInfoModal"].forEach(function(id){ if($(id)) $(id).className = "modal-overlay hide"; });
 }
 
 var readSyncTimer = null;
@@ -3057,7 +3081,7 @@ function msgSeen(m) {
 function selectChatTarget(target) {
   pushNavState("chat");
   activeChatTarget = target; forceChatScroll = true;
-  $("chatSidebar").style.display = "none"; $("chatMainPane").className = "chat-main-pane";
+  document.body.classList.add("chat-thread-open"); $("chatSidebar").style.display = "none"; $("chatMainPane").className = "chat-main-pane";
   var cName = cur.firstName || cur.name, updated = false;
   msgs.forEach(function(m){
     var inChat = (activeChatTarget === 'superadmin_channel' && m.target === 'superadmin_channel') || (activeChatTarget === 'group_room110' && (m.target === 'group_room110' || !m.target)) || (m.target === cName && m.sender === activeChatTarget);
@@ -3066,7 +3090,7 @@ function selectChatTarget(target) {
   if(updated) save(true);
   renderChatActivePane();
 }
-function backToChatList() { $("chatSidebar").style.display = "flex"; $("chatMainPane").className = "chat-main-pane hide"; renderChatContactsList(); }
+function backToChatList() { document.body.classList.remove("chat-thread-open"); $("chatSidebar").style.display = "flex"; $("chatMainPane").className = "chat-main-pane hide"; renderChatContactsList(); }
 function filterChatContacts() { renderChatContactsList(); }
 function lastChatTime(matchFn) { var t = 0; msgs.forEach(function(m){ if(matchFn(m) && (Number(m.timeEpoch) || 0) > t) t = Number(m.timeEpoch); }); return t; }
 
@@ -3077,6 +3101,10 @@ function chatPlainPreview(m) {
   if(m.doc) return "📄 " + (m.docName || "Document");
   var t = String(m.text || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   return t.length > 48 ? t.slice(0, 48) + "..." : t;
+}
+function getHiddenMsgMap() {
+  if(!cur) return {};
+  try { return JSON.parse(localStorage.getItem("r110_hidden_msgs_" + (cur.firstName || cur.name)) || "{}"); } catch(e) { return {}; }
 }
 function getChatClearTs(target) {
   if(!cur) return 0;
@@ -3142,8 +3170,9 @@ function renderChatActivePane() {
 
 function renderChatMessages() {
   var sc = $("chatMessagesScroll"), wasAtBottom = (sc.scrollHeight - sc.scrollTop - sc.clientHeight) < 80, cName = cur.firstName || cur.name;
-  var clearedAt = getChatClearTs(activeChatTarget);
+  var clearedAt = getChatClearTs(activeChatTarget), hiddenMap = getHiddenMsgMap();
   var targetMsgs = msgs.filter(function(m){
+    if(hiddenMap[String(m.id)]) return false;
     if(clearedAt && (Number(m.timeEpoch) || 0) <= clearedAt) return false;
     if(activeChatTarget === 'superadmin_channel') return m.target === 'superadmin_channel';
     if(activeChatTarget === 'group_room110') return m.target === 'group_room110' || !m.target;
@@ -3222,10 +3251,14 @@ function sendChatPhoto(input) {
     forceChatScroll = true; save(true); renderChatMessages();
   });
 }
-var _voiceRec = null, _voiceChunks = [], _voiceTimer = null;
+var _voiceRec = null, _voiceChunks = [], _voiceTimer = null, _voiceSecTimer = null, _voiceCancel = false;
+function cancelVoiceRecord() {
+  _voiceCancel = true;
+  if(_voiceRec && _voiceRec.state === "recording") _voiceRec.stop();
+}
 function toggleVoiceRecord() {
-  var btn = $("chatVoiceBtn");
   if(_voiceRec && _voiceRec.state === "recording") {
+    _voiceCancel = false;
     _voiceRec.stop();
     return;
   }
@@ -3233,14 +3266,16 @@ function toggleVoiceRecord() {
     return alert("Voice recording is not supported on this browser.");
   }
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
-    _voiceChunks = [];
+    _voiceChunks = []; _voiceCancel = false;
     var mime = MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : (MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "");
     _voiceRec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
     _voiceRec.ondataavailable = function(ev){ if(ev.data && ev.data.size > 0) _voiceChunks.push(ev.data); };
     _voiceRec.onstop = function(){
-      clearTimeout(_voiceTimer);
-      if(btn) { btn.className = "chat-icon-btn"; btn.innerHTML = '<i class="fa-solid fa-microphone"></i>'; }
+      clearTimeout(_voiceTimer); clearInterval(_voiceSecTimer);
+      if($("chatRecBar")) $("chatRecBar").classList.add("hide");
+      if($("chatInputForm")) $("chatInputForm").classList.remove("hide");
       stream.getTracks().forEach(function(t){ t.stop(); });
+      if(_voiceCancel) return;
       var blob = new Blob(_voiceChunks, { type: _voiceRec.mimeType || "audio/webm" });
       if(blob.size > 250000) return alert("Voice message is too long (keep under ~20 seconds).");
       var reader = new FileReader();
@@ -3252,7 +3287,13 @@ function toggleVoiceRecord() {
       reader.readAsDataURL(blob);
     };
     _voiceRec.start();
-    if(btn) { btn.className = "chat-icon-btn rec"; btn.innerHTML = '<i class="fa-solid fa-stop"></i>'; }
+    var secs = 0;
+    if($("chatRecTimer")) $("chatRecTimer").innerText = "0:00";
+    if($("chatAttachTray")) $("chatAttachTray").classList.add("hide");
+    if($("chatEmojiBar")) $("chatEmojiBar").classList.add("hide");
+    if($("chatInputForm")) $("chatInputForm").classList.add("hide");
+    if($("chatRecBar")) $("chatRecBar").classList.remove("hide");
+    _voiceSecTimer = setInterval(function(){ secs++; if($("chatRecTimer")) $("chatRecTimer").innerText = Math.floor(secs / 60) + ":" + pad2(secs % 60); }, 1000);
     _voiceTimer = setTimeout(function(){ if(_voiceRec && _voiceRec.state === "recording") _voiceRec.stop(); }, 20000);
   }).catch(function(){ alert("Microphone permission is needed to record voice messages."); });
 }
@@ -3303,8 +3344,9 @@ function openMsgMenu(e, msgId, isMe) {
   if(e && e.preventDefault) e.preventDefault();
   if($("activeMsgMenu")) $("activeMsgMenu").remove();
   var msg = msgs.find(function(m){ return m.id == msgId; }); if(!msg) return;
-  var canEdit = (isMe || (isSuper() && msg.isSystem)) && !msg.img && !msg.audio && ((Date.now() - (msg.timeEpoch || Date.now())) <= 300000);
-  var canDel = (isMe || isSuper()) && !msg.isWelcome;
+  var msgAge = Date.now() - (Number(msg.timeEpoch) || 0);
+  var canEdit = (isMe || (isSuper() && msg.isSystem)) && !msg.img && !msg.audio && !msg.doc && (msgAge <= 300000);
+  var canDelEveryone = ((isMe && msgAge <= 3600000) || isSuper()) && !msg.isWelcome;
   var menu = document.createElement("div"); menu.id = "activeMsgMenu"; menu.className = "msg-action-menu";
   var posX = e.clientX || (window.innerWidth / 2 - 85), posY = e.clientY || (window.innerHeight / 2 - 60);
   menu.style.top = Math.max(10, Math.min(posY, window.innerHeight - 190)) + "px";
@@ -3313,8 +3355,11 @@ function openMsgMenu(e, msgId, isMe) {
   if(canEdit && !msg.isWelcome) {
     html += '<button class="msg-action-btn" onclick="promptEditMessage(\''+escHtml(msgId)+'\')"><i class="fa-solid fa-pen"></i> Edit Message</button>';
   }
-  if(canDel) {
-    html += '<button class="msg-action-btn" style="color:#dc2626" onclick="deleteMessage(\''+escHtml(msgId)+'\')"><i class="fa-solid fa-trash"></i> Delete Message</button>';
+  if(canDelEveryone) {
+    html += '<button class="msg-action-btn" style="color:#dc2626" onclick="deleteMessage(\''+escHtml(msgId)+'\')"><i class="fa-solid fa-trash"></i> Delete for Everyone</button>';
+  }
+  if(!msg.isWelcome) {
+    html += '<button class="msg-action-btn" style="color:#64748b" onclick="deleteMessageForMe(\''+escHtml(msgId)+'\')"><i class="fa-regular fa-eye-slash"></i> Delete for Me</button>';
   }
   menu.innerHTML = html; document.body.appendChild(menu);
   setTimeout(function(){
@@ -3339,7 +3384,16 @@ function promptEditMessage(msgId) {
   if($("activeMsgMenu")) $("activeMsgMenu").remove();
 }
 function deleteMessage(msgId) {
-  if(confirm("Delete this message?")) { msgs = msgs.filter(function(m){ return m.id != msgId; }); save(true); renderChatMessages(); }
+  if(confirm("Delete this message for everyone?")) { msgs = msgs.filter(function(m){ return m.id != msgId; }); save(true); renderChatMessages(); }
+  if($("activeMsgMenu")) $("activeMsgMenu").remove();
+}
+function deleteMessageForMe(msgId) {
+  if(cur) {
+    var k = "r110_hidden_msgs_" + (cur.firstName || cur.name);
+    var map = getHiddenMsgMap(); map[String(msgId)] = true;
+    safeSetItem(k, JSON.stringify(map));
+    renderChatMessages();
+  }
   if($("activeMsgMenu")) $("activeMsgMenu").remove();
 }
 
