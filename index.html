@@ -1181,6 +1181,9 @@ var CLOUD_URL = "https://script.google.com/macros/s/AKfycbzyV0KawuUwFF29jIwi1ovT
 var $ = function(id){ return document.getElementById(id); };
 var TOKEN = ""; try { TOKEN = localStorage.getItem("r110_tok") || sessionStorage.getItem("r110_tok") || ""; } catch(err) {}
 function pubUser(u){ var c = {}; for(var k in u) if(k !== "ph" && k !== "ps" && k !== "p") c[k] = u[k]; return c; }
+function safeDataUrl(u){ var s = String(u || "").trim(); if(/^data:(text\/html|image\/svg\+xml)/i.test(s)) return ""; return /^(data:(image|audio|application|text)\/[a-z0-9.+;=-]+;base64,[A-Za-z0-9+/=]+|https?:\/\/[^\s"'<>]+)$/i.test(s) ? escHtml(s) : ""; }
+function postCloud(payload){ return fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(payload) }); }
+function persistLocalAll(){ var map = { r110_u: users.map(pubUser), r110_e: expsForLocal(), r110_m: msgs, r110_notif: notifications, r110_utils: utilities, r110_gen_stmts: generatedStatements, r110_cat: categories, r110_grp: groups, r110_ven: vendors, r110_pay: payments, r110_ec: emergencyContacts }; for(var k in map) safeSetItem(k, JSON.stringify(map[k])); }
 function safeMsg(m){
   if(!m.isSystem) return String(m.text).replace(/<(?!br>)/g, "&lt;");
   var d = new DOMParser().parseFromString("<body>" + m.text, "text/html").body;
@@ -1475,17 +1478,13 @@ function save(syncToCloud){
   categories = categories.filter(Boolean).sort(function(a,b){ return String(a).localeCompare(String(b)); });
   vendors = vendors.filter(function(v){ return v && v.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
   emergencyContacts = emergencyContacts.filter(function(ec){ return ec && ec.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
-  var map = { r110_u: users.map(pubUser), r110_e: expsForLocal(), r110_m: msgs, r110_notif: notifications, r110_utils: utilities, r110_gen_stmts: generatedStatements, r110_cat: categories, r110_grp: groups, r110_ven: vendors, r110_pay: payments, r110_ec: emergencyContacts };
-  for(var k in map) { safeSetItem(k, JSON.stringify(map[k])); }
+  persistLocalAll();
   try { render(); } catch(err) { console.error("Render error", err); }
   if(syncToCloud && CLOUD_URL){
     setCloudStatus('syncing');
-    var postCloud = function() {
+    var postCloudSave = function() {
       lastLocalSaveTime = Date.now();
-      return fetch(CLOUD_URL, {
-        method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"},
-        body: JSON.stringify({t: TOKEN, action: "save", users: users, exps: exps, utilities: utilities, generatedStatements: generatedStatements, msgs: msgs, notifications: notifications, categories: categories, emergencyContacts: emergencyContacts, groups: groups, vendors: vendors, payments: payments})
-      });
+      return postCloud({t: TOKEN, action: "save", users: users, exps: exps, utilities: utilities, generatedStatements: generatedStatements, msgs: msgs, notifications: notifications, categories: categories, emergencyContacts: emergencyContacts, groups: groups, vendors: vendors, payments: payments});
     };
     fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.text(); }).then(function(txt){
       try {
@@ -1513,8 +1512,8 @@ function save(syncToCloud){
         }
         try { render(); } catch(e) {}
       } catch(e) {}
-      return postCloud();
-    }).catch(function(){ return postCloud(); }).then(function(r){ return r.json(); }).then(function(j){ if(j && j.error === "auth") logout(); else setCloudStatus(j && j.error ? 'error' : 'saved'); }).catch(function(){ setCloudStatus('error'); });
+      return postCloudSave();
+    }).catch(function(){ return postCloudSave(); }).then(function(r){ return r.json(); }).then(function(j){ if(j && j.error === "auth") logout(); else setCloudStatus(j && j.error ? 'error' : 'saved'); }).catch(function(){ setCloudStatus('error'); });
   }
 }
 
@@ -1573,14 +1572,12 @@ function onFaceIdToggle(cb){
 function setupFaceId(cb){
   if(!window.PublicKeyCredential) { if(cb) cb.checked = false; alert("Face ID / Fingerprint is not supported on this browser."); return; }
   if(!cur || !TOKEN) { if(cb) cb.checked = false; alert("Please sign in first."); return; }
-  fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ t: TOKEN, action: "webauthn_reg_opts" }) })
-  .then(function(r){ return r.json(); })
+  postCloud({ t: TOKEN, action: "webauthn_reg_opts" }).then(function(r){ return r.json(); })
   .then(function(opts){
     if(!opts || opts.error || !opts.challenge) throw new Error((opts && opts.error) || "Could not start biometric setup");
     return navigator.credentials.create({
       publicKey: {
-        challenge: b64uToBuf(opts.challenge),
-        rp: { name: "Room 110 Mess", id: location.hostname },
+        challenge: b64uToBuf(opts.challenge), rp: { name: "Room 110 Mess", id: location.hostname },
         user: { id: new TextEncoder().encode(cur.u), name: cur.u, displayName: cur.firstName || cur.name || cur.u },
         pubKeyCredParams: [{ type: "public-key", alg: -7 }],
         authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "required", requireResidentKey: true },
@@ -1589,26 +1586,12 @@ function setupFaceId(cb){
     }).then(function(cred){ return { cred: cred, challenge: opts.challenge }; });
   })
   .then(function(res){
-    var cred = res.cred;
-    var spki = cred.response.getPublicKey ? cred.response.getPublicKey() : null;
+    var cred = res.cred, spki = cred.response.getPublicKey ? cred.response.getPublicKey() : null;
     if(!spki) throw new Error("Please update your browser/OS to enable Passkeys.");
-    var raw65 = new Uint8Array(spki).slice(-65);
-    var cid = bufToB64u(cred.rawId);
-    return fetch(CLOUD_URL, {
-      method: "POST",
-      headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify({
-        t: TOKEN,
-        action: "webauthn_reg",
-        id: cid,
-        pubKey: bufToB64u(raw65.buffer),
-        challenge: res.challenge,
-        clientDataJSON: bufToB64u(cred.response.clientDataJSON)
-      })
-    }).then(function(r){ return r.json(); }).then(function(j){
-      if(j && j.ok) { try { localStorage.setItem("r110_faceid_cid", cid); } catch(err) {} }
-      return j;
-    });
+    var cid = bufToB64u(cred.rawId), pubKey = bufToB64u(new Uint8Array(spki).slice(-65).buffer);
+    return postCloud({ t: TOKEN, action: "webauthn_reg", id: cid, pubKey: pubKey, challenge: res.challenge, clientDataJSON: bufToB64u(cred.response.clientDataJSON) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(j && j.ok) try { localStorage.setItem("r110_faceid_cid", cid); } catch(err) {} return j; });
   })
   .then(function(j){
     if(!j || !j.ok) throw new Error((j && j.error) || "Registration failed");
@@ -1617,8 +1600,7 @@ function setupFaceId(cb){
     alert("Face ID / Fingerprint enabled! Next time, tap the biometric icon next to Login.");
   })
   .catch(function(err){
-    if(cb) cb.checked = false;
-    updateFaceIdUI();
+    if(cb) cb.checked = false; updateFaceIdUI();
     if(err && err.name === "NotAllowedError") return;
     alert("Biometric setup failed: " + (err && err.message ? err.message : err));
   });
@@ -1629,11 +1611,42 @@ function prefetchFaceIdOpts(){
   var savedU = "", savedCid = "";
   try { savedU = localStorage.getItem("r110_faceid_u") || ""; savedCid = localStorage.getItem("r110_faceid_cid") || ""; } catch(err) {}
   if(!savedU && !savedCid) return;
-  fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ action: "webauthn_auth_opts", u: savedU }) })
-  .then(function(r){ return r.json(); })
-  .then(function(opts){
-    if(opts && opts.challenge) _waPreOpts = { opts: opts, u: savedU, ts: Date.now() };
-  }).catch(function(){});
+  postCloud({ action: "webauthn_auth_opts", u: savedU }).then(function(r){ return r.json(); })
+  .then(function(opts){ if(opts && opts.challenge) _waPreOpts = { opts: opts, u: savedU, ts: Date.now() }; }).catch(function(){});
+}
+function buildWaGetOpts(opts, savedCid, u, savedU){
+  var pk = { challenge: b64uToBuf(opts.challenge), rpId: location.hostname, userVerification: "required", timeout: 60000 };
+  var cids = (Array.isArray(opts.allowCredentials) && opts.allowCredentials.length) ? opts.allowCredentials : (savedCid && (!u || u === savedU) ? [savedCid] : []);
+  if(cids.length) pk.allowCredentials = cids.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid), transports: ["internal"] }; });
+  return { publicKey: pk };
+}
+function finishAuthLogin(j, targetUid, keep){
+  TOKEN = j.token;
+  try { localStorage.removeItem("r110_tok"); sessionStorage.removeItem("r110_tok"); (keep ? localStorage : sessionStorage).setItem("r110_tok", TOKEN); } catch(err) {}
+  var dataP = (j.data && j.data.users) ? Promise.resolve(j.data) : fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.json(); });
+  return dataP.then(function(data){
+    if(!data || data.error || !data.users) { $("err").innerText = "Could not load data."; return; }
+    users = data.users; users.forEach(migrateUserVacations); ensureMemberIds();
+    var uMatch = String(targetUid || j.u || "").toLowerCase();
+    var found = users.find(function(x){ return String(x.u).toLowerCase() === uMatch; });
+    if(!found) { $("err").innerText = "Account not found."; return; }
+    cur = found; cur.mustChange = !!(cur.mustChange || j.mustChange); cur.lastActive = Date.now(); hasLoadedCloud = true;
+    if(Array.isArray(data.exps)) exps = data.exps;
+    if(data.utilities && typeof data.utilities === "object") utilities = data.utilities;
+    if(data.generatedStatements && typeof data.generatedStatements === "object") generatedStatements = data.generatedStatements;
+    if(Array.isArray(data.msgs)) msgs = data.msgs;
+    if(Array.isArray(data.notifications)) { notifications = data.notifications; pruneOldNotifications(); }
+    if(Array.isArray(data.categories)) categories = data.categories;
+    if(Array.isArray(data.emergencyContacts)) emergencyContacts = data.emergencyContacts;
+    if(Array.isArray(data.groups)) groups = normalizeGroups(data.groups);
+    if(Array.isArray(data.vendors)) vendors = data.vendors;
+    if(Array.isArray(data.payments)) payments = data.payments;
+    persistLocalAll();
+    if(keep) { safeSetItem("r110_saved_uid", cur.u); try { sessionStorage.removeItem("r110_sess_uid"); } catch(err) {} }
+    else { try { sessionStorage.setItem("r110_sess_uid", cur.u); } catch(err) {} localStorage.removeItem("r110_saved_uid"); }
+    $("err").innerText = ""; $("upass").value = "";
+    openDashboard();
+  });
 }
 function loginWithFaceId(){
   if(!window.PublicKeyCredential) { $("err").innerText = "Face ID / Fingerprint is not supported on this browser."; return; }
@@ -1644,80 +1657,24 @@ function loginWithFaceId(){
   $("err").innerText = "Waiting for Face ID / Fingerprint...";
   var pre = (_waPreOpts && (Date.now() - _waPreOpts.ts < 240000) && _waPreOpts.u === u) ? _waPreOpts.opts : null;
   _waPreOpts = null;
-  var getCredP;
-  if(pre) {
-    var pk0 = { challenge: b64uToBuf(pre.challenge), rpId: location.hostname, userVerification: "required", timeout: 60000 };
-    var cids0 = (Array.isArray(pre.allowCredentials) && pre.allowCredentials.length) ? pre.allowCredentials : (savedCid && (!u || u === savedU) ? [savedCid] : []);
-    if(cids0.length) pk0.allowCredentials = cids0.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid), transports: ["internal"] }; });
-    getCredP = navigator.credentials.get({ publicKey: pk0 });
-  } else {
-    getCredP = fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ action: "webauthn_auth_opts", u: u }) })
-    .then(function(r){ return r.json(); })
-    .then(function(opts){
-      if(!opts || opts.error || !opts.challenge) throw new Error((opts && opts.error) || "Could not start biometric login");
-      var pk = { challenge: b64uToBuf(opts.challenge), rpId: location.hostname, userVerification: "required", timeout: 60000 };
-      var cids = (Array.isArray(opts.allowCredentials) && opts.allowCredentials.length) ? opts.allowCredentials : (savedCid && (!u || u === savedU) ? [savedCid] : []);
-      if(cids.length) {
-        pk.allowCredentials = cids.map(function(cid){ return { type: "public-key", id: b64uToBuf(cid), transports: ["internal"] }; });
-      }
-      return navigator.credentials.get({ publicKey: pk });
-    });
-  }
-  getCredP
-  .then(function(assertion){
+  var getCredP = pre
+    ? navigator.credentials.get(buildWaGetOpts(pre, savedCid, u, savedU))
+    : postCloud({ action: "webauthn_auth_opts", u: u }).then(function(r){ return r.json(); }).then(function(opts){
+        if(!opts || opts.error || !opts.challenge) throw new Error((opts && opts.error) || "Could not start biometric login");
+        return navigator.credentials.get(buildWaGetOpts(opts, savedCid, u, savedU));
+      });
+  getCredP.then(function(assertion){
     $("err").innerText = "Signing in...";
-    return fetch(CLOUD_URL, {
-      method: "POST",
-      headers: {"Content-Type": "text/plain;charset=utf-8"},
-      body: JSON.stringify({
-        action: "webauthn_auth",
-        id: bufToB64u(assertion.rawId),
-        clientDataJSON: bufToB64u(assertion.response.clientDataJSON),
-        authenticatorData: bufToB64u(assertion.response.authenticatorData),
-        signature: bufToB64u(assertion.response.signature)
-      })
+    return postCloud({
+      action: "webauthn_auth", id: bufToB64u(assertion.rawId),
+      clientDataJSON: bufToB64u(assertion.response.clientDataJSON),
+      authenticatorData: bufToB64u(assertion.response.authenticatorData),
+      signature: bufToB64u(assertion.response.signature)
     }).then(function(r){ return r.json(); });
   })
   .then(function(j){
     if(!j || j.error || !j.token) { $("err").innerText = (j && j.error) ? j.error : "Biometric login not enabled yet."; return; }
-    TOKEN = j.token;
-    try { localStorage.removeItem("r110_tok"); sessionStorage.removeItem("r110_tok"); (keep ? localStorage : sessionStorage).setItem("r110_tok", TOKEN); } catch(err) {}
-    var dataP = (j.data && j.data.users) ? Promise.resolve(j.data) : fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.json(); });
-    return dataP.then(function(data){
-      if(!data || data.error || !data.users) { $("err").innerText = "Could not load data."; return; }
-      users = data.users; users.forEach(migrateUserVacations); ensureMemberIds();
-      var found = users.find(function(x){ return x.u === (j.u || ""); });
-      if(!found) { $("err").innerText = "User not found."; return; }
-      cur = found; hasLoadedCloud = true;
-      if(Array.isArray(data.exps)) exps = data.exps;
-      if(Array.isArray(data.utilities)) utilities = data.utilities;
-      if(data.generatedStatements && typeof data.generatedStatements === "object") generatedStatements = data.generatedStatements;
-      if(Array.isArray(data.msgs)) msgs = data.msgs;
-      if(Array.isArray(data.notifications)) notifications = data.notifications;
-      if(Array.isArray(data.categories)) categories = data.categories;
-      if(Array.isArray(data.emergencyContacts)) emergencyContacts = data.emergencyContacts;
-      if(Array.isArray(data.groups)) groups = data.groups;
-      if(Array.isArray(data.vendors)) vendors = data.vendors;
-      if(Array.isArray(data.payments)) payments = data.payments;
-      try {
-        localStorage.setItem("r110_u", JSON.stringify(users.map(pubUser)));
-        localStorage.setItem("r110_e", JSON.stringify(exps));
-        localStorage.setItem("r110_util", JSON.stringify(utilities));
-        localStorage.setItem("r110_gen_stmt", JSON.stringify(generatedStatements));
-        localStorage.setItem("r110_m", JSON.stringify(msgs));
-        localStorage.setItem("r110_notif", JSON.stringify(notifications));
-        localStorage.setItem("r110_cat", JSON.stringify(categories));
-        localStorage.setItem("r110_ec", JSON.stringify(emergencyContacts));
-        localStorage.setItem("r110_grp", JSON.stringify(groups));
-        localStorage.setItem("r110_ven", JSON.stringify(vendors));
-        localStorage.setItem("r110_pay", JSON.stringify(payments));
-      } catch(err) {}
-      if(keep) { safeSetItem("r110_saved_uid", cur.u); try { sessionStorage.removeItem("r110_sess_uid"); } catch(err) {} }
-      else { try { sessionStorage.setItem("r110_sess_uid", cur.u); } catch(err) {} localStorage.removeItem("r110_saved_uid"); }
-      $("err").innerText = ""; $("upass").value = "";
-      openDashboard();
-      if(cur && (cur.mustChange || j.mustChange)) openForcePasswordModal();
-    });
+    return finishAuthLogin(j, j.u, keep);
   })
   .catch(function(err){
     prefetchFaceIdOpts();
@@ -1735,35 +1692,18 @@ function updatePushUI(){
 }
 function loadFirebaseSdk_(){
   if(window.firebase && window.firebase.messaging) return Promise.resolve();
-  function loadScript(src){
-    return new Promise(function(res, rej){
-      var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
-    });
-  }
+  function loadScript(src){ return new Promise(function(res, rej){ var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
   return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
     .then(function(){ return loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"); });
 }
 function togglePushNotifications(cb){
-  if(!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey || !FIREBASE_VAPID_KEY) {
-    if(cb) cb.checked = false;
-    alert("Add your FIREBASE_CONFIG and FIREBASE_VAPID_KEY in index.html first to enable push notifications.");
-    return;
-  }
-  if(!("Notification" in window) || !swRegPromise) {
-    if(cb) cb.checked = false;
-    alert("Push notifications require a modern browser (on iPhone, add Room 110 to your Home Screen first).");
-    return;
-  }
-  var wantOn = cb ? cb.checked : !localStorage.getItem("r110_fcm_tok");
-  var existing = "";
+  if(!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey || !FIREBASE_VAPID_KEY) { if(cb) cb.checked = false; alert("Add your FIREBASE_CONFIG and FIREBASE_VAPID_KEY in index.html first to enable push notifications."); return; }
+  if(!("Notification" in window) || !swRegPromise) { if(cb) cb.checked = false; alert("Push notifications require a modern browser (on iPhone, add Room 110 to your Home Screen first)."); return; }
+  var wantOn = cb ? cb.checked : !localStorage.getItem("r110_fcm_tok"), existing = "";
   try { existing = localStorage.getItem("r110_fcm_tok") || ""; } catch(err) {}
   if(!wantOn) {
     if(!existing) { updatePushUI(); return; }
-    fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ t: TOKEN, action: "remove_push_token", fcmToken: existing }) })
-    .then(function(){
-      try { localStorage.removeItem("r110_fcm_tok"); } catch(err) {}
-      updatePushUI();
-    });
+    postCloud({ t: TOKEN, action: "remove_push_token", fcmToken: existing }).then(function(){ try { localStorage.removeItem("r110_fcm_tok"); } catch(err) {} updatePushUI(); });
     return;
   }
   Notification.requestPermission().then(function(perm){
@@ -1772,57 +1712,27 @@ function togglePushNotifications(cb){
       var reg = vals[0];
       if(!reg) throw new Error("Service worker failed to register.");
       if(!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-      var messaging = firebase.messaging();
-      return messaging.getToken({ vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: reg });
-    }).then(function(fcmToken){
-      if(!fcmToken) throw new Error("Could not get device push token.");
-      return fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ t: TOKEN, action: "save_push_token", fcmToken: fcmToken }) })
-        .then(function(r){ return r.json(); })
-        .then(function(j){
-          if(!j || !j.ok) throw new Error((j && j.error) || "Failed to save push token");
-          try { localStorage.setItem("r110_fcm_tok", fcmToken); } catch(err) {}
-          updatePushUI();
-          alert("Push notifications enabled! You will now receive lock-screen alerts.");
-        });
+      return firebase.messaging().getToken({ vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: reg });
+    }).then(function(tok){
+      if(!tok) throw new Error("Could not get push token.");
+      return postCloud({ t: TOKEN, action: "save_push_token", fcmToken: tok }).then(function(r){ return r.json(); }).then(function(j){
+        if(!j || !j.ok) throw new Error((j && j.error) || "Failed to save token");
+        try { localStorage.setItem("r110_fcm_tok", tok); } catch(err) {}
+        updatePushUI();
+        alert("Push notifications enabled! You'll get alerts for new expenses, payments, and messages.");
+      });
     });
-  }).catch(function(err){
-    if(cb) cb.checked = false;
-    updatePushUI();
-    alert("Push setup failed: " + (err && err.message ? err.message : err));
-  });
+  }).catch(function(err){ if(cb) cb.checked = false; updatePushUI(); alert("Could not enable push notifications: " + (err && err.message ? err.message : err)); });
 }
+
 function login(e){
   if(e && e.preventDefault) e.preventDefault();
   var u = $("uid").value.trim().toLowerCase(), p = $("upass").value, keep = $("keepMe").checked;
   $("err").innerText = "Signing in...";
-  fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify({ action: "login", u: u, p: p }) })
-  .then(function(r){ return r.json(); })
+  postCloud({ action: "login", u: u, p: p }).then(function(r){ return r.json(); })
   .then(function(j){
     if(j.error) { $("err").innerText = j.error === "locked" ? "Too many failed attempts. Try again in 15 minutes." : "Invalid User ID or Password"; return; }
-    TOKEN = j.token;
-    try { localStorage.removeItem("r110_tok"); sessionStorage.removeItem("r110_tok"); (keep ? localStorage : sessionStorage).setItem("r110_tok", TOKEN); } catch(err) {}
-    var dataP = (j.data && j.data.users) ? Promise.resolve(j.data) : fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.json(); });
-    return dataP.then(function(data){
-      if(!data || data.error || !data.users) { $("err").innerText = "Could not load data."; return; }
-      users = data.users; users.forEach(migrateUserVacations); ensureMemberIds();
-      var found = users.find(function(x){ return String(x.u).toLowerCase() === u; });
-      if(!found) { $("err").innerText = "Account not found."; return; }
-      cur = found; cur.mustChange = !!j.mustChange; cur.lastActive = Date.now(); hasLoadedCloud = true;
-      if(Array.isArray(data.exps)) exps = data.exps;
-      if(data.utilities && typeof data.utilities === "object") utilities = data.utilities;
-      if(data.generatedStatements && typeof data.generatedStatements === "object") generatedStatements = data.generatedStatements;
-      if(Array.isArray(data.msgs)) msgs = data.msgs;
-      if(Array.isArray(data.notifications)) { notifications = data.notifications; pruneOldNotifications(); }
-      if(Array.isArray(data.categories)) categories = data.categories;
-      if(Array.isArray(data.emergencyContacts)) emergencyContacts = data.emergencyContacts;
-      if(Array.isArray(data.groups)) groups = normalizeGroups(data.groups);
-      if(Array.isArray(data.vendors)) vendors = data.vendors;
-      if(Array.isArray(data.payments)) payments = data.payments;
-      if(keep) { safeSetItem("r110_saved_uid", cur.u); try { sessionStorage.removeItem("r110_sess_uid"); } catch(err) {} }
-      else { try { sessionStorage.setItem("r110_sess_uid", cur.u); } catch(err) {} localStorage.removeItem("r110_saved_uid"); }
-      $("err").innerText = ""; $("upass").value = "";
-      openDashboard();
-    });
+    return finishAuthLogin(j, u, keep);
   }).catch(function(){ $("err").innerText = "Network error. Please try again."; });
 }
 
@@ -2402,7 +2312,8 @@ function renderAtt(w) {
   var box = $(w === "add" ? "attPreview" : "eeAttPreview"), pick = $(w === "add" ? "attPickBtn" : "eeAttPickBtn"), val = attState[w];
   if(!box || !pick) return;
   if(w === "edit" && val === undefined) { var ex = exps.find(function(e){ return e.id == $("eeId").value; }); val = ex && ex.att ? ex.att : null; }
-  box.innerHTML = val ? '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><img src="' + val + '" onclick="showReceiptData(this.src, \'Receipt\', \'\')" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;cursor:pointer"><div style="flex:1;font-size:12px;color:#6b7280"><b style="color:#059669">Receipt attached</b><br>' + Math.max(1, Math.round(val.length * 0.75 / 1024)) + ' KB after compression</div><button type="button" class="btn btn-s" style="background:#dc2626" onclick="removeAtt(\'' + w + '\')"><i class="fa-solid fa-trash"></i></button></div>' : '';
+  var safeVal = safeDataUrl(val);
+  box.innerHTML = safeVal ? '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><img src="' + safeVal + '" onclick="showReceiptData(this.src, \'Receipt\', \'\')" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;cursor:pointer"><div style="flex:1;font-size:12px;color:#6b7280"><b style="color:#059669">Receipt attached</b><br>' + Math.max(1, Math.round(val.length * 0.75 / 1024)) + ' KB after compression</div><button type="button" class="btn btn-s" style="background:#dc2626" onclick="removeAtt(\'' + w + '\')"><i class="fa-solid fa-trash"></i></button></div>' : '';
   pick.innerHTML = val ? '<i class="fa-solid fa-rotate"></i> Replace receipt' : '<i class="fa-solid fa-paperclip"></i> Attach receipt / bill';
 }
 function onAttPicked(w, input) {
@@ -3248,7 +3159,7 @@ function renderChatContactsList() {
     if(u.active === false) return;
     var uName = u.firstName || u.name;
     if(uName === cName || !uName.toLowerCase().includes(filter)) return;
-    var st = getOnlineStatusInfo(u), av = u.avatar ? '<img src="'+u.avatar+'">' : escHtml(uName.charAt(0).toUpperCase());
+    var st = getOnlineStatusInfo(u), safeAv = safeDataUrl(u.avatar), av = safeAv ? '<img src="'+safeAv+'">' : escHtml(uName.charAt(0).toUpperCase());
     var dm = chatMetaSummary(function(m){ return (m.target === uName && m.sender === cName) || (m.target === cName && m.sender === uName); }, cName, st.text);
     items.push({
       ts: dm.ts,
@@ -3277,7 +3188,8 @@ function renderChatActivePane() {
   } else {
     var targetUser = users.find(function(x){ return (x.firstName || x.name) === activeChatTarget; }), st = getOnlineStatusInfo(targetUser);
     nameEl.innerText = activeChatTarget; statusEl.innerText = st.text; avatarEl.style.background = "#1e3a8a";
-    avatarEl.innerHTML = ((targetUser && targetUser.avatar) ? '<img src="'+targetUser.avatar+'">' : escHtml(activeChatTarget.charAt(0).toUpperCase())) + '<span class="'+(st.isOnline?'online-dot':'offline-dot')+'"></span>';
+    var safeTargetAv = targetUser ? safeDataUrl(targetUser.avatar) : "";
+    avatarEl.innerHTML = (safeTargetAv ? '<img src="'+safeTargetAv+'">' : escHtml(activeChatTarget.charAt(0).toUpperCase())) + '<span class="'+(st.isOnline?'online-dot':'offline-dot')+'"></span>';
     badgeEl.innerText = "Direct"; badgeEl.style.background = "#e0f2fe"; badgeEl.style.color = "#0284c7";
   }
   renderChatMessages();
@@ -3309,7 +3221,7 @@ function renderChatMessages() {
     if(m.reactions) for(var em in m.reactions) reactionsHtml += '<span class="reaction-pill" onclick="reactToMessage(\''+escHtml(m.id)+'\', \''+escHtml(em)+'\')">'+em+' '+m.reactions[em].length+'</span>';
     var senderHeader = m.isSystem ? '<div style="font-size:10px;font-weight:800;color:#b45309;margin-bottom:3px"><i class="fa-solid fa-shield-halved"></i> Super Admin</div>' : (activeChatTarget === 'group_room110' && !isMe ? '<div style="font-size:10.5px;font-weight:800;color:#2563eb;margin-bottom:3px">'+escHtml(m.sender)+'</div>' : '');
     var ticksHtml = (isMe && !m.isSystem) ? (msgSeen(m) ? '<span style="color:#93c5fd;font-size:11.5px;font-weight:bold" title="Read">✓✓</span>' : '<span style="opacity:0.75;font-size:11.5px">'+(m.delivered?'✓✓':'✓')+'</span>') : '';
-    return dayHtml + '<div class="msg-bubble '+bubbleClass+'" oncontextmenu="openMsgMenu(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchstart="startMsgLongPress(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchend="cancelMsgLongPress()" ontouchmove="cancelMsgLongPress()">' + senderHeader + ''+(m.img ? '<img src="'+m.img+'" onclick="showReceiptData(this.src, \'Chat Photo\', \''+escHtml(m.sender)+' • '+escHtml(stripSeconds(m.timestamp))+'\')" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin-bottom:'+(m.text?'6px':'0')+';cursor:pointer">' : '')+(m.audio ? '<audio controls src="'+m.audio+'" style="max-width:215px;height:36px;display:block;margin-bottom:'+(m.text?'6px':'0')+'"></audio>' : '')+(m.doc ? '<a class="chat-doc-chip" href="'+m.doc+'" download="'+escHtml(m.docName || 'document')+'"><i class="fa-solid fa-file-arrow-down"></i><span>'+escHtml(m.docName || 'Document')+'</span></a>' : '')+(m.text ? '<div>'+safeMsg(m)+'</div>' : '')+'<div class="msg-meta"><span>'+(m.edited ? '(edited) ' : '')+stripSeconds(m.timestamp)+'</span>'+ticksHtml+'</div>' + (reactionsHtml ? '<div class="msg-reactions">'+reactionsHtml+'</div>' : '') + '</div>';
+    return dayHtml + '<div class="msg-bubble '+bubbleClass+'" oncontextmenu="openMsgMenu(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchstart="startMsgLongPress(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchend="cancelMsgLongPress()" ontouchmove="cancelMsgLongPress()">' + senderHeader + ''+(safeDataUrl(m.img) ? '<img src="'+safeDataUrl(m.img)+'" onclick="showReceiptData(this.src, \'Chat Photo\', \''+escHtml(m.sender)+' • '+escHtml(stripSeconds(m.timestamp))+'\')" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin-bottom:'+(m.text?'6px':'0')+';cursor:pointer">' : '')+(safeDataUrl(m.audio) ? '<audio controls src="'+safeDataUrl(m.audio)+'" style="max-width:215px;height:36px;display:block;margin-bottom:'+(m.text?'6px':'0')+'"></audio>' : '')+(safeDataUrl(m.doc) ? '<a class="chat-doc-chip" href="'+safeDataUrl(m.doc)+'" download="'+escHtml(m.docName || 'document')+'"><i class="fa-solid fa-file-arrow-down"></i><span>'+escHtml(m.docName || 'Document')+'</span></a>' : '')+(m.text ? '<div>'+safeMsg(m)+'</div>' : '')+'<div class="msg-meta"><span>'+(m.edited ? '(edited) ' : '')+stripSeconds(m.timestamp)+'</span>'+ticksHtml+'</div>' + (reactionsHtml ? '<div class="msg-reactions">'+reactionsHtml+'</div>' : '') + '</div>';
   }).join('') || '<div style="text-align:center;color:#64748b;font-size:13px;margin-top:30px">No messages yet. Say hello!</div>';
   if(wasAtBottom || forceChatScroll) sc.scrollTop = sc.scrollHeight;
   forceChatScroll = false; updateDockBadges();
@@ -3332,15 +3244,19 @@ function toggleChatAttachMenu() {
   if($("chatEmojiBar")) $("chatEmojiBar").classList.add("hide");
   if($("chatAttachTray")) $("chatAttachTray").classList.toggle("hide");
 }
+function pushChatMsg(extra) {
+  var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper()), now = Date.now();
+  var m = { id: now, sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: "", timestamp: get12HourShort(new Date()), timeEpoch: now, isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} };
+  for(var k in extra) m[k] = extra[k];
+  msgs.push(m); forceChatScroll = true; save(true); renderChatMessages();
+}
 function sendChatDoc(input) {
   var f = input.files && input.files[0]; input.value = ""; if(!f) return;
   if(f.size > 300000) return alert("Document is too large (max 300 KB).");
   var reader = new FileReader();
   reader.onload = function(ev) {
-    var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper());
-    msgs.push({ id: Date.now(), sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: "", doc: ev.target.result, docName: f.name || "document", timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} });
     if($("chatAttachTray")) $("chatAttachTray").classList.add("hide");
-    if($("chatAttachTray")) $("chatAttachTray").classList.add("hide"); forceChatScroll = true; save(true); renderChatMessages();
+    pushChatMsg({ doc: ev.target.result, docName: f.name || "document" });
   };
   reader.readAsDataURL(f);
 }
@@ -3361,9 +3277,7 @@ function sendChatPhoto(input) {
   if(!/^image\//.test(f.type || "") && !/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name || "")) return alert("Please select a photo.");
   compressReceipt(f, function(out){
     if(!out) return alert("Could not process image.");
-    var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper());
-    msgs.push({ id: Date.now(), sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: "", img: out, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} });
-    forceChatScroll = true; save(true); renderChatMessages();
+    pushChatMsg({ img: out });
   });
 }
 var _voiceRec = null, _voiceChunks = [], _voiceTimer = null, _voiceSecTimer = null, _voiceCancel = false;
@@ -3395,9 +3309,7 @@ function toggleVoiceRecord() {
       if(blob.size > 250000) return alert("Voice message is too long (keep under ~20 seconds).");
       var reader = new FileReader();
       reader.onload = function(ev){
-        var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper());
-        msgs.push({ id: Date.now(), sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: "", audio: ev.target.result, timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} });
-        forceChatScroll = true; save(true); renderChatMessages();
+        pushChatMsg({ audio: ev.target.result });
       };
       reader.readAsDataURL(blob);
     };
@@ -3424,7 +3336,7 @@ function openChatInfoModal() {
     var u = users.find(function(x){ return (x.firstName || x.name) === activeChatTarget; });
     if(!u) return;
     var full = ((u.firstName || u.name) + " " + (u.lastName || "")).trim();
-    var av = u.avatar ? '<img src="'+u.avatar+'">' : escHtml(activeChatTarget.charAt(0).toUpperCase());
+    var safeInfoAv = safeDataUrl(u.avatar), av = safeInfoAv ? '<img src="'+safeInfoAv+'">' : escHtml(activeChatTarget.charAt(0).toUpperCase());
     var st = getOnlineStatusInfo(u);
     var bdayStr = (u.bday && /^\d{2}-\d{2}$/.test(u.bday)) ? (Number(u.bday.slice(3,5)) + " " + MONTHS[Number(u.bday.slice(0,2)) - 1]) : "Not added";
     var phStr = u.phone ? '<a href="tel:' + escHtml(u.phone) + '" style="color:#059669;font-weight:700;text-decoration:none">' + escHtml(fmtPhone(u.phone)) + '</a>' : '<span style="color:#9ca3af">Not added</span>';
@@ -3522,12 +3434,15 @@ function openServiceManager(type) {
   else if(type === 'vendors') { title.innerText = "Vendor Management"; renderVendorManagerContent(); }
 }
 
+function setServiceManager(bodyHtml, emptyMsg, formHtml) {
+  $("serviceManagerBody").innerHTML = bodyHtml || '<div style="color:#6b7280;font-style:italic">' + emptyMsg + '</div>';
+  $("serviceManagerFormContainer").innerHTML = '<div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:12px">' + formHtml + '</div>';
+}
 function renderCategoryManagerContent() {
   categories.sort(function(a,b){ return String(a).localeCompare(String(b)); });
-  $("serviceManagerBody").innerHTML = categories.map(function(c){
+  setServiceManager(categories.map(function(c){
     return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6"><span style="font-weight:600;font-size:13px">'+escHtml(c)+'</span><button class="btn btn-s" style="background:#dc2626" onclick="deleteCategory(' + escHtml(JSON.stringify(c)) + ')"><i class="fa-solid fa-trash"></i></button></div>';
-  }).join('') || '<div style="color:#6b7280;font-style:italic">No categories found.</div>';
-  $("serviceManagerFormContainer").innerHTML = '<div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:12px"><label>Add New Category</label><input id="newCatInput" placeholder="Category name" style="margin-bottom:8px"><button class="btn" style="margin-top:0" onclick="addNewCategory()">Add Category</button></div>';
+  }).join(''), 'No categories found.', '<label>Add New Category</label><input id="newCatInput" placeholder="Category name" style="margin-bottom:8px"><button class="btn" style="margin-top:0" onclick="addNewCategory()">Add Category</button>');
 }
 function addNewCategory() {
   var val = $("newCatInput").value.trim(); if(!val) return alert("Enter category name");
@@ -3576,17 +3491,16 @@ function saveQuickGroup() {
   $("stype").value = "g:" + encodeURIComponent(name); onSplitTypeChange();
 }
 function renderGroupManagerContent() {
-  $("serviceManagerBody").innerHTML = groups.map(function(g, idx){
-    if(!canSeeGroup(g) && !canManageGroup(g)) return '';
-    var btns = canManageGroup(g) ? '<div style="display:flex;gap:6px"><button class="btn btn-s" style="background:#2563eb" onclick="editGroup('+idx+')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-s" style="background:#dc2626" onclick="deleteGroup('+idx+')"><i class="fa-solid fa-trash"></i></button></div>' : '';
-    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6"><div style="flex:1;padding-right:8px"><div style="font-weight:700;font-size:13px">'+escHtml(g.name)+'</div><div style="font-size:11px;color:#6b7280">'+(g.members || []).length+' members: '+((g.members || []).map(escHtml).join(", ") || "No members")+(g.owner ? ' &bull; by '+escHtml(g.owner) : '')+'</div></div>'+btns+'</div>';
-  }).join('') || '<div style="color:#6b7280;font-style:italic">No groups yet. Create one below.</div>';
   var eg = editingGroupIdx > -1 ? groups[editingGroupIdx] : null;
   var checks = users.filter(function(u){ return u.active !== false && isMess(u); }).map(function(u){
     var n = memberName(u), on = eg && (eg.members || []).indexOf(n) > -1;
     return '<label class="ck"><input type="checkbox" class="gmck" value="'+escHtml(n)+'" '+(on ? 'checked' : '')+'><span>'+escHtml(n)+'</span></label>';
   }).join('');
-  $("serviceManagerFormContainer").innerHTML = '<div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:12px"><label>'+(eg ? 'Edit Group' : 'Create New Group')+'</label><input id="newGrpInput" placeholder="Group name" value="'+escHtml(eg ? eg.name : '')+'" style="margin-bottom:8px"><label>Members</label><div class="cks" style="margin-bottom:10px">'+checks+'</div><button class="btn" style="margin-top:0" onclick="saveGroup()">'+(eg ? 'Save Group' : 'Create Group')+'</button>'+(eg ? '<button class="btn" style="margin-top:8px;background:#6b7280" onclick="cancelGroupEdit()">Cancel</button>' : '')+'</div>';
+  setServiceManager(groups.map(function(g, idx){
+    if(!canSeeGroup(g) && !canManageGroup(g)) return '';
+    var btns = canManageGroup(g) ? '<div style="display:flex;gap:6px"><button class="btn btn-s" style="background:#2563eb" onclick="editGroup('+idx+')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-s" style="background:#dc2626" onclick="deleteGroup('+idx+')"><i class="fa-solid fa-trash"></i></button></div>' : '';
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6"><div style="flex:1;padding-right:8px"><div style="font-weight:700;font-size:13px">'+escHtml(g.name)+'</div><div style="font-size:11px;color:#6b7280">'+(g.members || []).length+' members: '+((g.members || []).map(escHtml).join(", ") || "No members")+(g.owner ? ' &bull; by '+escHtml(g.owner) : '')+'</div></div>'+btns+'</div>';
+  }).join(''), 'No groups yet. Create one below.', '<label>'+(eg ? 'Edit Group' : 'Create New Group')+'</label><input id="newGrpInput" placeholder="Group name" value="'+escHtml(eg ? eg.name : '')+'" style="margin-bottom:8px"><label>Members</label><div class="cks" style="margin-bottom:10px">'+checks+'</div><button class="btn" style="margin-top:0" onclick="saveGroup()">'+(eg ? 'Save Group' : 'Create Group')+'</button>'+(eg ? '<button class="btn" style="margin-top:8px;background:#6b7280" onclick="cancelGroupEdit()">Cancel</button>' : ''));
 }
 function saveGroup() {
   var name = $("newGrpInput").value.trim(); if(!name) return alert("Enter group name");
@@ -3603,10 +3517,9 @@ function deleteGroup(idx) { if(canManageGroup(groups[idx]) && confirm("Delete th
 
 function renderVendorManagerContent() {
   vendors.sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
-  $("serviceManagerBody").innerHTML = vendors.map(function(v, idx){
+  setServiceManager(vendors.map(function(v, idx){
     return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6"><div><div style="font-weight:700;font-size:13px">'+escHtml(v.name)+'</div>'+(v.phone ? '<div style="font-size:11px;color:#6b7280">'+escHtml(v.phone)+'</div>' : '')+'</div><button class="btn btn-s" style="background:#dc2626" onclick="deleteVendor('+idx+')"><i class="fa-solid fa-trash"></i></button></div>';
-  }).join('') || '<div style="color:#6b7280;font-style:italic">No vendors yet. Add one below.</div>';
-  $("serviceManagerFormContainer").innerHTML = '<div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:12px"><label>Vendor Name</label><input id="newVenName" placeholder="e.g. Lulu Hypermarket" style="margin-bottom:8px"><label>Phone (optional)</label><input id="newVenPhone" placeholder="e.g. +971501234567" style="margin-bottom:8px"><button class="btn" style="margin-top:0" onclick="addNewVendor()">Add Vendor</button></div>';
+  }).join(''), 'No vendors yet. Add one below.', '<label>Vendor Name</label><input id="newVenName" placeholder="e.g. Lulu Hypermarket" style="margin-bottom:8px"><label>Phone (optional)</label><input id="newVenPhone" placeholder="e.g. +971501234567" style="margin-bottom:8px"><button class="btn" style="margin-top:0" onclick="addNewVendor()">Add Vendor</button>');
 }
 function addNewVendor() {
   var name = $("newVenName").value.trim(), phone = $("newVenPhone").value.trim(); if(!name) return alert("Enter vendor name");
@@ -3617,10 +3530,9 @@ function deleteVendor(idx) { if(confirm("Delete this vendor?")) { vendors.splice
 
 function renderContactManagerContent() {
   emergencyContacts.sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
-  $("serviceManagerBody").innerHTML = emergencyContacts.map(function(ec, idx){
+  setServiceManager(emergencyContacts.map(function(ec, idx){
     return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6"><div><div style="font-weight:700;font-size:13px">'+escHtml(ec.name)+'</div><div style="font-size:11px;color:#6b7280">'+escHtml(ec.number)+'</div></div><button class="btn btn-s" style="background:#dc2626" onclick="deleteContact('+idx+')"><i class="fa-solid fa-trash"></i></button></div>';
-  }).join('') || '<div style="color:#6b7280;font-style:italic">No emergency contacts found.</div>';
-  $("serviceManagerFormContainer").innerHTML = '<div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:12px"><label>Contact Name</label><input id="newEcName" placeholder="e.g. Laundry" style="margin-bottom:8px"><label>Phone Number</label><input id="newEcNum" placeholder="e.g. +971501234567" style="margin-bottom:8px"><button class="btn" style="margin-top:0" onclick="addNewContact()">Add Contact</button></div>';
+  }).join(''), 'No emergency contacts found.', '<label>Contact Name</label><input id="newEcName" placeholder="e.g. Laundry" style="margin-bottom:8px"><label>Phone Number</label><input id="newEcNum" placeholder="e.g. +971501234567" style="margin-bottom:8px"><button class="btn" style="margin-top:0" onclick="addNewContact()">Add Contact</button>');
 }
 function addNewContact() {
   var name = $("newEcName").value.trim(), number = $("newEcNum").value.trim(); if(!name || !number) return alert("Enter both name and number");
@@ -3871,13 +3783,13 @@ function render(){
   var freshCur = users.find(function(x){ return x.u === cur.u; }); if(freshCur) cur = freshCur;
   var cName = cur.firstName || cur.name || "Shyam", init = cName.charAt(0).toUpperCase();
 
-  if(cur.avatar){
-    $("dockAvatarContainer").innerHTML = '<img src="'+cur.avatar+'">';
-    $("cardAvatar").innerHTML = '<img src="'+cur.avatar+'" style="width:100%;height:100%;object-fit:cover">';
-    $("profAvatar").innerHTML = '<img src="'+cur.avatar+'" style="width:100%;height:100%;object-fit:cover">';
+  var safeCurAv = safeDataUrl(cur.avatar), safeInit = escHtml(init);
+  if(safeCurAv){
+    $("dockAvatarContainer").innerHTML = '<img src="'+safeCurAv+'">';
+    $("cardAvatar").innerHTML = $("profAvatar").innerHTML = '<img src="'+safeCurAv+'" style="width:100%;height:100%;object-fit:cover">';
   } else {
-    $("dockAvatarContainer").innerHTML = '<span id="dockInitial">'+init+'</span>';
-    $("cardAvatar").innerHTML = init; $("profAvatar").innerHTML = init;
+    $("dockAvatarContainer").innerHTML = '<span id="dockInitial">'+safeInit+'</span>';
+    $("cardAvatar").innerHTML = $("profAvatar").innerHTML = safeInit;
   }
 
   updateDateTime(); updateDockBadges(); renderNatDay(); renderBday(); renderInstall();
@@ -3962,7 +3874,7 @@ function render(){
   if($("memberContactsList")) {
     $("memberContactsList").innerHTML = users.filter(function(u){ return u.active !== false; }).slice().sort(function(a, b){ return memberName(a).localeCompare(memberName(b)); }).map(function(u){
       var full = (memberName(u) + " " + (u.lastName || "")).trim(), me = u.u === cur.u;
-      var av = u.avatar ? '<img src="' + u.avatar + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : escHtml(memberName(u).charAt(0).toUpperCase());
+      var safeMemAv = safeDataUrl(u.avatar), av = safeMemAv ? '<img src="' + safeMemAv + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : escHtml(memberName(u).charAt(0).toUpperCase());
       var call = u.phone ? '<span style="width:36px;height:36px;border-radius:50%;background:#d1fae5;color:#059669;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fa-solid fa-phone"></i></span>' : '';
       var rowHtml = '<div style="display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;border-radius:50%;background:#1e3a8a;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">' + av + '</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#111">' + escHtml(full) + (me ? ' (You)' : '') + ' <span style="font-size:10px;color:#6b7280;font-weight:600">&bull; ' + roleLabel(u.r) + '</span></div><div style="font-size:12px;color:#6b7280">' + (u.phone ? escHtml(fmtPhone(u.phone)) : 'Number not added') + '</div></div>' + call + '</div>';
       return u.phone ? '<a href="tel:' + escHtml(u.phone) + '" style="display:block;text-decoration:none;color:inherit">' + rowHtml + '</a>' : rowHtml;
