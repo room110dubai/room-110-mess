@@ -639,11 +639,14 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
     <div id="v4" class="hide">
       <div class="chat-container">
         <div id="chatSidebar" class="chat-sidebar">
-          <div class="chat-top-head">
+          <div class="chat-top-head" style="border-bottom:1px solid rgba(226,232,240,0.8);padding-bottom:12px">
             <h3 style="color:#111;font-size:20px;font-weight:800;letter-spacing:-0.3px">Chats</h3>
-            <span style="font-size:11px;color:#1e3a8a;font-weight:700;background:#eff6ff;padding:4px 10px;border-radius:12px">Room 110</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:11px;color:#1e3a8a;font-weight:700;background:#eff6ff;padding:4px 10px;border-radius:12px">Room 110</span>
+              <button type="button" class="chat-icon-btn" onclick="toggleChatSearch()" title="Search chats" aria-label="Search chats"><i class="fa-solid fa-magnifying-glass" style="font-size:13px"></i></button>
+            </div>
           </div>
-          <div class="chat-search">
+          <div id="chatSearchRow" class="chat-search hide" style="padding-top:10px">
             <div class="chat-search-box">
               <i class="fa-solid fa-magnifying-glass"></i>
               <input id="chatSearchInput" placeholder="Search members or group..." oninput="filterChatContacts()">
@@ -1288,7 +1291,7 @@ payments.forEach(function(p){ if(p.verified === undefined) p.verified = true; })
 
 var expView = "mine", selectedExpYM = todayISO().slice(0, 7);
 var lastSel = safeParse("r110_last", {});
-var lastSuperSave = 0, lastLocalSaveTime = 0, lastCloudChars = 0, lastCloudFetch = 0, hasLoadedCloud = false, deletedExpIds = {}, deletedPayIds = {};
+var lastSuperSave = 0, lastLocalSaveTime = 0, lastCloudChars = 0, lastCloudFetch = 0, hasLoadedCloud = false, deletedExpIds = {}, deletedPayIds = {}, deletedMsgIds = {};
 
 var sid = localStorage.getItem("r110_saved_uid"); try { sid = sid || sessionStorage.getItem("r110_sess_uid"); } catch(err) {}
 var cur = sid ? (users.find(function(x){ return x.u===sid && x.active!==false; }) || null) : null;
@@ -1405,8 +1408,8 @@ function loadCloudData(isManual){
           Object.keys(loc.readBy).forEach(function(k){ if(loc.readBy[k] && !inM.readBy[k]) { inM.readBy[k] = true; readLost = true; } });
         }
       });
-      var keepM = msgs.filter(function(lm){ return !cloudById[String(lm.id)] && (Number(lm.timeEpoch) || 0) > cutoffM; });
-      msgs = data.msgs.concat(keepM); safeSetItem("r110_m", JSON.stringify(msgs));
+      var keepM = msgs.filter(function(lm){ return !cloudById[String(lm.id)] && !deletedMsgIds[String(lm.id)] && (Number(lm.timeEpoch) || 0) > cutoffM; });
+      msgs = data.msgs.filter(function(cm){ return !deletedMsgIds[String(cm.id)]; }).concat(keepM); safeSetItem("r110_m", JSON.stringify(msgs));
     }
     if(data && Array.isArray(data.categories) && data.categories.length) { categories = data.categories.filter(Boolean).sort(function(a,b){ return String(a).localeCompare(String(b)); }); safeSetItem("r110_cat", JSON.stringify(categories)); }
     if(data && Array.isArray(data.vendors)) { vendors = data.vendors.filter(function(v){ return v && v.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }); safeSetItem("r110_ven", JSON.stringify(vendors)); }
@@ -1474,7 +1477,7 @@ function save(syncToCloud){
         }
         if(cd && Array.isArray(cd.msgs)) {
           var mIds = {}; msgs.forEach(function(m){ mIds[String(m.id)] = true; });
-          var extraM = cd.msgs.filter(function(cm){ return !mIds[String(cm.id)]; });
+          var extraM = cd.msgs.filter(function(cm){ return !mIds[String(cm.id)] && !deletedMsgIds[String(cm.id)]; });
           if(extraM.length) { msgs = msgs.concat(extraM); safeSetItem("r110_m", JSON.stringify(msgs)); }
         }
         if(cd && Array.isArray(cd.notifications)) {
@@ -3091,6 +3094,13 @@ function selectChatTarget(target) {
   renderChatActivePane();
 }
 function backToChatList() { document.body.classList.remove("chat-thread-open"); $("chatSidebar").style.display = "flex"; $("chatMainPane").className = "chat-main-pane hide"; renderChatContactsList(); }
+function toggleChatSearch() {
+  var row = $("chatSearchRow"); if(!row) return;
+  var opening = row.classList.contains("hide");
+  row.classList.toggle("hide");
+  if(opening) { if($("chatSearchInput")) $("chatSearchInput").focus(); }
+  else { if($("chatSearchInput")) { $("chatSearchInput").value = ""; filterChatContacts(); } }
+}
 function filterChatContacts() { renderChatContactsList(); }
 function lastChatTime(matchFn) { var t = 0; msgs.forEach(function(m){ if(matchFn(m) && (Number(m.timeEpoch) || 0) > t) t = Number(m.timeEpoch); }); return t; }
 
@@ -3112,7 +3122,8 @@ function getChatClearTs(target) {
   try { return Number(localStorage.getItem("r110_chat_clear_" + cName + "_" + target) || 0); } catch(e) { return 0; }
 }
 function chatMetaSummary(matchFn, cName, fallbackText) {
-  var list = msgs.filter(matchFn);
+  var hm = getHiddenMsgMap();
+  var list = msgs.filter(function(m){ return !hm[String(m.id)] && matchFn(m); });
   var last = list.length ? list[list.length - 1] : null;
   var unread = list.filter(function(m){ return m.sender !== cName && !isReadByMe(m, cName); }).length;
   var preview = last ? ((last.sender === cName ? "You: " : "") + chatPlainPreview(last)) : fallbackText;
@@ -3364,7 +3375,7 @@ function openMsgMenu(e, msgId, isMe) {
   menu.innerHTML = html; document.body.appendChild(menu);
   setTimeout(function(){
     window.addEventListener('click', function closeMenu(ev){ if(!menu.contains(ev.target)) { menu.remove(); window.removeEventListener('click', closeMenu); } });
-  }, 100);
+  }, 250);
 }
 
 function reactToMessage(msgId, emoji) {
@@ -3384,7 +3395,7 @@ function promptEditMessage(msgId) {
   if($("activeMsgMenu")) $("activeMsgMenu").remove();
 }
 function deleteMessage(msgId) {
-  if(confirm("Delete this message for everyone?")) { msgs = msgs.filter(function(m){ return m.id != msgId; }); save(true); renderChatMessages(); }
+  if(confirm("Delete this message for everyone?")) { deletedMsgIds[String(msgId)] = true; msgs = msgs.filter(function(m){ return m.id != msgId; }); save(true); renderChatMessages(); }
   if($("activeMsgMenu")) $("activeMsgMenu").remove();
 }
 function deleteMessageForMe(msgId) {
