@@ -1696,7 +1696,28 @@ function login(e){
   }).catch(function(){ $("err").innerText = "Network error. Please try again."; });
 }
 
+var _handlingPop = false;
+function pushNavState(tag) {
+  if(_handlingPop || !cur) return;
+  try { history.pushState({ r110: tag || "nav", t: Date.now() }, ""); } catch(e) {}
+}
+window.addEventListener("popstate", function(){
+  if(!cur) return;
+  _handlingPop = true;
+  try {
+    var modals = ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal"];
+    var openModal = modals.some(function(id){ var el = $(id); return el && el.className.indexOf("hide") === -1; });
+    if(openModal) { closeModals(); return; }
+    if($("vNotif") && $("vNotif").className.indexOf("hide") === -1) { tab(1); return; }
+    if($("v4") && $("v4").className.indexOf("hide") === -1 && $("chatMainPane") && $("chatMainPane").className.indexOf("hide") === -1) { backToChatList(); return; }
+    if($("v5") && $("v5").className.indexOf("hide") === -1 && $("profMenu") && $("profMenu").className.indexOf("hide") !== -1) { showProfMenu(); return; }
+    if(window._activeTab && window._activeTab !== 1) { tab(1); return; }
+  } finally {
+    _handlingPop = false;
+  }
+});
 function openDashboard(){
+  try { history.replaceState({ r110: "home" }, ""); } catch(e) {}
   $("loginBox").className = "hide"; $("loginFooter").className = "hide"; $("appBox").className = "";
   document.body.style.background = "#f8fafc"; document.body.style.justifyContent = "flex-start"; document.body.style.padding = "0";
   applyTheme(); updateDateTime(); checkSuperAdminWelcome(); pingUserActivity(false); tab(1); applyLastSelections();
@@ -1712,6 +1733,7 @@ function logout(){
 }
 
 function tab(n){
+  if(n !== 1 && window._activeTab !== n) pushNavState("tab:" + n);
   window._activeTab = n;
   $("mainWrap").className = n == 4 ? "wrap chat-fullscreen-wrap" : "wrap";
   for(var i=1; i<=5; i++){
@@ -1760,6 +1782,7 @@ function setupAddExpenseTabRestrictions() {
 }
 
 function openNotifications() {
+  pushNavState("notif");
   window._activeTab = 0;
   $("mainWrap").className = "wrap notif-fullscreen-wrap";
   for(var i=1; i<=5; i++) $("v"+i).className = "hide";
@@ -1803,6 +1826,7 @@ function updateDockBadges() {
 var PROF_PAGES = ["ec","contacts","members","services","dewa","etisalat","vacation","appearance","faceid","push"];
 function openProfPage(name) {
   if(isGuest() && (name === 'dewa' || name === 'etisalat' || name === 'vacation')) return;
+  pushNavState("prof:" + name);
   $("profMenu").className = "hide";
   PROF_PAGES.forEach(function(k){ $("profPage_" + k).className = (k === name) ? "" : "hide"; });
   if(name === 'vacation') renderVacationSection();
@@ -2019,7 +2043,7 @@ function openAdminEditVacation(userId, vacId) {
   $("adminVacMemberName").value = (u.firstName || u.name) + " " + (u.lastName || "");
   $("adminVacFrom").value = v.from; $("adminVacTo").value = v.to || "";
   $("adminVacOpenEnded").checked = !!v.openEnded; $("adminVacToBox").className = v.openEnded ? "hide" : "";
-  $("adminEditVacationModal").className = "modal-overlay";
+  pushNavState("modal"); $("adminEditVacationModal").className = "modal-overlay";
 }
 function saveAdminEditedVacation(e) {
   e.preventDefault(); if(!isSuper()) return;
@@ -2238,7 +2262,7 @@ function onAttPicked(w, input) {
 function removeAtt(w) { attState[w] = null; renderAtt(w); }
 function showReceiptData(src, title, sub) {
   $("receiptImg").src = src; $("receiptTitle").innerText = title || "Receipt"; $("receiptSub").innerText = sub || "";
-  $("receiptModal").className = "modal-overlay";
+  pushNavState("modal"); $("receiptModal").className = "modal-overlay";
 }
 function viewReceipt(id) {
   var x = exps.find(function(e){ return e.id == id; }); if(!x || !x.att) return;
@@ -2626,7 +2650,7 @@ function openPaymentModal() {
   var cName = cur.firstName || cur.name;
   var recipients = users.filter(function(u){ return u.active !== false && u.r !== "superadmin" && memberName(u) !== cName; });
   $("payTo").innerHTML = recipients.map(function(u){ var n = memberName(u); return '<option value="' + escHtml(n) + '">' + escHtml(n) + '</option>'; }).join('') || '<option value="">No valid recipients available</option>';
-  $("payAmt").value = ""; $("payDate").value = todayISO(); $("paymentModal").className = "modal-overlay";
+  $("payAmt").value = ""; $("payDate").value = todayISO(); pushNavState("modal"); $("paymentModal").className = "modal-overlay";
 }
 function savePayment(e) {
   e.preventDefault();
@@ -2674,7 +2698,7 @@ function openStatementModal() {
     m--; if(m < 0) { m = 11; y--; }
   }
   $("stmtList").innerHTML = html || '<div style="font-size:13px;color:#6b7280">No statements yet.</div>';
-  $("statementModal").className = "modal-overlay";
+  pushNavState("modal"); $("statementModal").className = "modal-overlay";
 }
 function openStatement(ym) {
   if(!generatedStatements) generatedStatements = {};
@@ -2930,15 +2954,15 @@ function saveForcedPassword(e) {
   $("forcePassModal").className = "modal-overlay hide"; save(true); alert("Password updated successfully!");
 }
 
-function openEditProfileModal() { $("editProfileModal").className = "modal-overlay"; }
-function openCreateUserModal() { $("createUserModal").className = "modal-overlay"; }
+function openEditProfileModal() { pushNavState("modal"); $("editProfileModal").className = "modal-overlay"; }
+function openCreateUserModal() { pushNavState("modal"); $("createUserModal").className = "modal-overlay"; }
 function openEditUserModal(id) {
   var u = users.find(function(x){ return x.id == id; }); if(!u) return;
   $("editUserId").value = u.id; $("eUFirstName").value = u.firstName || u.name || ""; $("eULastName").value = u.lastName || "";
   $("eUId").value = u.u; $("eUPass").value = ""; $("eURole").value = u.r;
   $("eUMess").checked = u.mess !== false; $("eUActive").checked = u.active !== false;
   $("eUJoin").value = u.joinDate || ""; $("eUPhone").value = u.phone || ""; $("eUBday").value = u.bday ? "2000-" + u.bday : "";
-  $("editUserModal").className = "modal-overlay";
+  pushNavState("modal"); $("editUserModal").className = "modal-overlay";
 }
 function closeModals() {
   ["editProfileModal","createUserModal","editUserModal","adminEditVacationModal","serviceManagerModal","paymentModal","statementModal","editExpModal","quickVendorModal","quickGroupModal","receiptModal"].forEach(function(id){ $(id).className = "modal-overlay hide"; });
@@ -2963,6 +2987,7 @@ function msgSeen(m) {
 }
 
 function selectChatTarget(target) {
+  pushNavState("chat");
   activeChatTarget = target; forceChatScroll = true;
   $("chatSidebar").style.display = "none"; $("chatMainPane").className = "chat-main-pane";
   var cName = cur.firstName || cur.name, updated = false;
@@ -3101,7 +3126,7 @@ function deleteMessage(msgId) {
 
 function openServiceManager(type) {
   if(!isAdminLike()) return alert("Access restricted to Admins only.");
-  $("serviceManagerModal").className = "modal-overlay";
+  pushNavState("modal"); $("serviceManagerModal").className = "modal-overlay";
   var title = $("serviceManagerTitle");
   if(type === 'categories') { title.innerText = "Manage Categories"; renderCategoryManagerContent(); }
   else if(type === 'groups') { title.innerText = "Manage Custom Groups"; editingGroupIdx = -1; renderGroupManagerContent(); }
@@ -3137,7 +3162,7 @@ function canManageGroup(g) {
 }
 function openQuickVendor() {
   if(isLandlord()) return;
-  $("qvName").value = ""; $("qvPhone").value = ""; $("quickVendorModal").className = "modal-overlay";
+  $("qvName").value = ""; $("qvPhone").value = ""; pushNavState("modal"); $("quickVendorModal").className = "modal-overlay";
 }
 function saveQuickVendor() {
   var name = $("qvName").value.trim(), phone = $("qvPhone").value.trim(); if(!name) return alert("Enter vendor name");
@@ -3151,7 +3176,7 @@ function openQuickGroup() {
   $("qgMembers").innerHTML = users.filter(function(u){ return u.active !== false && isMess(u); }).slice().sort(function(a, b){ return memberName(a).localeCompare(memberName(b)); }).map(function(u){
     var n = memberName(u); return '<label class="ck"><input type="checkbox" class="qgck" value="' + escHtml(n) + '"><span>' + escHtml(n) + '</span></label>';
   }).join('');
-  $("quickGroupModal").className = "modal-overlay";
+  pushNavState("modal"); $("quickGroupModal").className = "modal-overlay";
 }
 function saveQuickGroup() {
   var name = $("qgName").value.trim(); if(!name) return alert("Enter group name");
@@ -3360,7 +3385,7 @@ function openEditExp(id) {
   $("eeCbox").dataset.mode = isCustom ? "custom" : "equal"; $("eeCbox").className = isCustom ? "cks" : "cks chips";
   attState.edit = undefined; renderAtt("edit");
   if(isCustom) validateEditCustomSplitTotal(); else $("eeSplitHint").innerText = "";
-  $("editExpModal").className = "modal-overlay";
+  pushNavState("modal"); $("editExpModal").className = "modal-overlay";
 }
 function onEditAmtInput() { if($("eeCbox") && $("eeCbox").dataset.mode === "custom") validateEditCustomSplitTotal(); }
 
