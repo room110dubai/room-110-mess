@@ -432,6 +432,7 @@ body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
     <!-- TAB 1: HOME -->
     <div id="v1">
       <div id="natDayBanner" class="hide"></div>
+      <div id="installBanner" class="hide"></div>
       <div id="bdayBanner" class="hide"></div>
       <div class="welcome-profile-card">
         <div style="display:flex;align-items:center;gap:12px">
@@ -2308,6 +2309,21 @@ function renderNatDay() {
   }
 }
 
+var deferredInstall = null;
+function isStandalone() { return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+function isIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferredInstall = e; renderInstall(); });
+window.addEventListener("appinstalled", function(){ deferredInstall = null; renderInstall(); });
+function dismissInstall() { safeSetItem("r110_inst_dismiss", String(Date.now())); renderInstall(); }
+function doInstall() { if(!deferredInstall) return; deferredInstall.prompt(); deferredInstall.userChoice.then(function(){ deferredInstall = null; renderInstall(); }); }
+function renderInstall() {
+  var el = $("installBanner"); if(!el) return;
+  var hidden = Date.now() - Number(localStorage.getItem("r110_inst_dismiss") || 0) < 7 * 86400000, ios = isIOS();
+  if(!(!!cur && !isStandalone() && !hidden && (!!deferredInstall || ios))) { setHtmlIfChanged(el, ""); el.className = "hide"; return; }
+  var body = deferredInstall ? '<button class="btn btn-s" style="background:#1e3a8a;margin-top:8px" onclick="doInstall()"><i class="fa-solid fa-download"></i> Install app</button>' : '<div style="font-size:12px;color:#374151;margin-top:6px;line-height:1.5">In <b>Safari</b>, tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</div>';
+  setHtmlIfChanged(el, '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div style="font-size:14px;font-weight:800;color:#111">Install Room 110</div><div style="font-size:12px;color:#6b7280;margin-top:2px">Open it like an app and get alerts.</div>' + body + '</div><button onclick="dismissInstall()" aria-label="Dismiss" style="background:none;border:none;font-size:18px;color:#6b7280;cursor:pointer">&times;</button></div>');
+  el.className = "card";
+}
 function renderBday() {
   var el = $("bdayBanner"); if(!el) return;
   var t0 = new Date(), list = []; t0.setHours(0, 0, 0, 0);
@@ -3451,7 +3467,7 @@ function render(){
     $("cardAvatar").innerHTML = init; $("profAvatar").innerHTML = init;
   }
 
-  updateDateTime(); updateDockBadges(); renderNatDay(); renderBday();
+  updateDateTime(); updateDockBadges(); renderNatDay(); renderBday(); renderInstall();
   $("profName").innerText = (cur.firstName || cur.name) + " " + (cur.lastName || "");
   $("profRole").innerText = roleLabel(cur.r);
   $("membersRow").classList.toggle("hide", !isSuper());
