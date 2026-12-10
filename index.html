@@ -1158,7 +1158,7 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
       <div id="chatInfoBody"></div>
     </div>
   </div>
-  <div id="receiptModal","chatInfoModal" class="modal-overlay hide">
+  <div id="receiptModal" class="modal-overlay hide">
     <div class="modal-content" style="padding:16px">
       <button class="modal-close" onclick="closeModals()">&times;</button>
       <h3 id="receiptTitle" style="color:#111;margin-bottom:4px;padding-right:36px;font-size:16px">Receipt</h3>
@@ -1318,7 +1318,7 @@ payments.forEach(function(p){ if(p.verified === undefined) p.verified = true; })
 
 var expView = "mine", selectedExpYM = todayISO().slice(0, 7);
 var lastSel = safeParse("r110_last", {});
-var lastSuperSave = 0, lastLocalSaveTime = 0, lastCloudChars = 0, lastCloudFetch = 0, hasLoadedCloud = false, deletedExpIds = {}, deletedPayIds = {}, deletedMsgIds = {};
+var lastSuperSave = 0, lastLocalSaveTime = 0, lastCloudChars = 0, lastCloudFetch = 0, hasLoadedCloud = false, _del = safeParse("r110_del", {}), deletedExpIds = _del.e || {}, deletedPayIds = _del.p || {}, deletedMsgIds = _del.m || {};
 
 var sid = localStorage.getItem("r110_saved_uid"); try { sid = sid || sessionStorage.getItem("r110_sess_uid"); } catch(err) {}
 var cur = sid ? (users.find(function(x){ return x.u===sid && x.active!==false; }) || null) : null;
@@ -1396,8 +1396,8 @@ setInterval(updateDateTime, 1000);
 
 function loadCloudData(isManual){
   if (!CLOUD_URL || !TOKEN || (!isManual && (Date.now() - lastLocalSaveTime < 15000))) return;
-  setCloudStatus('syncing');
   if(!isManual && lastCloudChars > 1500000 && Date.now() - lastCloudFetch < 20000) return;
+  setCloudStatus('syncing');
   fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(res){ return res.text(); }).then(function(txt){
     lastCloudChars = txt.length; lastCloudFetch = Date.now(); var data = JSON.parse(txt); if(data && data.error) { if(data.error === "auth" && cur) logout(); setCloudStatus('error'); return; } hasLoadedCloud = true;
     if (!isManual && (Date.now() - lastLocalSaveTime < 15000)) return;
@@ -1408,6 +1408,7 @@ function loadCloudData(isManual){
     }
     if(data && Array.isArray(data.exps)) {
       var cutoff = Date.now() - 120000;
+      data.exps = data.exps.filter(function(cx){ return !deletedExpIds[String(cx.id)]; });
       var cloudIds = {};
       data.exps.forEach(function(cx){ cloudIds[String(cx.id)] = true; });
       var recentLocal = exps.filter(function(lx){ return Number(lx.id) > cutoff && !cloudIds[String(lx.id)]; });
@@ -1440,7 +1441,7 @@ function loadCloudData(isManual){
     }
     if(data && Array.isArray(data.categories) && data.categories.length) { categories = data.categories.filter(Boolean).sort(function(a,b){ return String(a).localeCompare(String(b)); }); safeSetItem("r110_cat", JSON.stringify(categories)); }
     if(data && Array.isArray(data.vendors)) { vendors = data.vendors.filter(function(v){ return v && v.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }); safeSetItem("r110_ven", JSON.stringify(vendors)); }
-    if(data && Array.isArray(data.payments)) { payments = data.payments; payments.forEach(function(p){ if(p.verified === undefined) p.verified = true; }); safeSetItem("r110_pay", JSON.stringify(payments)); }
+    if(data && Array.isArray(data.payments)) { payments = data.payments.filter(function(p){ return !deletedPayIds[String(p.id)]; }); payments.forEach(function(p){ if(p.verified === undefined) p.verified = true; }); safeSetItem("r110_pay", JSON.stringify(payments)); }
     if(data && Array.isArray(data.groups)) { groups = normalizeGroups(data.groups); safeSetItem("r110_grp", JSON.stringify(groups)); }
     if(data && Array.isArray(data.emergencyContacts)) { emergencyContacts = data.emergencyContacts.filter(function(ec){ return ec && ec.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }); safeSetItem("r110_ec", JSON.stringify(emergencyContacts)); }
     if(cur){
@@ -1459,7 +1460,7 @@ function setCloudStatus(status) {
   dot.style.backgroundColor = (status === 'error' || status === 'offline') ? "#ef4444" : "#10b981";
   dot.className = status === 'syncing' ? "sync-dot sync-blinking" : "sync-dot";
 }
-loadCloudData(false); setInterval(function(){ loadCloudData(false); }, 6000);
+loadCloudData(false); setInterval(function(){ if(!document.hidden) loadCloudData(false); }, 6000);
 
 function applyTheme(){
   if($("darkModeToggle")) $("darkModeToggle").checked = isDarkPage;
@@ -1478,13 +1479,13 @@ function save(syncToCloud){
   categories = categories.filter(Boolean).sort(function(a,b){ return String(a).localeCompare(String(b)); });
   vendors = vendors.filter(function(v){ return v && v.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
   emergencyContacts = emergencyContacts.filter(function(ec){ return ec && ec.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
-  persistLocalAll();
+  persistLocalAll(); safeSetItem("r110_del", JSON.stringify({ e: deletedExpIds, p: deletedPayIds, m: deletedMsgIds }));
   try { render(); } catch(err) { console.error("Render error", err); }
   if(syncToCloud && CLOUD_URL){
     setCloudStatus('syncing');
     var postCloudSave = function() {
       lastLocalSaveTime = Date.now();
-      return postCloud({t: TOKEN, action: "save", users: users, exps: exps, utilities: utilities, generatedStatements: generatedStatements, msgs: msgs, notifications: notifications, categories: categories, emergencyContacts: emergencyContacts, groups: groups, vendors: vendors, payments: payments});
+      return postCloud({t: TOKEN, action: "save", users: users, exps: exps, utilities: utilities, generatedStatements: generatedStatements, msgs: msgs, notifications: notifications, categories: categories, emergencyContacts: emergencyContacts, groups: groups, vendors: vendors, payments: payments, deleted: {e: deletedExpIds, p: deletedPayIds, m: deletedMsgIds}});
     };
     fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.text(); }).then(function(txt){
       try {
@@ -1876,7 +1877,7 @@ function renderNotificationsList() {
   var hadUnread = myNotifs.some(function(n){ return !isNotifRead(n, cName); });
   setNotifReadTs(cName);
   myNotifs.forEach(function(n){ n.read = true; });
-  save(hadUnread); updateDockBadges();
+  if(hadUnread) save(true); else updateDockBadges();
 }
 
 function updateDockBadges() {
@@ -2782,7 +2783,7 @@ function verifyPaymentRequest(paymentId, approved, notifId) {
       addNotification(p.from, "Payment Approved", cur.firstName + " verified and approved your payment of AED " + money(p.amt) + ".", "payment_verified", null, true);
       alert("Payment approved successfully!");
     } else {
-      payments = payments.filter(function(x){ return x.id != paymentId; });
+      deletedPayIds[String(paymentId)] = true; payments = payments.filter(function(x){ return x.id != paymentId; });
       addNotification(p.from, "Payment Rejected", cur.firstName + " rejected your payment record of AED " + money(p.amt) + ".", "payment_verified", null, true);
       alert("Payment record rejected.");
     }
@@ -3774,7 +3775,7 @@ function stats(){
 function wa(){
   var s = stats(), txt = "*ROOM 110 MESS*\nTotal: AED " + s.tot.toFixed(2) + "\n----------------\n";
   s.st.forEach(function(m){ txt += "• " + m.name + ": Paid " + m.pd.toFixed(0) + " | Share " + m.sh.toFixed(1) + " -> " + (m.net>=0 ? "Gets +" : "Pays -") + "AED " + Math.abs(m.net).toFixed(2) + "\n"; });
-  navigator.clipboard.writeText(txt); alert("WhatsApp Report Copied!");
+  try { navigator.clipboard.writeText(txt).then(function(){ alert("WhatsApp Report Copied!"); }, function(){ alert("Could not copy. Please allow clipboard access."); }); } catch(err) { alert("Could not copy. Please allow clipboard access."); }
 }
 
 function render(){
