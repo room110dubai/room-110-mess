@@ -251,12 +251,50 @@ body.dark-page .chat-main-pane[data-theme="mono"]{background:radial-gradient(rgb
 .sync-dot{width:10px;height:10px;border-radius:50%;background-color:#10b981;display:inline-block;box-shadow:0 0 6px rgba(16,185,129,0.6);transition:background-color .3s ease}
 @keyframes pulse-blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.85)}}
 .sync-blinking{animation:pulse-blink 1s infinite ease-in-out}
-.prof-menu-row{display:flex;align-items:center;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #f3f4f6;cursor:pointer}
+.prof-menu-row{display:flex;align-items:center;justify-content:space-between;padding:12px 10px;margin:2px 0;border-radius:16px;border-bottom:1px solid rgba(15,23,42,0.06);cursor:pointer;transition:background .18s ease,transform .15s ease}
+.prof-menu-row:active{transform:scale(0.985);background:rgba(255,255,255,0.45)}
 .prof-menu-row:last-child{border-bottom:none}
-.prof-row-left{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:600;color:#111}
-.prof-row-icon,.exp-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
-.prof-row-arrow{font-size:12px;color:#9ca3af}
-.prof-page-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.prof-row-left{display:flex;align-items:center;gap:14px;font-size:15px;font-weight:600;color:#0f172a}
+.prof-row-icon,.exp-ic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;box-shadow:inset 0 1px 1px rgba(255,255,255,0.7),0 3px 8px rgba(15,23,42,0.08)}
+.prof-row-arrow{font-size:12px;color:#64748b}
+.prof-page-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:0;background:transparent;border:none;box-shadow:none}
+.prof-title-pill{flex:0 1 auto;width:fit-content;max-width:calc(100% - 56px);min-width:0;display:inline-flex;align-items:center;padding:9px 18px;border-radius:26px;background:rgba(255,255,255,0.66);backdrop-filter:blur(22px) saturate(185%);-webkit-backdrop-filter:blur(22px) saturate(185%);border:1px solid rgba(255,255,255,0.88);box-shadow:0 8px 24px rgba(15,23,42,0.09),inset 0 1px 1px rgba(255,255,255,0.95)}
+.prof-title-pill h3{color:#0f172a;font-size:16px;font-weight:800;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof-back-btn{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,0.88);background:rgba(255,255,255,0.68);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);color:#1e3a8a;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;flex-shrink:0;box-shadow:0 8px 22px rgba(15,23,42,0.1),inset 0 1px 1px rgba(255,255,255,0.95);transition:transform .12s ease,background .18s ease}
+.prof-icon-btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.84);background:rgba(255,255,255,0.68);backdrop-filter:blur(18px) saturate(175%);-webkit-backdrop-filter:blur(18px) saturate(175%);color:#1e3a8a;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0;box-shadow:0 6px 16px rgba(15,23,42,0.08),inset 0 1px 1px rgba(255,255,255,0.92);transition:transform .12s ease,background .18s ease}
+.prof-back-btn:active,.prof-icon-btn:active{transform:scale(0.92)}
+.glass-modal-content input,.glass-modal-content select{background:rgba(255,255,255,0.62);border:1px solid rgba(255,255,255,0.82);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px 2px rgba(15,23,42,0.04)}
+.glass-modal-content .modal-close{background:rgba(255,255,255,0.68);border:1px solid rgba(255,255,255,0.85);backdrop-filter:blur(12px);color:#1e3a8a;box-shadow:0 4px 12px rgba(15,23,42,0.08)}
+.glass-modal-content .btn{border-radius:14px;background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 8px 20px rgba(37,99,235,0.28),inset 0 1px 1px rgba(255,255,255,0.35)}
+.prof-icon-btn.primary{background:linear-gradient(135deg,rgba(37,99,235,0.92),rgba(29,78,216,0.92));border-color:rgba(255,255,255,0.45);color:#fff;box-shadow:0 6px 16px rgba(37,99,235,0.28),inset 0 1px 1px rgba(255,255,255,0.45)}
+#v5 .card{background:rgba(255,255,255,0.66);backdrop-filter:blur(24px) saturate(185%);-webkit-backdrop-filter:blur(24px) saturate(185%);border:1px solid rgba(255,255,255,0.76);border-radius:24px;box-shadow:0 12px 32px rgba(15,23,42,0.10),inset 0 1px 1px rgba(255,255,255,0.88),inset 0 -1px 1px rgba(255,255,255,0.26)}
+#v5 .prof-hero-card{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,0.76),rgba(239,246,255,0.58))}
+#v5 .prof-avatar-ring{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2.5px solid rgba(255,255,255,0.88);box-shadow:0 8px 22px rgba(37,99,235,0.28),inset 0 1px 2px rgba(255,255,255,0.5);flex-shrink:0}
+#v5 .prof-status-pill{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-size:10.5px;background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.22);color:#1d4ed8;font-weight:700;padding:3px 10px;border-radius:999px;backdrop-filter:blur(8px)}
+#v5 .prof-glass-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,0.52);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.75);box-shadow:0 4px 12px rgba(15,23,42,0.04),inset 0 1px 1px rgba(255,255,255,0.85)}
+#v5 .prof-glass-tile{width:100%;display:flex;justify-content:space-between;align-items:center;padding:13px 14px;background:rgba(255,255,255,0.54);backdrop-filter:blur(14px) saturate(165%);-webkit-backdrop-filter:blur(14px) saturate(165%);border:1px solid rgba(255,255,255,0.76);border-radius:16px;font-size:13.5px;font-weight:700;color:#1e293b;cursor:pointer;box-shadow:0 4px 12px rgba(15,23,42,0.04),inset 0 1px 1px rgba(255,255,255,0.85);transition:transform .15s ease,background .18s ease}
+#v5 .prof-glass-tile:active{transform:scale(0.985);background:rgba(255,255,255,0.72)}
+#v5 .prof-glass-subbox{background:rgba(255,255,255,0.52);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,0.75);box-shadow:inset 0 1px 1px rgba(255,255,255,0.85)}
+#v5 input,#v5 select{background:rgba(255,255,255,0.62);border:1px solid rgba(255,255,255,0.78);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px 2px rgba(15,23,42,0.04)}
+#v5 .btn{border-radius:14px;box-shadow:0 6px 16px rgba(15,23,42,0.12),inset 0 1px 1px rgba(255,255,255,0.35)}
+body.dark-page #v5 .card{background:rgba(20,24,36,0.68)!important;border-color:rgba(255,255,255,0.14)!important;box-shadow:0 14px 36px rgba(0,0,0,0.55),inset 0 1px 1px rgba(255,255,255,0.15),inset 0 -1px 1px rgba(255,255,255,0.04)}
+body.dark-page #v5 .prof-hero-card{background:linear-gradient(145deg,rgba(24,30,46,0.78),rgba(14,18,28,0.68))!important}
+body.dark-page #v5 .prof-avatar-ring{border-color:rgba(255,255,255,0.28)!important;box-shadow:0 8px 22px rgba(0,0,0,0.45),inset 0 1px 2px rgba(255,255,255,0.25)}
+body.dark-page #v5 .prof-status-pill{background:rgba(59,130,246,0.18)!important;border-color:rgba(96,165,250,0.28)!important;color:#93c5fd!important}
+body.dark-page .prof-menu-row{border-bottom-color:rgba(255,255,255,0.07)!important}
+body.dark-page .prof-menu-row:active{background:rgba(255,255,255,0.08)}
+body.dark-page .prof-row-icon{box-shadow:inset 0 1px 1px rgba(255,255,255,0.22),0 3px 8px rgba(0,0,0,0.35)}
+body.dark-page .prof-row-arrow{color:#94a3b8}
+body.dark-page .prof-page-head{background:transparent!important;border:none!important;box-shadow:none!important}
+body.dark-page .prof-title-pill{background:rgba(18,22,32,0.68)!important;border-color:rgba(255,255,255,0.16)!important;box-shadow:0 8px 24px rgba(0,0,0,0.45),inset 0 1px 1px rgba(255,255,255,0.16)}
+body.dark-page .prof-title-pill h3{color:#f8fafc!important}
+body.dark-page .glass-modal-content input,body.dark-page .glass-modal-content select{background:rgba(12,16,26,0.72)!important;border-color:rgba(255,255,255,0.14)!important;color:#f8fafc!important}
+body.dark-page .glass-modal-content .modal-close{background:rgba(30,36,52,0.78)!important;border-color:rgba(255,255,255,0.18)!important;color:#93c5fd!important}
+body.dark-page .prof-back-btn,body.dark-page .prof-icon-btn{background:rgba(30,36,52,0.78)!important;border-color:rgba(255,255,255,0.18)!important;color:#93c5fd!important;box-shadow:0 4px 12px rgba(0,0,0,0.35),inset 0 1px 1px rgba(255,255,255,0.16)}
+body.dark-page .prof-icon-btn.primary{background:linear-gradient(135deg,rgba(37,99,235,0.92),rgba(29,78,216,0.92))!important;border-color:rgba(255,255,255,0.25)!important;color:#fff!important}
+body.dark-page #v5 .prof-glass-item,body.dark-page #v5 .prof-glass-tile,body.dark-page #v5 .prof-glass-subbox{background:rgba(255,255,255,0.06)!important;border-color:rgba(255,255,255,0.12)!important;color:#f8fafc!important;box-shadow:inset 0 1px 1px rgba(255,255,255,0.08)}
+body.dark-page #v5 .prof-glass-tile:active{background:rgba(255,255,255,0.12)!important}
+body.dark-page #v5 input,body.dark-page #v5 select{background:rgba(12,16,26,0.72)!important;border-color:rgba(255,255,255,0.14)!important;color:#f8fafc!important}
 body.dark-page .prof-row-left,body.dark-page .exp-tile-amt,body.dark-page .exp-row-title,body.dark-page .exp-row-amt{color:#f8fafc}
 .exp-tile{flex:1;border:2px solid transparent;border-radius:14px;padding:12px;background:#f8fafc;cursor:pointer;min-width:0}
 .exp-tile.active{border-color:#1e3a8a;background:#eff6ff}
@@ -806,125 +844,125 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
     <!-- TAB 5: PROFILE & SETTINGS -->
     <div id="v5" class="hide">
       <div id="profMenu">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
-            <h3 style="color:#111;font-size:18px">My Profile</h3>
-            <button class="btn btn-s" style="background:#2563eb" onclick="openEditProfileModal()"><i class="fa-solid fa-pen"></i></button>
+        <div class="card prof-hero-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <h3 style="color:#0f172a;font-size:18px;font-weight:800">My Profile</h3>
+            <button class="prof-icon-btn primary" onclick="openEditProfileModal()" aria-label="Edit Profile"><i class="fa-solid fa-pen"></i></button>
           </div>
-          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
-            <div id="profAvatar" style="width:64px;height:64px;border-radius:50%;background:#1e3a8a;color:#fff;font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid #1e3a8a">S</div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:4px">
+            <div id="profAvatar" class="prof-avatar-ring">S</div>
             <div>
-              <h3 id="profName" style="color:#111;font-size:18px">Shyam Sathyan</h3>
-              <p id="profRole" style="font-size:12px;color:#6b7280;text-transform:uppercase;font-weight:700">Member</p>
-              <span style="display:inline-block;margin-top:4px;font-size:10px;background:#eff6ff;color:#1d4ed8;font-weight:700;padding:2px 8px;border-radius:10px">Cloud Active</span>
+              <h3 id="profName" style="color:#0f172a;font-size:18px;font-weight:800">Shyam Sathyan</h3>
+              <p id="profRole" style="font-size:12px;color:#64748b;text-transform:uppercase;font-weight:700;letter-spacing:.4px">Member</p>
+              <span class="prof-status-pill"><i class="fa-solid fa-cloud-check" style="font-size:10px"></i> Cloud Active</span>
             </div>
           </div>
         </div>
-        <div class="card" style="padding:6px 18px">
+        <div class="card" style="padding:8px 10px">
           <div class="prof-menu-row" onclick="openProfPage('ec')">
-            <div class="prof-row-left"><span class="prof-row-icon" style="background:#fee2e2;color:#dc2626"><i class="fa-solid fa-phone-volume"></i></span>Emergency Contacts</div>
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(254,226,226,0.85);color:#dc2626"><i class="fa-solid fa-phone-volume"></i></span>Emergency Contacts</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div class="prof-menu-row" onclick="openProfPage('contacts')">
-            <div class="prof-row-left"><span class="prof-row-icon" style="background:#dbeafe;color:#2563eb"><i class="fa-solid fa-address-book"></i></span>Member Numbers</div>
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(219,234,254,0.85);color:#2563eb"><i class="fa-solid fa-address-book"></i></span>Member Numbers</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div>
             <div id="membersRow" class="prof-menu-row hide" onclick="openProfPage('members')">
-              <div class="prof-row-left"><span class="prof-row-icon" style="background:#dbeafe;color:#2563eb"><i class="fa-solid fa-users-gear"></i></span>Manage Members</div>
+              <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(219,234,254,0.85);color:#2563eb"><i class="fa-solid fa-users-gear"></i></span>Manage Members</div>
               <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
             </div>
             <div id="servicesRow" class="prof-menu-row hide" onclick="openProfPage('services')">
-              <div class="prof-row-left"><span class="prof-row-icon" style="background:#fef3c7;color:#d97706"><i class="fa-solid fa-cogs"></i></span>Services</div>
+              <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(254,243,199,0.85);color:#d97706"><i class="fa-solid fa-cogs"></i></span>Services</div>
               <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
             </div>
           </div>
           <div id="dewaRow" class="prof-menu-row" onclick="openProfPage('dewa')">
-            <div class="prof-row-left"><span class="prof-row-icon" style="background:#fef3c7;color:#d97706"><i class="fa-solid fa-bolt"></i></span>DEWA Electricity &amp; Water</div>
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(254,243,199,0.85);color:#d97706"><i class="fa-solid fa-bolt"></i></span>DEWA Electricity &amp; Water</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div id="etisalatRow" class="prof-menu-row" onclick="openProfPage('etisalat')">
-            <div class="prof-row-left"><span class="prof-row-icon" style="background:#e0f2fe;color:#0284c7"><i class="fa-solid fa-wifi"></i></span>Etisalat Wi-Fi</div>
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(224,242,254,0.85);color:#0284c7"><i class="fa-solid fa-wifi"></i></span>Etisalat Wi-Fi</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div id="vacationRow" class="prof-menu-row" onclick="openProfPage('vacation')">
-            <div class="prof-row-left"><span class="prof-row-icon" style="background:#cffafe;color:#0891b2"><i class="fa-solid fa-umbrella-beach"></i></span><span id="vacationMenuLabel">Vacation Mode</span></div>
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(207,250,254,0.85);color:#0891b2"><i class="fa-solid fa-umbrella-beach"></i></span><span id="vacationMenuLabel">Vacation Mode</span></div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div class="prof-menu-row" onclick="openProfPage('appearance')">
-            <div class="prof-row-left"><span class="prof-row-icon" style="background:#ede9fe;color:#7c3aed"><i class="fa-solid fa-circle-half-stroke"></i></span>Appearance</div>
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(237,233,254,0.85);color:#7c3aed"><i class="fa-solid fa-circle-half-stroke"></i></span>Appearance</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div id="faceIdRow" class="prof-menu-row" onclick="openProfPage('faceid')">
-            <div class="prof-row-left"><span class="prof-row-icon" style="background:#dbeafe;color:#1d4ed8"><i class="fa-solid fa-fingerprint"></i></span>Face ID / Fingerprint</div>
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(219,234,254,0.85);color:#1d4ed8"><i class="fa-solid fa-fingerprint"></i></span>Face ID / Fingerprint</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div id="pushNotifRow" class="prof-menu-row" onclick="openProfPage('push')">
-            <div class="prof-row-left"><span class="prof-row-icon" style="background:#dcfce7;color:#15803d"><i class="fa-solid fa-bell"></i></span>Push Notifications</div>
+            <div class="prof-row-left"><span class="prof-row-icon" style="background:rgba(220,252,231,0.85);color:#15803d"><i class="fa-solid fa-bell"></i></span>Push Notifications</div>
             <i class="fa-solid fa-chevron-right prof-row-arrow"></i>
           </div>
           <div class="prof-menu-row" onclick="logout()">
-            <div class="prof-row-left" style="color:#dc2626"><span class="prof-row-icon" style="background:#fee2e2;color:#dc2626"><i class="fa-solid fa-right-from-bracket"></i></span>Logout</div>
+            <div class="prof-row-left" style="color:#dc2626"><span class="prof-row-icon" style="background:rgba(254,226,226,0.85);color:#dc2626"><i class="fa-solid fa-right-from-bracket"></i></span>Logout</div>
           </div>
         </div>
       </div>
 
       <div id="profPage_ec" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px">Emergency Contacts</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>Emergency Contacts</h3></div>
         </div>
         <div class="card"><div id="emergencyContactsListContainer" style="display:flex;flex-direction:column;gap:10px"></div></div>
       </div>
 
       <div id="profPage_contacts" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px">Member Numbers</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>Member Numbers</h3></div>
         </div>
-        <div class="card"><div id="memberContactsList" style="display:flex;flex-direction:column;gap:12px"></div></div>
+        <div class="card"><div id="memberContactsList" style="display:flex;flex-direction:column;gap:10px"></div></div>
       </div>
 
       <div id="profPage_members" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px;flex:1">Manage Members</h3>
-          <button class="btn btn-s" style="background:#2563eb" onclick="openCreateUserModal()"><i class="fa-solid fa-plus"></i></button>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>Manage Members</h3></div>
+          <button class="prof-icon-btn primary" style="margin-left:auto" onclick="openCreateUserModal()" aria-label="Add Member"><i class="fa-solid fa-plus"></i></button>
         </div>
-        <div class="card"><div id="ulist"></div></div>
+        <div class="card"><div id="ulist" style="display:flex;flex-direction:column;gap:10px"></div></div>
       </div>
 
       <div id="profPage_services" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px">Services</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>Services</h3></div>
         </div>
         <div class="card">
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <button onclick="openServiceManager('categories')" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;font-weight:700;color:#374151;cursor:pointer"><span><i class="fa-solid fa-tags" style="color:#2563eb;margin-right:8px"></i> Manage Categories</span><i class="fa-solid fa-chevron-right" style="font-size:10px;color:#9ca3af"></i></button>
-            <button onclick="openServiceManager('groups')" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;font-weight:700;color:#374151;cursor:pointer"><span><i class="fa-solid fa-user-group" style="color:#059669;margin-right:8px"></i> Manage Custom Groups</span><i class="fa-solid fa-chevron-right" style="font-size:10px;color:#9ca3af"></i></button>
-            <button onclick="openServiceManager('contacts')" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;font-weight:700;color:#374151;cursor:pointer"><span><i class="fa-solid fa-address-book" style="color:#d97706;margin-right:8px"></i> Manage Emergency Contacts</span><i class="fa-solid fa-chevron-right" style="font-size:10px;color:#9ca3af"></i></button>
-            <button onclick="openServiceManager('vendors')" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:10px;font-size:13px;font-weight:700;color:#374151;cursor:pointer"><span><i class="fa-solid fa-store" style="color:#7c3aed;margin-right:8px"></i> Vendor Management</span><i class="fa-solid fa-chevron-right" style="font-size:10px;color:#9ca3af"></i></button>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="prof-glass-tile" onclick="openServiceManager('categories')"><span><i class="fa-solid fa-tags" style="color:#2563eb;margin-right:10px"></i> Manage Categories</span><i class="fa-solid fa-chevron-right prof-row-arrow"></i></button>
+            <button class="prof-glass-tile" onclick="openServiceManager('groups')"><span><i class="fa-solid fa-user-group" style="color:#059669;margin-right:10px"></i> Manage Custom Groups</span><i class="fa-solid fa-chevron-right prof-row-arrow"></i></button>
+            <button class="prof-glass-tile" onclick="openServiceManager('contacts')"><span><i class="fa-solid fa-address-book" style="color:#d97706;margin-right:10px"></i> Manage Emergency Contacts</span><i class="fa-solid fa-chevron-right prof-row-arrow"></i></button>
+            <button class="prof-glass-tile" onclick="openServiceManager('vendors')"><span><i class="fa-solid fa-store" style="color:#7c3aed;margin-right:10px"></i> Vendor Management</span><i class="fa-solid fa-chevron-right prof-row-arrow"></i></button>
           </div>
         </div>
       </div>
 
       <div id="profPage_dewa" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px">DEWA Electricity &amp; Water</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>DEWA Electricity &amp; Water</h3></div>
         </div>
         <div id="dewaAdminCard" class="card hide">
           <h4 style="color:#d97706;margin-bottom:8px"><i class="fa-solid fa-bolt"></i> Post DEWA Bill (Previous Month Only)</h4>
           <label>Select Billing Month</label><select id="dewaBillingMonth" onchange="renderDewaPage()" style="margin-bottom:10px"></select>
           <label>Total DEWA Bill Amount (AED)</label><input id="dewaBillAmtInput" type="number" step="0.01" min="0" placeholder="0.00" style="margin-bottom:12px">
           <label>Paid By</label><select id="dewaPaidBy" style="margin-bottom:12px"></select>
-          <div id="dewaLockNote" style="display:none;font-size:12px;color:#92400e;background:#fef3c7;border:1px solid #fde68a;padding:8px 10px;border-radius:10px;margin-bottom:10px"></div>
-          <button id="dewaSaveBtn" class="btn" style="margin-top:0;background:#d97706" onclick="saveUtilityBill('dewa')"><i class="fa-solid fa-floppy-disk"></i> Save DEWA Bill</button>
+          <div id="dewaLockNote" class="prof-glass-subbox" style="display:none;font-size:12px;color:#92400e;background:rgba(254,243,199,0.72);border-color:rgba(253,230,138,0.85);margin-bottom:10px"></div>
+          <button id="dewaSaveBtn" class="btn" style="margin-top:0;background:linear-gradient(135deg,#f59e0b,#d97706)" onclick="saveUtilityBill('dewa')"><i class="fa-solid fa-floppy-disk"></i> Save DEWA Bill</button>
         </div>
         <div class="card">
-          <h4 style="color:#111;margin-bottom:6px"><i class="fa-solid fa-file-invoice-dollar"></i> DEWA Days Summary</h4>
-          <div style="font-size:12px;color:#6b7280;margin-bottom:12px">Active days in the selected month (vacation days removed). The cost appears in Expenses.</div>
+          <h4 style="color:#0f172a;margin-bottom:6px"><i class="fa-solid fa-file-invoice-dollar"></i> DEWA Days Summary</h4>
+          <div style="font-size:12px;color:#64748b;margin-bottom:12px">Active days in the selected month (vacation days removed). The cost appears in Expenses.</div>
           <label>Select Period</label><select id="dewaViewMonth" onchange="renderDewaPage()" style="margin-bottom:12px"></select>
           <div id="dewaBreakdownContainer"></div>
         </div>
@@ -932,20 +970,20 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
 
       <div id="profPage_etisalat" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px">Etisalat Wi-Fi</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>Etisalat Wi-Fi</h3></div>
         </div>
         <div id="etisalatAdminCard" class="card hide">
           <h4 style="color:#0284c7;margin-bottom:8px"><i class="fa-solid fa-wifi"></i> Post Etisalat Subscription (Current Month)</h4>
           <label>Select Subscription Month</label><select id="etisalatBillingMonth" onchange="renderEtisalatPage()" style="margin-bottom:10px"></select>
           <label>Monthly Subscription Amount (AED)</label><input id="etisalatBillAmtInput" type="number" step="0.01" min="0" placeholder="0.00" style="margin-bottom:12px">
           <label>Paid By</label><select id="etisalatPaidBy" style="margin-bottom:12px"></select>
-          <div id="etisalatLockNote" style="display:none;font-size:12px;color:#92400e;background:#fef3c7;border:1px solid #fde68a;padding:8px 10px;border-radius:10px;margin-bottom:10px"></div>
-          <button id="etisalatSaveBtn" class="btn" style="margin-top:0;background:#0284c7" onclick="saveUtilityBill('etisalat')"><i class="fa-solid fa-floppy-disk"></i> Save Etisalat Bill</button>
+          <div id="etisalatLockNote" class="prof-glass-subbox" style="display:none;font-size:12px;color:#92400e;background:rgba(254,243,199,0.72);border-color:rgba(253,230,138,0.85);margin-bottom:10px"></div>
+          <button id="etisalatSaveBtn" class="btn" style="margin-top:0;background:linear-gradient(135deg,#0ea5e9,#0284c7)" onclick="saveUtilityBill('etisalat')"><i class="fa-solid fa-floppy-disk"></i> Save Etisalat Bill</button>
         </div>
         <div class="card">
-          <h4 style="color:#111;margin-bottom:6px"><i class="fa-solid fa-chart-line"></i> Etisalat Days Summary</h4>
-          <div style="font-size:12px;color:#6b7280;margin-bottom:12px">Daily split: each day's share of the monthly fee is divided between members present that day (vacation days removed), counted up to today.</div>
+          <h4 style="color:#0f172a;margin-bottom:6px"><i class="fa-solid fa-chart-line"></i> Etisalat Days Summary</h4>
+          <div style="font-size:12px;color:#64748b;margin-bottom:12px">Daily split: each day's share of the monthly fee is divided between members present that day (vacation days removed), counted up to today.</div>
           <label>Select Period</label><select id="etisalatViewMonth" onchange="renderEtisalatPage()" style="margin-bottom:12px"></select>
           <div id="etisalatBreakdownContainer"></div>
         </div>
@@ -953,36 +991,36 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
 
       <div id="profPage_vacation" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 id="vacationPageTitle" style="color:#111;font-size:18px">Vacation Mode</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3 id="vacationPageTitle">Vacation Mode</h3></div>
         </div>
         <div id="memberVacationView" class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e5e7eb;margin-bottom:12px">
+          <div class="prof-glass-item" style="margin-bottom:12px">
             <div>
-              <strong style="font-size:14px;color:#111">Vacation Mode</strong>
-              <div id="vacationStatus" style="font-size:11px;color:#6b7280">Off - you are included in mess expenses</div>
+              <strong style="font-size:14px;color:#0f172a">Vacation Mode</strong>
+              <div id="vacationStatus" style="font-size:11px;color:#64748b">Off - you are included in mess expenses</div>
             </div>
             <label class="sw"><input type="checkbox" id="vacationToggle" onchange="toggleVacation()"><span></span></label>
           </div>
-          <div id="vacationFormContainer" class="hide" style="margin-bottom:14px;padding:12px;background:#f8fafc;border-radius:10px;border:1px solid #e5e7eb">
+          <div id="vacationFormContainer" class="hide prof-glass-subbox" style="margin-bottom:14px">
             <label id="vacCurrentRow" class="hide ck" style="margin-bottom:10px"><input type="checkbox" id="vacCurrent" onchange="updateVacationFormView()"><span>I am currently on vacation</span></label>
-            <div id="vacLockNote" class="hide" style="font-size:11px;color:#92400e;background:#fef3c7;border:1px solid #fde68a;padding:6px 8px;border-radius:8px;margin-bottom:8px">🔒 Statement already generated for the From date, so it can't be changed. Untick "I am currently on vacation" to close it with a return date.</div>
+            <div id="vacLockNote" class="hide" style="font-size:11px;color:#92400e;background:rgba(254,243,199,0.78);border:1px solid rgba(253,230,138,0.85);padding:8px 10px;border-radius:10px;margin-bottom:8px">🔒 Statement already generated for the From date, so it can't be changed. Untick "I am currently on vacation" to close it with a return date.</div>
             <label>From Date</label><input id="vacFromInput" type="date" style="margin-bottom:10px" oninput="checkVacationFormValidity()">
             <div id="vacToBox"><label id="vacToLabel">To Date (Return)</label><input id="vacToInput" type="date" style="margin-bottom:10px" oninput="checkVacationFormValidity()"></div>
             <label id="vacOpenRow" class="ck" style="margin-bottom:10px"><input type="checkbox" id="vacOpenEnded" onchange="toggleVacOpenEnded()"><span>I don't know my return date (open-ended)</span></label>
             <div id="vacPastWarning" class="hide" style="font-size:11px;color:#d97706;margin-bottom:8px">⚠️ Expenses already recorded will not change.</div>
             <div style="display:flex;gap:8px">
-              <button id="vacSaveBtn" class="btn btn-s" style="background:#059669;flex:1" onclick="saveNewVacation()" disabled>Save Vacation</button>
-              <button class="btn btn-s" style="background:#6b7280;flex:1" onclick="cancelVacationForm()">Cancel</button>
+              <button id="vacSaveBtn" class="btn btn-s" style="background:linear-gradient(135deg,#10b981,#059669);flex:1" onclick="saveNewVacation()" disabled>Save Vacation</button>
+              <button class="btn btn-s" style="background:rgba(100,116,139,0.85);flex:1" onclick="cancelVacationForm()">Cancel</button>
             </div>
           </div>
           <div style="margin-top:16px">
-            <strong style="font-size:12px;color:#6b7280;text-transform:uppercase">My Vacations (<span id="totalVacDays">0</span> Total Days)</strong>
+            <strong style="font-size:12px;color:#64748b;text-transform:uppercase">My Vacations (<span id="totalVacDays">0</span> Total Days)</strong>
             <div id="myVacationsList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
           </div>
         </div>
         <div id="superAdminVacationView" class="card hide">
-          <div style="background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:600;margin-bottom:12px">
+          <div class="prof-glass-subbox" style="background:rgba(239,246,255,0.68);border-color:rgba(191,219,254,0.85);color:#1e3a8a;font-size:12px;font-weight:600;margin-bottom:12px">
             <i class="fa-solid fa-shield-halved"></i> Super Admins cannot take personal vacations. Manage all room members' vacation histories below. Vacations can be edited or deleted until the monthly statement is generated.
           </div>
           <div id="superAdminVacationsList" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -991,14 +1029,14 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
 
       <div id="profPage_appearance" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px">Appearance</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>Appearance</h3></div>
         </div>
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e5e7eb">
+          <div class="prof-glass-item">
             <div>
-              <strong style="font-size:14px;color:#111">Dark Mode Theme</strong>
-              <div style="font-size:11px;color:#6b7280">Switch between light &amp; dark liquid glass</div>
+              <strong style="font-size:14px;color:#0f172a">Dark Mode Theme</strong>
+              <div style="font-size:11px;color:#64748b">Switch between light &amp; dark liquid glass</div>
             </div>
             <label class="sw"><input type="checkbox" id="darkModeToggle" onchange="toggleTheme()"><span></span></label>
           </div>
@@ -1007,14 +1045,14 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
 
       <div id="profPage_faceid" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px">Face ID / Fingerprint</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>Face ID / Fingerprint</h3></div>
         </div>
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e5e7eb">
+          <div class="prof-glass-item">
             <div>
-              <strong style="font-size:14px;color:#111">Biometric Login</strong>
-              <div style="font-size:11px;color:#6b7280">Sign in quickly using Face ID or Fingerprint</div>
+              <strong style="font-size:14px;color:#0f172a">Biometric Login</strong>
+              <div style="font-size:11px;color:#64748b">Sign in quickly using Face ID or Fingerprint</div>
             </div>
             <label class="sw"><input type="checkbox" id="faceIdToggle" onchange="onFaceIdToggle(this)"><span></span></label>
           </div>
@@ -1023,21 +1061,20 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
 
       <div id="profPage_push" class="hide">
         <div class="prof-page-head">
-          <button class="btn btn-s" style="background:#e2e8f0;color:#111;padding:8px 12px" onclick="showProfMenu()"><i class="fa-solid fa-arrow-left"></i></button>
-          <h3 style="color:#111;font-size:18px">Push Notifications</h3>
+          <button class="prof-back-btn" onclick="showProfMenu()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
+          <div class="prof-title-pill"><h3>Push Notifications</h3></div>
         </div>
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e5e7eb">
+          <div class="prof-glass-item">
             <div>
-              <strong style="font-size:14px;color:#111">Lock-Screen Alerts</strong>
-              <div style="font-size:11px;color:#6b7280">Receive expense, chat &amp; payment alerts</div>
+              <strong style="font-size:14px;color:#0f172a">Lock-Screen Alerts</strong>
+              <div style="font-size:11px;color:#64748b">Receive expense, chat &amp; payment alerts</div>
             </div>
             <label class="sw"><input type="checkbox" id="pushNotifToggle" onchange="togglePushNotifications(this)"><span></span></label>
           </div>
         </div>
       </div>
     </div>
-
     <!-- NOTIFICATION CENTER -->
     <div id="vNotif" class="hide">
       <div class="notif-container">
@@ -1055,7 +1092,7 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
 
   <!-- MODALS -->
   <div id="editProfileModal" class="modal-overlay hide">
-    <div class="modal-content">
+    <div class="modal-content glass-modal-content">
       <button class="modal-close" onclick="closeModals()">&times;</button>
       <h3 style="color:#111;margin-bottom:16px">Edit User Details</h3>
       <form onsubmit="updateProfile(event)">
@@ -2172,7 +2209,7 @@ function renderVacationSection() {
     var dateStr = fmtDate(v.from) + " – " + (v.openEnded ? "Ongoing" : fmtDate(v.to || v.from));
     var daysStr = v.openEnded && v.from <= today ? "Ongoing, " + days + " days so far" : days + " days counted"; if(v.closed) daysStr += " • closed";
     var cancelBtn = v.from > today ? '<button class="btn btn-s" style="background:#dc2626;padding:4px 8px;font-size:11px" onclick="cancelUpcomingVacation(' + v.id + ')">Cancel</button>' : '';
-    return '<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e5e7eb"><div><div style="font-weight:700;font-size:13px;color:#111">' + dateStr + ' ' + badge + '</div><div style="font-size:11px;color:#6b7280;margin-top:2px">' + daysStr + '</div></div>' + cancelBtn + '</div>';
+    return '<div class="prof-glass-item"><div><div style="font-weight:700;font-size:13px;color:#111">' + dateStr + ' ' + badge + '</div><div style="font-size:11px;color:#6b7280;margin-top:2px">' + daysStr + '</div></div>' + cancelBtn + '</div>';
   }).join('') || '<div style="font-size:12px;color:#6b7280;font-style:italic">No vacation history recorded.</div>';
   $("totalVacDays").innerText = totalDays;
 }
@@ -2187,7 +2224,7 @@ function renderSuperAdminVacationsList() {
     var dateStr = fmtDate(v.from) + " – " + (v.openEnded ? "Ongoing" : fmtDate(v.to || v.from));
     var statusTag = locked ? '<span style="font-size:10px;background:#fee2e2;color:#dc2626;padding:2px 6px;border-radius:8px;font-weight:700"><i class="fa-solid fa-lock"></i> Statement Generated</span>' : '<span style="font-size:10px;background:#d1fae5;color:#059669;padding:2px 6px;border-radius:8px;font-weight:700">Editable</span>';
     var actions = locked ? '' : '<div style="display:flex;gap:6px"><button class="btn btn-s" style="background:#2563eb;padding:5px 9px" onclick="openAdminEditVacation(' + u.id + ', ' + v.id + ')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-s" style="background:#dc2626;padding:5px 9px" onclick="deleteAdminMemberVacation(' + u.id + ', ' + v.id + ')"><i class="fa-solid fa-trash"></i></button></div>';
-    return '<div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;padding:12px;border-radius:10px;border:1px solid #e5e7eb"><div><div style="font-weight:700;font-size:13.5px;color:#111">' + escHtml(uName.trim()) + ' ' + statusTag + '</div><div style="font-size:12px;color:#374151;margin-top:2px">' + dateStr + ' (' + countVacationDays(v) + ' days)</div></div>' + actions + '</div>';
+    return '<div class="prof-glass-item"><div><div style="font-weight:700;font-size:13.5px;color:#111">' + escHtml(uName.trim()) + ' ' + statusTag + '</div><div style="font-size:12px;color:#374151;margin-top:2px">' + dateStr + ' (' + countVacationDays(v) + ' days)</div></div>' + actions + '</div>';
   }).join('') || '<div style="font-size:13px;color:#6b7280;font-style:italic">No member vacations recorded yet.</div>';
 }
 
@@ -2313,7 +2350,7 @@ function renderUtilityPage(type) {
   var nDays = type === "dewa" ? getMonthDaysCount(perYM) : (v === curYM ? Number(today.slice(8, 10)) : (v < curYM ? getMonthDaysCount(v) : 0));
   function dCount(u) { return type === "dewa" ? calculateMemberMonthDays(u, v) : calculateMemberEtisalatDaysUpToToday(u, v); }
   var row = 'display:flex;justify-content:space-between;font-size:13px;color:#374151;padding:5px 0;border-bottom:1px solid #f3f4f6';
-  var html = '<div style="background:#f8fafc;padding:14px;border-radius:12px;border:1px solid #e5e7eb"><div style="font-weight:700;font-size:14px;color:' + cfg.color + ';margin-bottom:8px">' +
+  var html = '<div class="prof-glass-subbox"><div style="font-weight:700;font-size:14px;color:' + cfg.color + ';margin-bottom:8px">' +
     (type === "dewa" ? "Days in " + monthLabel(perYM) : "Days in " + monthLabel(v) + (v === curYM ? " (1st to today)" : "")) + ' &bull; ' + nDays + ' days</div>';
   var vex = type === "etisalat" ? findUtilExp(type, v) : null, vsp = (vex && vex.splits) || {};
   function amtTxt(nm) { return vex ? ' &bull; AED ' + money(vsp[nm] || 0) : ''; }
@@ -4158,7 +4195,7 @@ function render(){
   if($("emergencyContactsListContainer")) {
     emergencyContacts.sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); });
     $("emergencyContactsListContainer").innerHTML = emergencyContacts.map(function(ec){
-      return '<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid #f3f4f6"><div><div style="font-size:13px;font-weight:700;color:#111">'+escHtml(ec.name)+'</div><div style="font-size:11px;color:#6b7280">'+escHtml(ec.number)+'</div></div><div style="display:flex;gap:6px"><a href="tel:'+escHtml(ec.number)+'" style="width:32px;height:32px;border-radius:50%;background:#d1fae5;color:#059669;display:flex;align-items:center;justify-content:center;text-decoration:none"><i class="fa-solid fa-phone text-xs"></i></a></div></div>';
+      return '<div class="prof-glass-item"><div><div style="font-size:13.5px;font-weight:700;color:#111">'+escHtml(ec.name)+'</div><div style="font-size:11.5px;color:#6b7280">'+escHtml(ec.number)+'</div></div><div style="display:flex;gap:6px"><a href="tel:'+escHtml(ec.number)+'" style="width:34px;height:34px;border-radius:50%;background:rgba(209,250,229,0.88);color:#059669;display:flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:inset 0 1px 1px rgba(255,255,255,0.7),0 3px 8px rgba(5,150,105,0.16)"><i class="fa-solid fa-phone text-xs"></i></a></div></div>';
     }).join('') || '<div style="font-size:12px;color:#6b7280;font-style:italic">No emergency contacts.</div>';
   }
 
@@ -4167,7 +4204,7 @@ function render(){
       var full = (memberName(u) + " " + (u.lastName || "")).trim(), me = u.u === cur.u;
       var safeMemAv = safeDataUrl(u.avatar), av = safeMemAv ? '<img src="' + safeMemAv + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : escHtml(memberName(u).charAt(0).toUpperCase());
       var call = u.phone ? '<span style="width:36px;height:36px;border-radius:50%;background:#d1fae5;color:#059669;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fa-solid fa-phone"></i></span>' : '';
-      var rowHtml = '<div style="display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;border-radius:50%;background:#1e3a8a;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0">' + av + '</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:#111">' + escHtml(full) + (me ? ' (You)' : '') + ' <span style="font-size:10px;color:#6b7280;font-weight:600">&bull; ' + roleLabel(u.r) + '</span></div><div style="font-size:12px;color:#6b7280">' + (u.phone ? escHtml(fmtPhone(u.phone)) : 'Number not added') + '</div></div>' + call + '</div>';
+      var rowHtml = '<div class="prof-glass-item" style="justify-content:flex-start;gap:12px"><div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.75);box-shadow:0 4px 10px rgba(30,58,138,0.22)">' + av + '</div><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700;color:#111">' + escHtml(full) + (me ? ' (You)' : '') + ' <span style="font-size:10px;color:#6b7280;font-weight:600">&bull; ' + roleLabel(u.r) + '</span></div><div style="font-size:12px;color:#6b7280">' + (u.phone ? escHtml(fmtPhone(u.phone)) : 'Number not added') + '</div></div>' + call + '</div>';
       return u.phone ? '<a href="tel:' + escHtml(u.phone) + '" style="display:block;text-decoration:none;color:inherit">' + rowHtml + '</a>' : rowHtml;
     }).join('');
   }
@@ -4218,7 +4255,7 @@ function render(){
     $("ulist").innerHTML = users.map(function(u){
       var badge = function(bg, fg, txt){ return " <span style='font-size:10px;background:" + bg + ";color:" + fg + ";padding:2px 6px;border-radius:8px;font-weight:700'>" + txt + "</span>"; };
       var tags = (u.active === false ? badge("#fee2e2", "#dc2626", "ARCHIVED") : "") + (isUserOnVacationOnDate(u, todayISO()) ? badge("#fef3c7", "#92400e", "VACATION") : "") + (u.mess === false ? badge("#e0e7ff", "#3730a3", "NOT IN MESS") : "");
-      return "<div style='padding:10px 0;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center'><div><b>" + escHtml((u.firstName || u.name) + " " + (u.lastName || "")) + "</b>" + tags + "<div style='font-size:12px;color:#6b7280'>Member ID: <b>" + escHtml(u.mid || "-") + "</b> | Login ID: " + escHtml(u.u) + " | Pass: ******** | Role: " + roleLabel(u.r) + "</div></div><button class='btn btn-s' style='background:#2563eb' onclick='openEditUserModal(" + u.id + ")'><i class='fa-solid fa-pen'></i></button></div>";
+      return "<div class='prof-glass-item'><div><b>" + escHtml((u.firstName || u.name) + " " + (u.lastName || "")) + "</b>" + tags + "<div style='font-size:12px;color:#6b7280;margin-top:2px'>Member ID: <b>" + escHtml(u.mid || "-") + "</b> | Login ID: " + escHtml(u.u) + " | Pass: ******** | Role: " + roleLabel(u.r) + "</div></div><button class='prof-icon-btn primary' onclick='openEditUserModal(" + u.id + ")'><i class='fa-solid fa-pen'></i></button></div>";
     }).join("");
   }
 }
