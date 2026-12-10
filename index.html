@@ -1183,7 +1183,7 @@ var TOKEN = ""; try { TOKEN = localStorage.getItem("r110_tok") || sessionStorage
 function pubUser(u){ var c = {}; for(var k in u) if(k !== "ph" && k !== "ps" && k !== "p") c[k] = u[k]; return c; }
 function safeDataUrl(u){ var s = String(u || "").trim(); if(/^data:(text\/html|image\/svg\+xml)/i.test(s)) return ""; return /^(data:(image|audio|application|text)\/[a-z0-9.+;=-]+;base64,[A-Za-z0-9+/=]+|https?:\/\/[^\s"'<>]+)$/i.test(s) ? escHtml(s) : ""; }
 function postCloud(payload){ return fetch(CLOUD_URL, { method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(payload) }); }
-function persistLocalAll(){ var map = { r110_u: users.map(pubUser), r110_e: expsForLocal(), r110_m: msgs, r110_notif: notifications, r110_utils: utilities, r110_gen_stmts: generatedStatements, r110_cat: categories, r110_grp: groups, r110_ven: vendors, r110_pay: payments, r110_ec: emergencyContacts }; for(var k in map) safeSetItem(k, JSON.stringify(map[k])); }
+function persistLocalAll(){ var map = { r110_u: users.map(pubUser), r110_e: expsForLocal(), r110_m: msgsForLocal(), r110_notif: notifications, r110_utils: utilities, r110_gen_stmts: generatedStatements, r110_cat: categories, r110_grp: groups, r110_ven: vendors, r110_pay: payments, r110_ec: emergencyContacts }; for(var k in map) safeSetItem(k, JSON.stringify(map[k])); }
 function safeMsg(m){
   if(!m.isSystem) return String(m.text).replace(/<(?!br>)/g, "&lt;");
   var d = new DOMParser().parseFromString("<body>" + m.text, "text/html").body;
@@ -1437,7 +1437,7 @@ function loadCloudData(isManual){
         }
       });
       var keepM = msgs.filter(function(lm){ return !cloudById[String(lm.id)] && !deletedMsgIds[String(lm.id)] && (Number(lm.timeEpoch) || 0) > cutoffM; });
-      msgs = data.msgs.filter(function(cm){ return !deletedMsgIds[String(cm.id)]; }).concat(keepM); safeSetItem("r110_m", JSON.stringify(msgs));
+      msgs = data.msgs.filter(function(cm){ return !deletedMsgIds[String(cm.id)]; }).concat(keepM); safeSetItem("r110_m", JSON.stringify(msgsForLocal()));
     }
     if(data && Array.isArray(data.categories) && data.categories.length) { categories = data.categories.filter(Boolean).sort(function(a,b){ return String(a).localeCompare(String(b)); }); safeSetItem("r110_cat", JSON.stringify(categories)); }
     if(data && Array.isArray(data.vendors)) { vendors = data.vendors.filter(function(v){ return v && v.name; }).sort(function(a,b){ return String(a.name).localeCompare(String(b.name)); }); safeSetItem("r110_ven", JSON.stringify(vendors)); }
@@ -1485,7 +1485,7 @@ function save(syncToCloud){
     setCloudStatus('syncing');
     var postCloudSave = function() {
       lastLocalSaveTime = Date.now();
-      return postCloud({t: TOKEN, action: "save", users: users, exps: exps, utilities: utilities, generatedStatements: generatedStatements, msgs: msgs, notifications: notifications, categories: categories, emergencyContacts: emergencyContacts, groups: groups, vendors: vendors, payments: payments, deleted: {e: deletedExpIds, p: deletedPayIds, m: deletedMsgIds}});
+      return postCloud({t: TOKEN, action: "save", users: users, exps: expsForCloud(), utilities: utilities, generatedStatements: generatedStatements, msgs: msgsForCloud(), notifications: notifications, categories: categories, emergencyContacts: emergencyContacts, groups: groups, vendors: vendors, payments: payments, deleted: {e: deletedExpIds, p: deletedPayIds, m: deletedMsgIds}});
     };
     fetch(CLOUD_URL + "?t=" + encodeURIComponent(TOKEN)).then(function(r){ return r.text(); }).then(function(txt){
       try {
@@ -1514,7 +1514,7 @@ function save(syncToCloud){
         try { render(); } catch(e) {}
       } catch(e) {}
       return postCloudSave();
-    }).catch(function(){ return postCloudSave(); }).then(function(r){ return r.json(); }).then(function(j){ if(j && j.error === "auth") logout(); else setCloudStatus(j && j.error ? 'error' : 'saved'); }).catch(function(){ setCloudStatus('error'); });
+    }).catch(function(){ return postCloudSave(); }).then(function(r){ return r.json(); }).then(function(j){ if(j && j.error === "auth") logout(); else { if(j && j.ok) { exps.forEach(function(x){ delete x._attDirty; delete x._attRemoved; if(x.att) { attCache.e[String(x.id)] = x.att; delete x.att; } }); msgs.forEach(function(m){ delete m._attDirty; if(m.img || m.audio || m.doc) { attCache.m[String(m.id)] = { img: m.img, audio: m.audio, doc: m.doc }; delete m.img; delete m.audio; delete m.doc; } }); } setCloudStatus(j && j.error ? 'error' : 'saved'); } }).catch(function(){ setCloudStatus('error'); });
   }
 }
 
@@ -2285,9 +2285,33 @@ function getSplitMembers(expenseDate) {
 }
 
 var attState = { add: null, edit: undefined };
+var attCache = { e: {}, m: {}, pendingE: {}, pendingM: {} };
 var ATT_MAX_CHARS = 80000, ATT_TOTAL_CAP = 2500000;
-function totalAttChars() { return exps.reduce(function(t, x){ return t + (x.att ? x.att.length : 0); }, 0); }
-function expsForLocal() { return exps.map(function(x){ if(!x.att) return x; var c = {}; for(var k in x) if(k !== "att") c[k] = x[k]; return c; }); }
+function totalAttChars() { return exps.reduce(function(t, x){ var a = x.att || attCache.e[String(x.id)]; return t + (a ? a.length : 0); }, 0); }
+function expsForLocal() { return exps.map(function(x){ var c = {}; for(var k in x) if(k !== "att" && k !== "_attDirty" && k !== "_attRemoved") c[k] = x[k]; return c; }); }
+function msgsForLocal() { return msgs.map(function(m){ var c = {}; for(var k in m) if(k !== "img" && k !== "audio" && k !== "doc" && k !== "_attDirty") c[k] = m[k]; return c; }); }
+function expsForCloud() { return exps.map(function(x){ if(x._attDirty) return x; var c = {}; for(var k in x) if(k !== "att" && k !== "_attDirty") c[k] = x[k]; return c; }); }
+function msgsForCloud() { return msgs.map(function(m){ if(m._attDirty) return m; var c = {}; for(var k in m) if(k !== "img" && k !== "audio" && k !== "doc" && k !== "_attDirty") c[k] = m[k]; return c; }); }
+function fetchExpAtt(id, cb) {
+  var key = String(id);
+  if(attCache.e[key]) { if(cb) cb(attCache.e[key]); return; }
+  var ex = exps.find(function(e){ return String(e.id) === key; });
+  if(ex && ex.att) { attCache.e[key] = ex.att; if(cb) cb(ex.att); return; }
+  if(!CLOUD_URL || !TOKEN) { if(cb) cb(null); return; }
+  postCloud({ t: TOKEN, action: "get_att", type: "exp", id: key }).then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.att) attCache.e[key] = j.att;
+    if(cb) cb(j && j.att ? j.att : null);
+  }).catch(function(){ if(cb) cb(null); });
+}
+function fetchMsgAtt(id) {
+  var key = String(id);
+  if(attCache.m[key] || attCache.pendingM[key] || !CLOUD_URL || !TOKEN) return;
+  attCache.pendingM[key] = true;
+  postCloud({ t: TOKEN, action: "get_att", type: "msg", id: key }).then(function(r){ return r.json(); }).then(function(j){
+    delete attCache.pendingM[key];
+    if(j && j.ok) { attCache.m[key] = { img: j.img || null, audio: j.audio || null, doc: j.doc || null }; renderChatMessages(); }
+  }).catch(function(){ delete attCache.pendingM[key]; });
+}
 function compressReceipt(file, done) {
   var reader = new FileReader();
   reader.onerror = function(){ done(null); };
@@ -2312,7 +2336,7 @@ function compressReceipt(file, done) {
 function renderAtt(w) {
   var box = $(w === "add" ? "attPreview" : "eeAttPreview"), pick = $(w === "add" ? "attPickBtn" : "eeAttPickBtn"), val = attState[w];
   if(!box || !pick) return;
-  if(w === "edit" && val === undefined) { var ex = exps.find(function(e){ return e.id == $("eeId").value; }); val = ex && ex.att ? ex.att : null; }
+  if(w === "edit" && val === undefined) { var ex = exps.find(function(e){ return e.id == $("eeId").value; }); val = ex ? (ex.att || attCache.e[String(ex.id)] || null) : null; if(!val && ex && ex.hasAtt) { box.innerHTML = '<div style="font-size:12px;color:#6b7280;margin-top:8px">Loading receipt...</div>'; fetchExpAtt(ex.id, function(){ if(attState.edit === undefined && $("eeId").value == ex.id) renderAtt("edit"); }); } }
   var safeVal = safeDataUrl(val);
   box.innerHTML = safeVal ? '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><img src="' + safeVal + '" onclick="showReceiptData(this.src, \'Receipt\', \'\')" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid #e5e7eb;cursor:pointer"><div style="flex:1;font-size:12px;color:#6b7280"><b style="color:#059669">Receipt attached</b><br>' + Math.max(1, Math.round(val.length * 0.75 / 1024)) + ' KB after compression</div><button type="button" class="btn btn-s" style="background:#dc2626" onclick="removeAtt(\'' + w + '\')"><i class="fa-solid fa-trash"></i></button></div>' : '';
   pick.innerHTML = val ? '<i class="fa-solid fa-rotate"></i> Replace receipt' : '<i class="fa-solid fa-paperclip"></i> Attach receipt / bill';
@@ -2334,8 +2358,16 @@ function showReceiptData(src, title, sub) {
   pushNavState("modal"); $("receiptModal").className = "modal-overlay";
 }
 function viewReceipt(id) {
-  var x = exps.find(function(e){ return e.id == id; }); if(!x || !x.att) return;
-  showReceiptData(x.att, x.desc + (x.vendor ? " - " + x.vendor : ""), fmtDate(expDate(x)) + " | AED " + money(x.amt) + " | paid by " + x.pb);
+  var x = exps.find(function(e){ return e.id == id; }); if(!x) return;
+  var src = x.att || attCache.e[String(x.id)];
+  var title = x.desc + (x.vendor ? " - " + x.vendor : ""), sub = fmtDate(expDate(x)) + " | AED " + money(x.amt) + " | paid by " + x.pb;
+  if(src) { showReceiptData(src, title, sub); return; }
+  if(!x.hasAtt) return;
+  showReceiptData("", title, "Loading receipt...");
+  fetchExpAtt(x.id, function(att){
+    if(att) showReceiptData(att, title, sub);
+    else $("receiptSub").innerText = "Receipt not found.";
+  });
 }
 function chipHtml(cls, name, checked, extra, label) {
   return '<label class="chip' + (checked ? ' on' : '') + '"><input type="checkbox" class="' + cls + '" value="' + escHtml(name) + '"' + (checked ? ' checked' : '') + ' onchange="this.parentNode.classList.toggle(\'on\', this.checked);' + (extra || '') + '"><span>' + escHtml(label || name) + '</span></label>';
@@ -2701,7 +2733,7 @@ function renderExpensesTab() {
     var splitCount = x.splits ? Object.keys(x.splits).length : (x.al ? x.al.length : 0);
     var sub = en.kind === "purchase" ? "Purchase &bull; paid by me &bull; split " + splitCount : (en.kind === "expense" ? "Expense &bull; paid by " + escHtml(x.pb) + " &bull; bill AED " + money(x.amt) : "Paid by " + escHtml(x.pb) + " &bull; split " + splitCount);
     if(x.note) sub += '<br><i>' + escHtml(x.note) + '</i>';
-    if(x.att) sub += '<br><a onclick="event.stopPropagation();viewReceipt(' + x.id + ')" style="color:#7c3aed;font-weight:700;cursor:pointer"><i class="fa-solid fa-paperclip"></i> View receipt</a>';
+    if(x.att || x.hasAtt) sub += '<br><a onclick="event.stopPropagation();viewReceipt(' + x.id + ')" style="color:#7c3aed;font-weight:700;cursor:pointer"><i class="fa-solid fa-paperclip"></i> View receipt</a>';
     var canEdit = canEditExp(x);
     html += '<div class="exp-row" style="cursor:pointer" onclick="openExpBoardingPass(' + x.id + ')"><div style="display:flex;align-items:center;gap:12px;min-width:0"><div class="exp-ic" style="background:' + st.bg + ';color:' + st.fg + '"><i class="fa-solid ' + st.ic + '"></i></div><div style="min-width:0"><div class="exp-row-title">' + escHtml(x.desc) + (x.vendor ? ' &bull; ' + escHtml(x.vendor) : '') + '</div><div class="exp-row-sub">' + sub + '</div></div></div><div style="display:flex;align-items:center;gap:5px"><div class="exp-row-amt" style="color:' + st.fg + '">' + st.sign + 'AED ' + money(en.amt) + '</div>' + (canEdit ? '<button class="btn btn-s" style="background:#2563eb;padding:5px 8px" onclick="event.stopPropagation();openEditExp(' + x.id + ')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-s" style="background:#dc2626;padding:5px 9px" onclick="event.stopPropagation();delEx(' + x.id + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</div></div>';
   });
@@ -2750,7 +2782,7 @@ function openExpBoardingPass(id) {
     (x.note ? '<div style="margin-bottom:14px"><div class="bp-lbl">Description</div><div class="bp-val" style="font-weight:600;line-height:1.4">' + escHtml(x.note) + '</div></div>' : '') +
     '<div class="bp-lbl" style="margin-bottom:6px">Who Owes (' + splitNames.length + ')</div>' +
     '<div class="bp-stub">' + oweRows + '</div>' +
-    (x.att ? '<button class="btn" style="margin-top:12px;background:#7c3aed" onclick="closeModals();viewReceipt(' + x.id + ')"><i class="fa-solid fa-paperclip"></i> View Attached Receipt</button>' : '') +
+    (x.att || x.hasAtt ? '<button class="btn" style="margin-top:12px;background:#7c3aed" onclick="closeModals();viewReceipt(' + x.id + ')"><i class="fa-solid fa-paperclip"></i> View Attached Receipt</button>' : '') +
   '</div>';
 
   $("expBoardingBody").innerHTML = html;
@@ -3122,9 +3154,9 @@ function lastChatTime(matchFn) { var t = 0; msgs.forEach(function(m){ if(matchFn
 
 function chatPlainPreview(m) {
   if(!m) return "";
-  if(m.img) return "📷 Photo";
-  if(m.audio) return "🎤 Voice message";
-  if(m.doc) return "📄 " + (m.docName || "Document");
+  if(m.img || m.hasImg) return "📷 Photo";
+  if(m.audio || m.hasAudio) return "🎤 Voice message";
+  if(m.doc || m.hasDoc) return "📄 " + (m.docName || "Document");
   var t = String(m.text || "").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   return t.length > 48 ? t.slice(0, 48) + "..." : t;
 }
@@ -3222,7 +3254,10 @@ function renderChatMessages() {
     if(m.reactions) for(var em in m.reactions) reactionsHtml += '<span class="reaction-pill" onclick="reactToMessage(\''+escHtml(m.id)+'\', \''+escHtml(em)+'\')">'+em+' '+m.reactions[em].length+'</span>';
     var senderHeader = m.isSystem ? '<div style="font-size:10px;font-weight:800;color:#b45309;margin-bottom:3px"><i class="fa-solid fa-shield-halved"></i> Super Admin</div>' : (activeChatTarget === 'group_room110' && !isMe ? '<div style="font-size:10.5px;font-weight:800;color:#2563eb;margin-bottom:3px">'+escHtml(m.sender)+'</div>' : '');
     var ticksHtml = (isMe && !m.isSystem) ? (msgSeen(m) ? '<span style="color:#93c5fd;font-size:11.5px;font-weight:bold" title="Read">✓✓</span>' : '<span style="opacity:0.75;font-size:11.5px">'+(m.delivered?'✓✓':'✓')+'</span>') : '';
-    return dayHtml + '<div class="msg-bubble '+bubbleClass+'" oncontextmenu="openMsgMenu(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchstart="startMsgLongPress(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchend="cancelMsgLongPress()" ontouchmove="cancelMsgLongPress()">' + senderHeader + ''+(safeDataUrl(m.img) ? '<img src="'+safeDataUrl(m.img)+'" onclick="showReceiptData(this.src, \'Chat Photo\', \''+escHtml(m.sender)+' • '+escHtml(stripSeconds(m.timestamp))+'\')" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin-bottom:'+(m.text?'6px':'0')+';cursor:pointer">' : '')+(safeDataUrl(m.audio) ? '<audio controls src="'+safeDataUrl(m.audio)+'" style="max-width:215px;height:36px;display:block;margin-bottom:'+(m.text?'6px':'0')+'"></audio>' : '')+(safeDataUrl(m.doc) ? '<a class="chat-doc-chip" href="'+safeDataUrl(m.doc)+'" download="'+escHtml(m.docName || 'document')+'"><i class="fa-solid fa-file-arrow-down"></i><span>'+escHtml(m.docName || 'Document')+'</span></a>' : '')+(m.text ? '<div>'+safeMsg(m)+'</div>' : '')+'<div class="msg-meta"><span>'+(m.edited ? '(edited) ' : '')+stripSeconds(m.timestamp)+'</span>'+ticksHtml+'</div>' + (reactionsHtml ? '<div class="msg-reactions">'+reactionsHtml+'</div>' : '') + '</div>';
+    var ma = attCache.m[String(m.id)] || {}, mImg = m.img || ma.img, mAudio = m.audio || ma.audio, mDoc = m.doc || ma.doc;
+    if((m.hasImg && !mImg) || (m.hasAudio && !mAudio) || (m.hasDoc && !mDoc)) fetchMsgAtt(m.id);
+    var attLoadHtml = ((m.hasImg && !mImg) || (m.hasAudio && !mAudio) || (m.hasDoc && !mDoc)) ? '<div style="font-size:11.5px;opacity:.75;margin-bottom:4px">Loading attachment...</div>' : '';
+    return dayHtml + '<div class="msg-bubble '+bubbleClass+'" oncontextmenu="openMsgMenu(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchstart="startMsgLongPress(event, \''+escHtml(m.id)+'\', '+isMe+')" ontouchend="cancelMsgLongPress()" ontouchmove="cancelMsgLongPress()">' + senderHeader + attLoadHtml + (safeDataUrl(mImg) ? '<img src="'+safeDataUrl(mImg)+'" onclick="showReceiptData(this.src, \'Chat Photo\', \''+escHtml(m.sender)+' • '+escHtml(stripSeconds(m.timestamp))+'\')" style="max-width:100%;max-height:220px;border-radius:12px;display:block;margin-bottom:'+(m.text?'6px':'0')+';cursor:pointer">' : '')+(safeDataUrl(mAudio) ? '<audio controls src="'+safeDataUrl(mAudio)+'" style="max-width:215px;height:36px;display:block;margin-bottom:'+(m.text?'6px':'0')+'"></audio>' : '')+(safeDataUrl(mDoc) ? '<a class="chat-doc-chip" href="'+safeDataUrl(mDoc)+'" download="'+escHtml(m.docName || 'document')+'"><i class="fa-solid fa-file-arrow-down"></i><span>'+escHtml(m.docName || 'Document')+'</span></a>' : '')+(m.text ? '<div>'+safeMsg(m)+'</div>' : '')+'<div class="msg-meta"><span>'+(m.edited ? '(edited) ' : '')+stripSeconds(m.timestamp)+'</span>'+ticksHtml+'</div>' + (reactionsHtml ? '<div class="msg-reactions">'+reactionsHtml+'</div>' : '') + '</div>';
   }).join('') || '<div style="text-align:center;color:#64748b;font-size:13px;margin-top:30px">No messages yet. Say hello!</div>';
   if(wasAtBottom || forceChatScroll) sc.scrollTop = sc.scrollHeight;
   forceChatScroll = false; updateDockBadges();
@@ -3249,6 +3284,11 @@ function pushChatMsg(extra) {
   var isSuperPost = (activeChatTarget === 'superadmin_channel' && isSuper()), now = Date.now();
   var m = { id: now, sender: isSuperPost ? "Super Admin" : (cur.firstName || cur.name), target: activeChatTarget, text: "", timestamp: get12HourShort(new Date()), timeEpoch: now, isSystem: isSuperPost, delivered: true, isRead: false, reactions: {} };
   for(var k in extra) m[k] = extra[k];
+  if(m.img || m.audio || m.doc) {
+    m._attDirty = true;
+    if(m.img) m.hasImg = true; if(m.audio) m.hasAudio = true; if(m.doc) m.hasDoc = true;
+    attCache.m[String(m.id)] = { img: m.img || null, audio: m.audio || null, doc: m.doc || null };
+  }
   msgs.push(m); forceChatScroll = true; save(true); renderChatMessages();
 }
 function sendChatDoc(input) {
@@ -3631,7 +3671,7 @@ function addExImpl(e){
     }
   });
 
-  if(attState.add) exps[0].att = attState.add;
+  if(attState.add) { exps[0].att = attState.add; exps[0].hasAtt = true; exps[0]._attDirty = true; attCache.e[String(exps[0].id)] = attState.add; }
   attState.add = null; renderAtt("add");
   lastSel = {desc:d, vendor:vendor, pby:pb, stype:st};
   safeSetItem("r110_last", JSON.stringify(lastSel));
@@ -3716,7 +3756,7 @@ function saveEditedExp(e) {
     splits = buildEqualSplits(a, al, pb);
   }
   x.amt = a; x.date = dateVal; x.desc = $("eeDesc").value; x.vendor = $("eeVendor").value; x.note = $("eeNote").value.trim(); x.pb = pb; x.al = al; x.splits = splits; x.splitMode = isCustom ? "custom" : "equal";
-  if(attState.edit !== undefined) { if(attState.edit) { x.att = attState.edit; delete x._attRemoved; } else { delete x.att; x._attRemoved = true; } attState.edit = undefined; }
+  if(attState.edit !== undefined) { if(attState.edit) { x.att = attState.edit; x.hasAtt = true; x._attDirty = true; delete x._attRemoved; attCache.e[String(x.id)] = attState.edit; } else { delete x.att; delete x.hasAtt; delete x._attDirty; delete attCache.e[String(x.id)]; x._attRemoved = true; } attState.edit = undefined; }
   closeModals(); save(true);
 }
 
