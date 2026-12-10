@@ -2286,7 +2286,7 @@ function getSplitMembers(expenseDate) {
 
 var attState = { add: null, edit: undefined };
 var attCache = { e: {}, m: {}, pendingE: {}, pendingM: {} };
-var ATT_MAX_CHARS = 80000, ATT_TOTAL_CAP = 2500000;
+var ATT_MAX_CHARS = 300000, ATT_TOTAL_CAP = 50000000;
 function totalAttChars() { return exps.reduce(function(t, x){ var a = x.att || attCache.e[String(x.id)]; return t + (a ? a.length : 0); }, 0); }
 function expsForLocal() { return exps.map(function(x){ var c = {}; for(var k in x) if(k !== "att" && k !== "_attDirty" && k !== "_attRemoved") c[k] = x[k]; return c; }); }
 function msgsForLocal() { return msgs.map(function(m){ var c = {}; for(var k in m) if(k !== "img" && k !== "audio" && k !== "doc" && k !== "_attDirty") c[k] = m[k]; return c; }); }
@@ -2319,7 +2319,7 @@ function compressReceipt(file, done) {
     var img = new Image();
     img.onerror = function(){ done(null); };
     img.onload = function() {
-      var steps = [[1280, 0.6], [1100, 0.55], [960, 0.5], [800, 0.5], [700, 0.45], [600, 0.4]], out = null;
+      var steps = [[1800, 0.82], [1600, 0.75], [1400, 0.7], [1200, 0.65], [1000, 0.6], [800, 0.55]], out = null;
       for(var i = 0; i < steps.length; i++) {
         var sc = Math.min(1, steps[i][0] / Math.max(img.width, img.height)), cw = Math.max(1, Math.round(img.width * sc)), ch = Math.max(1, Math.round(img.height * sc));
         var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
