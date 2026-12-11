@@ -119,9 +119,10 @@ th{color:#111}
 .msg-me .chat-doc-chip{background:rgba(255,255,255,0.18);color:#fff}
 body.dark-page .chat-attach-tray{background:#141414;border-top-color:#2a2a2a}
 body.dark-page .chat-attach-item{color:#e2e8f0}
+body.chat-thread-open{padding:0!important;margin:0!important;display:block!important;overflow:hidden!important;height:100%!important;min-height:0!important}
 body.chat-thread-open .header-sticky-container,body.chat-thread-open .floating-dock{display:none!important}
 body.chat-thread-open .wrap.chat-fullscreen-wrap{max-width:100%!important;padding:0!important;margin:0!important}
-body.chat-thread-open .chat-container{height:100dvh!important;min-height:100dvh!important;border-radius:0!important;border:none!important;box-shadow:none!important}
+body.chat-thread-open .chat-container{position:fixed!important;top:0;left:0!important;right:0!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;border-radius:0!important;border:none!important;box-shadow:none!important;z-index:990}
 body.chat-thread-open .chat-header-bar{top:calc(8px + env(safe-area-inset-top))}
 body.chat-thread-open .chat-messages-scroll{padding-top:calc(78px + env(safe-area-inset-top));padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 body.chat-thread-open .chat-composer-dock{bottom:calc(8px + env(safe-area-inset-bottom))}
@@ -3291,17 +3292,17 @@ function syncChatViewport() {
   var cc = document.querySelector(".chat-container");
   if(!document.body.classList.contains("chat-thread-open") || !cc) {
     document.body.classList.remove("kb-open");
-    if(cc) { cc.style.height = ""; cc.style.minHeight = ""; }
+    if(cc) { cc.style.top = ""; cc.style.height = ""; cc.style.minHeight = ""; }
     return;
   }
   var vv = window.visualViewport;
   if(vv) {
     var kbOpen = vv.height < window.innerHeight * 0.85;
     document.body.classList.toggle("kb-open", kbOpen);
+    cc.style.setProperty("top", Math.max(0, Math.round(vv.offsetTop)) + "px", "important");
     cc.style.setProperty("height", Math.round(vv.height) + "px", "important");
     cc.style.setProperty("min-height", Math.round(vv.height) + "px", "important");
     if(kbOpen) {
-      window.scrollTo(0, 0);
       var sc = $("chatMessagesScroll");
       if(sc) sc.scrollTop = sc.scrollHeight;
     }
@@ -3310,6 +3311,10 @@ function syncChatViewport() {
 if(window.visualViewport) {
   window.visualViewport.addEventListener("resize", syncChatViewport);
   window.visualViewport.addEventListener("scroll", syncChatViewport);
+}
+if($("chatMsgInput")) {
+  $("chatMsgInput").addEventListener("focus", function(){ setTimeout(syncChatViewport, 60); setTimeout(syncChatViewport, 300); });
+  $("chatMsgInput").addEventListener("blur", function(){ setTimeout(syncChatViewport, 80); setTimeout(syncChatViewport, 300); });
 }
 function backToChatList() { document.body.classList.remove("chat-thread-open", "kb-open"); syncChatViewport(); $("chatSidebar").style.display = "flex"; $("chatMainPane").className = "chat-main-pane hide"; renderChatContactsList(); }
 function toggleChatSearch() {
