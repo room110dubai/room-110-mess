@@ -1236,7 +1236,10 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
           <div style="font-size:11px;color:#6b7280;margin-top:6px">Photo or screenshot. It is compressed automatically.</div>
         </div>
                 <label>Paid By</label><select id="eePby" style="margin-bottom:10px"></select>
-        <label>Split / Amounts</label>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+          <label style="margin:0">Split / Amounts</label>
+          <button type="button" id="eeToEqualBtn" class="btn btn-s hide" onclick="switchEditToEqual()" style="width:auto;margin:0;padding:4px 10px;font-size:11px;background:#2563eb"><i class="fa-solid fa-equals" style="margin-right:4px"></i>Switch to Equal Split</button>
+        </div>
         <div id="eeCbox" class="cks" style="margin-bottom:14px"></div>
         <div id="eeSplitHint" style="font-size:12px;color:#6b7280;margin-bottom:10px"></div>
         <button type="button" onclick="saveEditedExp(event)" class="btn" style="margin-top:0">Save Changes</button>
@@ -2660,14 +2663,12 @@ function validateCustomSplitTotal() { checkCustomSum("amt", ".custom-split-input
 function validateEditCustomSplitTotal() { checkCustomSum("eeAmt", ".ee-custom-split-input", "eeSplitHint"); }
 
 function buildEqualSplits(a, al, pb) {
-  var splits = {}, cnt = al.length, base = Math.floor((a / cnt) * 100) / 100, run = 0;
+  var splits = {}, cnt = al.length;
+  if(!cnt) return splits;
+  var totalCents = Math.round(Number(a) * 100), baseCents = Math.floor(totalCents / cnt), rem = totalCents - baseCents * cnt;
   al.forEach(function(n, idx){
-    if(idx === cnt - 1) splits[n] = Math.round((a - run) * 100) / 100;
-    else { splits[n] = base; run += base; }
+    splits[n] = (baseCents + (idx < rem ? 1 : 0)) / 100;
   });
-  if(splits[pb] !== undefined) {
-    splits[pb] = Math.round((a - Object.keys(splits).reduce(function(acc, k){ return acc + (k === pb ? 0 : splits[k]); }, 0)) * 100) / 100;
-  }
   return splits;
 }
 
@@ -4052,7 +4053,8 @@ function openEditExp(id) {
     return ag !== bg ? ag - bg : a.localeCompare(b);
   });
 
-  var isCustom = x.splitMode === "custom" || (!x.splitMode && x.splits && Object.values(x.splits).some(function(v, _, arr){ return Math.abs(v - arr[0]) > 0.02; }));
+  var isCustom = x.splitMode === "custom" || (!x.splitMode && x.splits && Object.values(x.splits).some(function(v, _, arr){ return Math.abs(v - arr[0]) > 0.15; }));
+  window._eeNames = names; window._eeIsGuest = isGuestName;
   $("eeCbox").innerHTML = isCustom ? names.map(function(n){
     var val = x.splits && x.splits[n] !== undefined ? x.splits[n] : "";
     return '<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;width:100%"><span style="font-size:13px;font-weight:600;color:#374151">' + escHtml(n) + (isGuestName(n) ? ' <span style="font-size:10px;color:#6b7280;font-weight:700">(Guest)</span>' : '') + '</span><input type="number" step="any" min="0" placeholder="0.00" class="ee-custom-split-input" data-name="' + escHtml(n) + '" value="' + val + '" oninput="validateEditCustomSplitTotal()" style="width:100px;height:34px;padding:4px 8px;font-size:13px"></div>';
@@ -4060,9 +4062,20 @@ function openEditExp(id) {
     return chipHtml("eck", n, activeList.indexOf(n) > -1, "", isGuestName(n) ? n + " (Guest)" : null);
   }).join('');
   $("eeCbox").dataset.mode = isCustom ? "custom" : "equal"; $("eeCbox").className = isCustom ? "cks" : "cks chips";
+  if($("eeToEqualBtn")) $("eeToEqualBtn").className = isCustom ? "btn btn-s" : "btn btn-s hide";
   attState.edit = undefined; renderAtt("edit");
   if(isCustom) validateEditCustomSplitTotal(); else $("eeSplitHint").innerText = "";
   pushNavState("modal"); $("editExpModal").className = "modal-overlay";
+}
+function switchEditToEqual() {
+  var names = window._eeNames || [], isGuestName = window._eeIsGuest || function(){ return false; };
+  var active = Array.prototype.map.call(document.querySelectorAll(".ee-custom-split-input"), function(inp){ return parseFloat(inp.value) > 0 ? inp.getAttribute("data-name") : null; }).filter(Boolean);
+  $("eeCbox").innerHTML = names.map(function(n){
+    return chipHtml("eck", n, active.indexOf(n) > -1, "", isGuestName(n) ? n + " (Guest)" : null);
+  }).join('');
+  $("eeCbox").dataset.mode = "equal"; $("eeCbox").className = "cks chips";
+  if($("eeToEqualBtn")) $("eeToEqualBtn").className = "btn btn-s hide";
+  $("eeSplitHint").innerText = "Equal split selected — tap Save Changes to recalculate.";
 }
 function onEditAmtInput() { if($("eeCbox") && $("eeCbox").dataset.mode === "custom") validateEditCustomSplitTotal(); }
 

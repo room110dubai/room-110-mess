@@ -1,5 +1,5 @@
 // Room 110 Mess Service Worker (Instant Shell Cache + PWA Install + Lock-Screen Push)
-var CACHE_NAME = 'r110-shell-v2';
+var CACHE_NAME = 'r110-shell-v3';
 var CORE_ASSETS = ['./', './index.html', './logo.png', './manifest.json'];
 
 self.addEventListener('install', function (event) {
@@ -29,6 +29,21 @@ self.addEventListener('fetch', function (event) {
   var isSameOrigin = url.origin === self.location.origin;
   var isStaticCdn = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'cdn.jsdelivr.net';
   if (!isSameOrigin && !isStaticCdn) return;
+
+  var isHtmlNav = event.request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html');
+  if (isHtmlNav) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(function (cache) {
+        return fetch(event.request).then(function (resp) {
+          if (resp && resp.status === 200) cache.put(event.request, resp.clone());
+          return resp;
+        }).catch(function () {
+          return cache.match(event.request);
+        });
+      })
+    );
+    return;
+  }
 
   event.respondWith(
     caches.open(CACHE_NAME).then(function (cache) {
