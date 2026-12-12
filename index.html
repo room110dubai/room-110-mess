@@ -125,7 +125,7 @@ body.chat-thread-open .wrap.chat-fullscreen-wrap{max-width:100%!important;paddin
 body.chat-thread-open .chat-container{position:fixed!important;top:0;left:0!important;right:0!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;border-radius:0!important;border:none!important;box-shadow:none!important;z-index:990}
 body.chat-thread-open .chat-header-bar{top:calc(8px + env(safe-area-inset-top))}
 body.chat-thread-open .chat-messages-scroll{padding-top:calc(78px + env(safe-area-inset-top));padding-bottom:calc(92px + env(safe-area-inset-bottom))}
-body.chat-thread-open .chat-composer-dock{bottom:calc(8px + env(safe-area-inset-bottom))}
+body.chat-thread-open .chat-composer-dock{bottom:max(10px,calc(env(safe-area-inset-bottom) - 14px))}
 body.chat-thread-open.kb-open .chat-composer-dock{bottom:6px!important}
 body.chat-thread-open.kb-open .chat-messages-scroll{padding-bottom:74px!important}
 .chat-rec-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fef2f2;border-top:1px solid #fecaca}
@@ -3312,9 +3312,9 @@ if(window.visualViewport) {
   window.visualViewport.addEventListener("resize", syncChatViewport);
   window.visualViewport.addEventListener("scroll", syncChatViewport);
 }
-if($("chatMsgInput")) {
-  $("chatMsgInput").addEventListener("focus", function(){ setTimeout(syncChatViewport, 60); setTimeout(syncChatViewport, 300); });
-  $("chatMsgInput").addEventListener("blur", function(){ setTimeout(syncChatViewport, 80); setTimeout(syncChatViewport, 300); });
+if($("activeChatInput")) {
+  $("activeChatInput").addEventListener("focus", function(){ setTimeout(syncChatViewport, 60); setTimeout(syncChatViewport, 300); });
+  $("activeChatInput").addEventListener("blur", function(){ setTimeout(syncChatViewport, 80); setTimeout(syncChatViewport, 300); });
 }
 function backToChatList() { document.body.classList.remove("chat-thread-open", "kb-open"); syncChatViewport(); $("chatSidebar").style.display = "flex"; $("chatMainPane").className = "chat-main-pane hide"; renderChatContactsList(); }
 function toggleChatSearch() {
