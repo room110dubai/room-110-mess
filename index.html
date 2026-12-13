@@ -1699,8 +1699,17 @@ function onFaceIdToggle(cb){
   if(cb && cb.checked) {
     setupFaceId(cb);
   } else {
-    try { localStorage.removeItem("r110_faceid_u"); localStorage.removeItem("r110_faceid_cid"); } catch(err) {}
+    var cid = "";
+    try {
+      cid = localStorage.getItem("r110_faceid_cid") || "";
+      localStorage.removeItem("r110_faceid_u");
+      localStorage.removeItem("r110_faceid_cid");
+    } catch(err) {}
+    _waPreOpts = null;
     updateFaceIdUI();
+    if(cur && TOKEN) {
+      postCloud({ t: TOKEN, action: "webauthn_unreg", id: cid }).catch(function(){});
+    }
   }
 }
 function setupFaceId(cb){
