@@ -861,7 +861,7 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
             <button class="chat-back-btn" onclick="backToChatList()" aria-label="Back"><i class="fa-solid fa-chevron-left"></i></button>
             <div class="chat-header-pill">
               <div onclick="openChatInfoModal()" style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;cursor:pointer" title="Tap for details &amp; clear chat">
-                <div id="activeChatAvatar" class="contact-avatar" style="width:36px;height:36px;font-size:14px">R</div>
+                <div id="activeChatAvatar" class="contact-avatar" style="width:36px;height:36px;font-size:14px" onclick="if(activeChatTarget!=='group_room110'&&activeChatTarget!=='superadmin_channel'){var _u=users.find(function(x){return (x.firstName||x.name)===activeChatTarget;});if(_u&&safeDataUrl(_u.avatar)){event.stopPropagation();viewUserDp(activeChatTarget);}}">R</div>
                 <div style="min-width:0">
                   <div id="activeChatName" style="font-size:15px;font-weight:800;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2">Room 110</div>
                   <div id="activeChatStatus" style="font-size:11px;color:#64748b;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Tap for info</div>
@@ -1357,7 +1357,7 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
       <div id="chatInfoBody"></div>
     </div>
   </div>
-  <div id="receiptModal" class="modal-overlay hide">
+  <div id="receiptModal" class="modal-overlay hide" onclick="if(event.target===this) closeModals()">
     <div class="modal-content" style="padding:16px">
       <button class="modal-close" onclick="closeModals()">&times;</button>
       <h3 id="receiptTitle" style="color:#111;margin-bottom:4px;padding-right:36px;font-size:16px">Receipt</h3>
@@ -2712,6 +2712,14 @@ function showReceiptData(src, title, sub) {
   $("receiptImg").src = src; $("receiptTitle").innerText = title || "Receipt"; $("receiptSub").innerText = sub || "";
   pushNavState("modal"); $("receiptModal").className = "modal-overlay";
 }
+function viewUserDp(name) {
+  var u = users.find(function(x){ return memberName(x) === name || x.u === name; });
+  if(!u) return;
+  var src = safeDataUrl(u.avatar);
+  if(!src) return;
+  var full = (memberName(u) + " " + (u.lastName || "")).trim();
+  showReceiptData(src, full, roleLabel(u.r));
+}
 function viewReceipt(id) {
   var x = exps.find(function(e){ return e.id == id; }); if(!x) return;
   var src = x.att || attCache.e[String(x.id)];
@@ -3604,7 +3612,7 @@ function renderChatContactsList() {
     var dm = chatMetaSummary(function(m){ return (m.target === uName && m.sender === cName) || (m.target === cName && m.sender === uName); }, cName, st.text);
     items.push({
       ts: dm.ts,
-      html: '<div class="chat-contact-item '+(activeChatTarget===uName?'active':'')+'" onclick="selectChatTarget(' + escHtml(JSON.stringify(uName)) + ')"><div class="contact-avatar">'+av+'<span class="'+(st.isOnline?'online-dot':'offline-dot')+'"></span></div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-weight:700;font-size:14.5px;color:#111">'+escHtml(uName)+'</span><span class="chat-time-lbl">'+escHtml(dm.timeLbl)+'</span></div><div class="chat-preview-row"><span class="chat-last-msg" style="'+(dm.ts?'':(st.isOnline?'color:#059669;font-weight:600':''))+'">'+escHtml(dm.preview)+'</span>'+(dm.unread?'<span class="chat-unread-pill">'+dm.unread+'</span>':'')+'</div></div></div>'
+      html: '<div class="chat-contact-item '+(activeChatTarget===uName?'active':'')+'" onclick="selectChatTarget(' + escHtml(JSON.stringify(uName)) + ')"><div class="contact-avatar"'+(safeAv?' onclick="event.stopPropagation();viewUserDp('+escHtml(JSON.stringify(uName))+')" title="View DP"':'')+'>'+av+'<span class="'+(st.isOnline?'online-dot':'offline-dot')+'"></span></div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span style="font-weight:700;font-size:14.5px;color:#111">'+escHtml(uName)+'</span><span class="chat-time-lbl">'+escHtml(dm.timeLbl)+'</span></div><div class="chat-preview-row"><span class="chat-last-msg" style="'+(dm.ts?'':(st.isOnline?'color:#059669;font-weight:600':''))+'">'+escHtml(dm.preview)+'</span>'+(dm.unread?'<span class="chat-unread-pill">'+dm.unread+'</span>':'')+'</div></div></div>'
     });
   });
   items.forEach(function(it, idx){
@@ -3923,7 +3931,7 @@ function openChatInfoModal() {
     var st = getOnlineStatusInfo(u);
     var bdayStr = (u.bday && /^\d{2}-\d{2}$/.test(u.bday)) ? (Number(u.bday.slice(3,5)) + " " + MONTHS[Number(u.bday.slice(0,2)) - 1]) : "Not added";
     var phStr = u.phone ? '<a href="tel:' + escHtml(u.phone) + '" style="color:#10b981;font-weight:700;text-decoration:none">' + escHtml(fmtPhone(u.phone)) + '</a>' : '<span style="opacity:.6">Not added</span>';
-    html = '<div style="text-align:center;margin-bottom:16px"><div class="contact-avatar" style="width:70px;height:70px;font-size:26px;margin:0 auto 10px;box-shadow:0 8px 20px rgba(30,58,138,0.22)">' + av + '</div><h3 style="font-size:20px;font-weight:900">' + escHtml(full) + '</h3><div style="font-size:12px;opacity:.72;margin-top:2px">' + roleLabel(u.r) + ' &bull; ' + escHtml(st.text) + '</div></div>' +
+    html = '<div style="text-align:center;margin-bottom:16px"><div class="contact-avatar" style="width:70px;height:70px;font-size:26px;margin:0 auto 10px;box-shadow:0 8px 20px rgba(30,58,138,0.22)' + (safeInfoAv ? ';cursor:pointer' : '') + '"' + (safeInfoAv ? ' onclick="viewUserDp(activeChatTarget)" title="View full photo"' : '') + '>' + av + '</div><h3 style="font-size:20px;font-weight:900">' + escHtml(full) + '</h3><div style="font-size:12px;opacity:.72;margin-top:2px">' + roleLabel(u.r) + ' &bull; ' + escHtml(st.text) + '</div></div>' +
       '<div class="glass-info-box">' +
       '<div style="display:flex;justify-content:space-between;font-size:13px"><span style="opacity:.7"><i class="fa-solid fa-phone" style="margin-right:6px;color:#10b981"></i>Mobile</span>' + phStr + '</div>' +
       '<div style="display:flex;justify-content:space-between;font-size:13px"><span style="opacity:.7"><i class="fa-solid fa-cake-candles" style="margin-right:6px;color:#ec4899"></i>Birthday</span><strong>' + escHtml(bdayStr) + '</strong></div>' +
@@ -4419,10 +4427,10 @@ function updateProfile(e){
     reader.onload = function(evt) {
       var img = new Image();
       img.onload = function(){
-        var canvas = document.createElement("canvas"), max = 120, w = img.width, h = img.height;
-        if(w > h) { if(w > max) { h *= max/w; w = max; } } else { if(h > max) { w *= max/h; h = max; } }
+        var canvas = document.createElement("canvas"), max = 480, w = img.width, h = img.height;
+        if(w > h) { if(w > max) { h = Math.round(h * max / w); w = max; } } else { if(h > max) { w = Math.round(w * max / h); h = max; } }
         canvas.width = w; canvas.height = h; canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        cur.avatar = canvas.toDataURL("image/jpeg", 0.7); finishProfileUpdate();
+        cur.avatar = canvas.toDataURL("image/jpeg", 0.85); finishProfileUpdate();
       };
       img.src = evt.target.result;
     };
@@ -4552,7 +4560,7 @@ function render(){
       var full = (memberName(u) + " " + (u.lastName || "")).trim(), me = u.u === cur.u;
       var safeMemAv = safeDataUrl(u.avatar), av = safeMemAv ? '<img src="' + safeMemAv + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%">' : escHtml(memberName(u).charAt(0).toUpperCase());
       var call = u.phone ? '<span style="width:36px;height:36px;border-radius:50%;background:#d1fae5;color:#059669;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fa-solid fa-phone"></i></span>' : '';
-      var rowHtml = '<div class="prof-glass-item" style="justify-content:flex-start;gap:12px"><div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.75);box-shadow:0 4px 10px rgba(30,58,138,0.22)">' + av + '</div><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700;color:#111">' + escHtml(full) + (me ? ' (You)' : '') + ' <span style="font-size:10px;color:#6b7280;font-weight:600">&bull; ' + roleLabel(u.r) + '</span></div><div style="font-size:12px;color:#6b7280">' + (u.phone ? escHtml(fmtPhone(u.phone)) : 'Number not added') + '</div></div>' + call + '</div>';
+      var rowHtml = '<div class="prof-glass-item" style="justify-content:flex-start;gap:12px"><div' + (safeMemAv ? ' onclick="event.preventDefault();event.stopPropagation();viewUserDp(' + escHtml(JSON.stringify(memberName(u))) + ')"' : '') + ' style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(255,255,255,0.75);box-shadow:0 4px 10px rgba(30,58,138,0.22)' + (safeMemAv ? ';cursor:pointer' : '') + '">' + av + '</div><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:700;color:#111">' + escHtml(full) + (me ? ' (You)' : '') + ' <span style="font-size:10px;color:#6b7280;font-weight:600">&bull; ' + roleLabel(u.r) + '</span></div><div style="font-size:12px;color:#6b7280">' + (u.phone ? escHtml(fmtPhone(u.phone)) : 'Number not added') + '</div></div>' + call + '</div>';
       return u.phone ? '<a href="tel:' + escHtml(u.phone) + '" style="display:block;text-decoration:none;color:inherit">' + rowHtml + '</a>' : rowHtml;
     }).join('');
   }
