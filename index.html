@@ -218,6 +218,22 @@ body.modal-open{position:fixed;left:0;right:0;overflow:hidden;width:100%;overscr
 .chat-theme-btn{border:2px solid transparent;border-radius:14px;padding:7px 6px;background:rgba(255,255,255,0.65);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#334155;transition:transform .12s,border-color .15s}
 .chat-theme-btn:active{transform:scale(0.95)}
 .chat-theme-btn.active{border-color:#2563eb;box-shadow:0 4px 12px rgba(37,99,235,0.2)}
+.chat-media-tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(15,23,42,0.06);margin-top:8px}
+body.dark-page .chat-media-tabs{background:rgba(255,255,255,0.08)}
+.chat-media-tab{flex:1;border:none;background:transparent;padding:7px 8px;border-radius:10px;font-size:11.5px;font-weight:700;color:#475569;cursor:pointer;transition:background .15s,color .15s}
+body.dark-page .chat-media-tab{color:#94a3b8}
+.chat-media-tab.active{background:rgba(255,255,255,0.92);color:#1e3a8a;box-shadow:0 2px 8px rgba(15,23,42,0.08)}
+body.dark-page .chat-media-tab.active{background:rgba(37,99,235,0.35);color:#f8fafc}
+.chat-media-panel{margin-top:10px;max-height:240px;overflow-y:auto}
+.chat-media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chat-media-thumb{aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:rgba(15,23,42,0.06);border:1px solid rgba(255,255,255,0.65);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#64748b}
+.chat-media-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+body.dark-page .chat-media-thumb{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12);color:#94a3b8}
+.chat-media-list{display:flex;flex-direction:column;gap:8px}
+.chat-media-row{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.62);border:1px solid rgba(255,255,255,0.85);display:flex;flex-direction:column;gap:5px}
+body.dark-page .chat-media-row{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)}
+.chat-media-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.75;font-weight:600}
+.chat-media-empty{text-align:center;padding:18px 8px;font-size:12px;opacity:.65}
 .chat-theme-swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(255,255,255,0.9);box-shadow:0 2px 6px rgba(0,0,0,0.16)}
 body.dark-page .glass-modal-content{background:rgba(18,22,32,0.82)!important;border-color:rgba(255,255,255,0.18)!important;color:#f8fafc!important}
 body.dark-page .glass-info-box{background:rgba(255,255,255,0.06)!important;border-color:rgba(255,255,255,0.12)!important}
@@ -2485,7 +2501,7 @@ function fetchMsgAtt(id) {
   attCache.pendingM[key] = true;
   postCloud({ t: TOKEN, action: "get_att", type: "msg", id: key }).then(function(r){ return r.json(); }).then(function(j){
     delete attCache.pendingM[key];
-    if(j && j.ok) { attCache.m[key] = { img: j.img || null, audio: j.audio || null, doc: j.doc || null }; renderChatMessages(); }
+    if(j && j.ok) { attCache.m[key] = { img: j.img || null, audio: j.audio || null, doc: j.doc || null }; renderChatMessages(); if($("chatInfoModal") && $("chatInfoModal").className.indexOf("hide") === -1) renderChatMediaGallery(); }
   }).catch(function(){ delete attCache.pendingM[key]; });
 }
 function compressReceipt(file, done) {
@@ -3752,10 +3768,74 @@ function openChatInfoModal() {
   html += '<div class="glass-info-box"><div style="font-size:12px;font-weight:800;opacity:.8"><i class="fa-solid fa-palette" style="margin-right:6px;color:#3b82f6"></i>Chat Theme</div><div class="chat-theme-grid">' +
     CHAT_THEMES.map(function(t){ return '<button type="button" class="chat-theme-btn '+(curTheme===t.id?'active':'')+'" data-tid="'+t.id+'" onclick="setChatTheme(\''+t.id+'\')"><span class="chat-theme-swatch" style="background:'+t.grad+'"></span><span>'+t.name+'</span></button>'; }).join('') +
     '</div></div>';
+  html += '<div id="chatMediaBox" class="glass-info-box"></div>';
   html += '<button class="btn" style="background:rgba(220,38,38,0.88);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.25);border-radius:16px;margin-top:4px" onclick="clearActiveChat()"><i class="fa-solid fa-broom"></i> Clear Chat</button>';
   body.innerHTML = html;
+  _chatMediaTab = "photos";
+  renderChatMediaGallery();
   pushNavState("modal");
   $("chatInfoModal").className = "modal-overlay";
+}
+var _chatMediaTab = "photos";
+function setChatMediaTab(t) { _chatMediaTab = t; renderChatMediaGallery(); }
+function renderChatMediaGallery() {
+  var box = $("chatMediaBox"); if(!box || !cur) return;
+  var cName = cur.firstName || cur.name, hm = getHiddenMsgMap(), clearTs = getChatClearTs(activeChatTarget);
+  var list = msgs.filter(function(m){
+    if(hm[String(m.id)] || (clearTs && (Number(m.timeEpoch) || 0) <= clearTs)) return false;
+    if(activeChatTarget === 'superadmin_channel') return m.target === 'superadmin_channel';
+    if(activeChatTarget === 'group_room110') return m.target === 'group_room110' || !m.target;
+    return (m.target === activeChatTarget && m.sender === cName) || (m.target === cName && m.sender === activeChatTarget);
+  }).slice().reverse();
+  var photos = [], audios = [], docs = [];
+  list.forEach(function(m){
+    if(m.img || m.hasImg) photos.push(m);
+    if(m.audio || m.hasAudio) audios.push(m);
+    if(m.doc || m.hasDoc) docs.push(m);
+  });
+  var total = photos.length + audios.length + docs.length;
+  var h = '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;font-weight:800;opacity:.8"><i class="fa-solid fa-photo-film" style="margin-right:6px;color:#8b5cf6"></i>Shared Media &amp; Files</span><span style="font-size:11px;font-weight:700;opacity:.6">' + total + '</span></div>';
+  h += '<div class="chat-media-tabs">' +
+    '<button type="button" class="chat-media-tab ' + (_chatMediaTab === "photos" ? "active" : "") + '" onclick="setChatMediaTab(\'photos\')">Photos (' + photos.length + ')</button>' +
+    '<button type="button" class="chat-media-tab ' + (_chatMediaTab === "voice" ? "active" : "") + '" onclick="setChatMediaTab(\'voice\')">Voice (' + audios.length + ')</button>' +
+    '<button type="button" class="chat-media-tab ' + (_chatMediaTab === "docs" ? "active" : "") + '" onclick="setChatMediaTab(\'docs\')">Files (' + docs.length + ')</button>' +
+  '</div><div class="chat-media-panel">';
+  if(_chatMediaTab === "photos") {
+    if(!photos.length) h += '<div class="chat-media-empty">No shared photos yet</div>';
+    else {
+      h += '<div class="chat-media-grid">' + photos.map(function(m){
+        var ma = attCache.m[String(m.id)] || {}, src = safeDataUrl(m.img || ma.img);
+        if(!src && m.hasImg) { fetchMsgAtt(m.id); return '<div class="chat-media-thumb"><i class="fa-solid fa-spinner fa-spin"></i></div>'; }
+        if(!src) return '';
+        var sub = escHtml(m.sender) + ' &bull; ' + escHtml(stripSeconds(m.timestamp));
+        return '<div class="chat-media-thumb" onclick="showReceiptData(\'' + src + '\', \'Shared Photo\', \'' + sub + '\')"><img src="' + src + '" loading="lazy"></div>';
+      }).join('') + '</div>';
+    }
+  } else if(_chatMediaTab === "voice") {
+    if(!audios.length) h += '<div class="chat-media-empty">No voice messages yet</div>';
+    else {
+      h += '<div class="chat-media-list">' + audios.map(function(m){
+        var ma = attCache.m[String(m.id)] || {}, rawA = m.audio || ma.audio;
+        if(!rawA && m.hasAudio) fetchMsgAtt(m.id);
+        var src = safeDataUrl(rawA) ? audioSrcFor(m.id, rawA) : '';
+        var when = m.timeEpoch ? fmtDate(toISO(new Date(Number(m.timeEpoch)))) + ' ' + stripSeconds(m.timestamp) : stripSeconds(m.timestamp);
+        return '<div class="chat-media-row"><div class="chat-media-meta"><span>' + escHtml(m.sender) + '</span><span>' + escHtml(when) + '</span></div>' +
+          (src ? '<audio controls playsinline preload="metadata" src="' + src + '" style="width:100%;height:34px"></audio>' : '<div style="font-size:11px;opacity:.65">Loading audio...</div>') + '</div>';
+      }).join('') + '</div>';
+    }
+  } else {
+    if(!docs.length) h += '<div class="chat-media-empty">No shared files yet</div>';
+    else {
+      h += '<div class="chat-media-list">' + docs.map(function(m){
+        var ma = attCache.m[String(m.id)] || {}, src = safeDataUrl(m.doc || ma.doc);
+        if(!src && m.hasDoc) fetchMsgAtt(m.id);
+        var when = m.timeEpoch ? fmtDate(toISO(new Date(Number(m.timeEpoch)))) + ' ' + stripSeconds(m.timestamp) : stripSeconds(m.timestamp);
+        return '<div class="chat-media-row"><div class="chat-media-meta"><span>' + escHtml(m.sender) + '</span><span>' + escHtml(when) + '</span></div>' +
+          (src ? '<a class="chat-doc-chip" style="margin:0" href="' + src + '" download="' + escHtml(m.docName || 'document') + '"><i class="fa-solid fa-file-arrow-down"></i><span>' + escHtml(m.docName || 'Document') + '</span></a>' : '<div style="font-size:11px;opacity:.65">Loading file...</div>') + '</div>';
+      }).join('') + '</div>';
+    }
+  }
+  box.innerHTML = h + '</div>';
 }
 function clearActiveChat() {
   if(!confirm("Clear all messages in this chat for you?")) return;
