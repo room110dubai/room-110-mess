@@ -1264,13 +1264,16 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
   <div id="paymentModal" class="modal-overlay hide">
     <div class="modal-content">
       <button class="modal-close" onclick="closeModals()">&times;</button>
-      <h3 style="color:#111;margin-bottom:6px">Record Payment</h3>
-      <p style="font-size:12px;color:#6b7280;margin-bottom:12px">Money you paid to a room mate or landlord to settle your dues. Requires verification by recipient.</p>
+      <h3 id="payModalTitle" style="color:#111;margin-bottom:6px">Record Payment</h3>
+      <p id="payModalDesc" style="font-size:12px;color:#6b7280;margin-bottom:12px">Money you paid to a room mate or landlord to settle your dues. Requires verification by recipient.</p>
       <form onsubmit="savePayment(event)">
+        <div id="payFromBox" class="hide">
+          <label>Paid By (From)</label><select id="payFrom" style="margin-bottom:12px"></select>
+        </div>
         <label>Paid To</label><select id="payTo" style="margin-bottom:12px"></select>
         <label>Amount (AED)</label><input id="payAmt" type="number" step="0.01" min="0.01" inputmode="decimal" required style="margin-bottom:12px" placeholder="0.00">
         <label>Date</label><input id="payDate" type="date" required style="margin-bottom:16px">
-        <button class="btn" style="margin-top:0;background:#059669">Submit Payment for Approval</button>
+        <button id="paySubmitBtn" class="btn" style="margin-top:0;background:#059669">Submit Payment for Approval</button>
       </form>
     </div>
   </div>
@@ -1578,7 +1581,7 @@ var cur = sid ? (users.find(function(x){ return x.u===sid && x.active!==false; }
 if(!TOKEN) cur = null;
 var isDarkPage = localStorage.getItem("r110_theme") === "dark";
 var monthlyChartInstance = null, categoryChartInstance = null, editingGroupIdx = -1;
-var activeChatTarget = "group_room110", longPressTimer = null, forceChatScroll = true;
+var activeChatTarget = "", longPressTimer = null, forceChatScroll = true;
 
 function pingUserActivity(shouldSave) {
   if(!cur) return;
@@ -3100,9 +3103,16 @@ function renderExpensesTab() {
   });
   $("expList").innerHTML = html || '<div style="font-size:13px;color:#6b7280;font-style:italic;padding:14px 0">Nothing recorded in this period.</div>';
 
-  var myPays = payments.filter(function(p){ return p.verified && (sameName(p.from, cName) || sameName(p.to, cName)) && p.date.slice(0, 7) === ym; }).sort(function(a, b){ return a.date < b.date ? 1 : -1; });
+  var myPays = payments.filter(function(p){
+    if(p.date.slice(0, 7) !== ym) return false;
+    return isSuper() ? true : (p.verified && (sameName(p.from, cName) || sameName(p.to, cName)));
+  }).sort(function(a, b){ return a.date < b.date ? 1 : -1; });
   $("payListCard").className = myPays.length ? "card" : "card hide";
   $("payList").innerHTML = myPays.map(function(p){
+    if(isSuper()) {
+      var stBadge = p.verified ? ' (Verified)' : ' (Pending)';
+      return '<div class="exp-row"><div><div class="exp-row-title">' + escHtml(p.from) + ' &rarr; ' + escHtml(p.to) + stBadge + '</div><div class="exp-row-sub">' + fmtDate(p.date) + '</div></div><div style="display:flex;align-items:center;gap:6px"><div class="exp-row-amt" style="color:' + (p.verified ? '#059669' : '#d97706') + '">AED ' + money(p.amt) + '</div><button class="btn btn-s" style="background:#2563eb;padding:5px 8px" onclick="openPaymentModal(' + p.id + ')"><i class="fa-solid fa-pen"></i></button><button class="btn btn-s" style="background:#6b7280;padding:5px 9px" onclick="delPay(' + p.id + ')"><i class="fa-solid fa-trash"></i></button></div></div>';
+    }
     var sent = sameName(p.from, cName);
     return '<div class="exp-row"><div><div class="exp-row-title">' + (sent ? 'Paid to ' + escHtml(p.to) : 'Received from ' + escHtml(p.from)) + ' (Verified)</div><div class="exp-row-sub">' + fmtDate(p.date) + '</div></div><div style="display:flex;align-items:center;gap:6px"><div class="exp-row-amt" style="color:' + (sent ? '#dc2626' : '#059669') + '">' + (sent ? '-' : '+') + 'AED ' + money(p.amt) + '</div>' + ((sent || isSuper()) ? '<button class="btn btn-s" style="background:#6b7280;padding:5px 9px" onclick="delPay(' + p.id + ')"><i class="fa-solid fa-trash"></i></button>' : '') + '</div></div>';
   }).join('');
@@ -3150,20 +3160,65 @@ function openExpBoardingPass(id) {
   pushNavState("modal");
   $("expBoardingModal").className = "modal-overlay";
 }
-function openPaymentModal() {
+var editingPayId = null;
+function openPaymentModal(payId) {
   var cName = cur.firstName || cur.name;
-  var recipients = users.filter(function(u){ return u.active !== false && u.r !== "superadmin" && memberName(u) !== cName; });
-  $("payTo").innerHTML = recipients.map(function(u){ var n = memberName(u); return '<option value="' + escHtml(n) + '">' + escHtml(n) + '</option>'; }).join('') || '<option value="">No valid recipients available</option>';
-  $("payAmt").value = ""; $("payDate").value = todayISO(); pushNavState("modal"); $("paymentModal").className = "modal-overlay";
+  var p = (payId && isSuper()) ? payments.find(function(x){ return x.id == payId; }) : null;
+  editingPayId = p ? p.id : null;
+  var activeMembers = users.filter(function(u){ return u.active !== false && u.r !== "superadmin"; });
+  if(isSuper()) {
+    $("payFromBox").className = "";
+    $("payFrom").innerHTML = activeMembers.map(function(u){ var n = memberName(u); return '<option value="' + escHtml(n) + '">' + escHtml(n) + '</option>'; }).join('') || '<option value="">No valid members available</option>';
+    $("payTo").innerHTML = activeMembers.map(function(u){ var n = memberName(u); return '<option value="' + escHtml(n) + '">' + escHtml(n) + '</option>'; }).join('') || '<option value="">No valid recipients available</option>';
+    if(p) {
+      var fromMatch = activeMembers.find(function(u){ return sameName(memberName(u), p.from); });
+      var toMatch = activeMembers.find(function(u){ return sameName(memberName(u), p.to); });
+      if(fromMatch) $("payFrom").value = memberName(fromMatch);
+      if(toMatch) $("payTo").value = memberName(toMatch);
+      $("payModalTitle").textContent = "Edit Payment";
+      $("payModalDesc").textContent = "Update who paid, recipient, amount, or date. Verification status is preserved.";
+      $("paySubmitBtn").textContent = "Save Payment Changes";
+    } else {
+      if(activeMembers.length > 1) $("payTo").value = memberName(activeMembers[1]);
+      $("payModalTitle").textContent = "Record Payment (Super Admin)";
+      $("payModalDesc").textContent = "Select who paid and who received. Requires verification by recipient.";
+      $("paySubmitBtn").textContent = "Submit Payment for Approval";
+    }
+  } else {
+    $("payFromBox").className = "hide";
+    var recipients = activeMembers.filter(function(u){ return memberName(u) !== cName; });
+    $("payTo").innerHTML = recipients.map(function(u){ var n = memberName(u); return '<option value="' + escHtml(n) + '">' + escHtml(n) + '</option>'; }).join('') || '<option value="">No valid recipients available</option>';
+    $("payModalTitle").textContent = "Record Payment";
+    $("payModalDesc").textContent = "Money you paid to a room mate or landlord to settle your dues. Requires verification by recipient.";
+    $("paySubmitBtn").textContent = "Submit Payment for Approval";
+  }
+  $("payAmt").value = p ? p.amt : "";
+  $("payDate").value = p ? (p.date || todayISO()) : todayISO();
+  pushNavState("modal");
+  $("paymentModal").className = "modal-overlay";
 }
 function savePayment(e) {
   e.preventDefault();
-  var to = $("payTo").value, amt = parseFloat($("payAmt").value), date = $("payDate").value || todayISO(), cName = cur.firstName || cur.name;
+  var cName = cur.firstName || cur.name;
+  var from = isSuper() ? $("payFrom").value : cName;
+  var to = $("payTo").value, amt = parseFloat($("payAmt").value), date = $("payDate").value || todayISO();
+  if(!from) return alert("Select who paid.");
   if(!to) return alert("No recipient to pay.");
+  if(sameName(from, to)) return alert("Payer and recipient cannot be the same person.");
   if(!(amt > 0)) return alert("Enter a valid amount");
-  var newPay = { id: Date.now(), date: date, from: cName, to: to, amt: amt, verified: false };
+  if(editingPayId && isSuper()) {
+    var ep = payments.find(function(x){ return x.id == editingPayId; });
+    if(ep) {
+      ep.from = from; ep.to = to; ep.amt = amt; ep.date = date;
+      editingPayId = null;
+      closeModals(); save(true); alert("Payment updated successfully!");
+      return;
+    }
+    editingPayId = null;
+  }
+  var newPay = { id: Date.now(), date: date, from: from, to: to, amt: amt, verified: false };
   payments.push(newPay);
-  addNotification(to, "Payment Verification Needed", cName + " recorded a payment of AED " + money(amt) + " sent to you. Please verify and approve.", "payment_request", { paymentId: newPay.id }, true);
+  addNotification(to, "Payment Verification Needed", from + " recorded a payment of AED " + money(amt) + " sent to you. Please verify and approve.", "payment_request", { paymentId: newPay.id }, true);
   closeModals(); save(true); alert("Payment submitted successfully! Waiting for " + to + " to verify and approve.");
 }
 function verifyPaymentRequest(paymentId, approved, notifId) {
@@ -3173,11 +3228,11 @@ function verifyPaymentRequest(paymentId, approved, notifId) {
     if(approved) {
       p.verified = true;
       msgs.push({ id: Math.floor(Date.now() + Math.random() * 10000), sender: "Super Admin", target: "group_room110", text: "✅ <b>Payment Approved</b><br>" + escHtml(p.from) + " paid <b>AED " + money(p.amt) + "</b> to " + escHtml(p.to) + " (verified by " + escHtml(cName) + ").", timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: true, delivered: true, isRead: false, reactions: {} });
-      addNotification(p.from, "Payment Approved", cur.firstName + " verified and approved your payment of AED " + money(p.amt) + ".", "payment_verified", null, true);
+      addNotification(p.from, "Payment Approved", cName + " verified and approved your payment of AED " + money(p.amt) + ".", "payment_verified", null, true);
       alert("Payment approved successfully!");
     } else {
       deletedPayIds[String(paymentId)] = true; payments = payments.filter(function(x){ return x.id != paymentId; });
-      addNotification(p.from, "Payment Rejected", cur.firstName + " rejected your payment record of AED " + money(p.amt) + ".", "payment_verified", null, true);
+      addNotification(p.from, "Payment Rejected", cName + " rejected your payment record of AED " + money(p.amt) + ".", "payment_verified", null, true);
       alert("Payment record rejected.");
     }
   }
@@ -3532,7 +3587,7 @@ if($("activeChatInput")) {
   $("activeChatInput").addEventListener("focus", function(){ setTimeout(syncChatViewport, 60); setTimeout(syncChatViewport, 300); });
   $("activeChatInput").addEventListener("blur", function(){ setTimeout(syncChatViewport, 80); setTimeout(syncChatViewport, 300); });
 }
-function backToChatList() { document.body.classList.remove("chat-thread-open", "kb-open"); syncChatViewport(); $("chatSidebar").style.display = "flex"; $("chatMainPane").className = "chat-main-pane hide"; renderChatContactsList(); }
+function backToChatList() { activeChatTarget = ""; document.body.classList.remove("chat-thread-open", "kb-open"); syncChatViewport(); $("chatSidebar").style.display = "flex"; $("chatMainPane").className = "chat-main-pane hide"; renderChatContactsList(); }
 function toggleChatSearch() {
   var row = $("chatSearchRow"); if(!row) return;
   var opening = row.classList.contains("hide");
@@ -3667,6 +3722,7 @@ function setChatTheme(themeId) {
   save(true);
 }
 function renderChatActivePane() {
+  if(!activeChatTarget) return;
   applyChatTheme();
   var nameEl = $("activeChatName"), statusEl = $("activeChatStatus"), avatarEl = $("activeChatAvatar"), badgeEl = $("activeChatBadge");
   var badgeWrap = $("chatBadgeWrap"), callActions = $("chatCallActions"), callBtn = $("chatCallBtn"), waBtn = $("chatWaBtn");
@@ -3707,6 +3763,7 @@ function renderChatActivePane() {
 }
 
 function renderChatMessages() {
+  if(!activeChatTarget) return;
   var sc = $("chatMessagesScroll"), wasAtBottom = (sc.scrollHeight - sc.scrollTop - sc.clientHeight) < 80, cName = cur.firstName || cur.name;
   var clearedAt = getChatClearTs(activeChatTarget), hiddenMap = getHiddenMsgMap();
   var targetMsgs = msgs.filter(function(m){
