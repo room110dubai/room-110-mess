@@ -3503,18 +3503,18 @@ function buildSummaryPdf(ym) {
   var p2y = 40;
   doc.text("OPENING BALANCE AFTER PAYMENTS (" + monthLabel(ym).toUpperCase() + ")", 40, p2y + 10, { size: 10, bold: true, color: NAVY });
   p2y += 22;
-  var p2Cols = [340, 175], p2Xs = [40, 380];
+  var p2Cols = [165, 165], p2Xs = [40, 205], p2W = 330;
   function drawP2Head(y) {
-    doc.rect(40, y, 515, 22, NAVY);
+    doc.rect(40, y, p2W, 22, NAVY);
     doc.text("Name", p2Xs[0] + 8, y + 15, { size: 8.5, bold: true, color: "#ffffff", align: "left" });
     doc.text("Opening Balance - Payments", p2Xs[1] + p2Cols[1] - 8, y + 15, { size: 8.5, bold: true, color: "#ffffff", align: "right" });
     return y + 22;
   }
   function drawP2Row(y, nameTxt, amtObj, opt) {
     opt = opt || {};
-    if(opt.fill) doc.rect(40, y, 515, 20, opt.fill);
-    doc.line(40, y + 20, 555, y + 20, "#e5e7eb", 0.4);
-    doc.text(doc.fit(nameTxt, p2Cols[0] - 16, 8.5, opt.bold), p2Xs[0] + 8, y + 13.5, { size: 8.5, bold: opt.bold, align: "left", color: INK });
+    if(opt.fill) doc.rect(40, y, p2W, 20, opt.fill);
+    doc.line(40, y + 20, 40 + p2W, y + 20, "#e5e7eb", 0.4);
+    doc.text(doc.fit(nameTxt, p2Cols[0] - 14, 8.5, opt.bold), p2Xs[0] + 8, y + 13.5, { size: 8.5, bold: opt.bold, align: "left", color: INK });
     if(amtObj !== null && amtObj !== "") {
       doc.text(amtObj.t, p2Xs[1] + p2Cols[1] - 8, y + 13.5, { size: 8.5, bold: opt.bold, align: "right", color: amtObj.c });
     }
