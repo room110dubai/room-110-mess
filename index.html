@@ -3492,6 +3492,52 @@ function buildSummaryPdf(ym) {
   ry = drawRow(ry, ["", "TOTAL", { t: balFmt(tOp), c: sgnCol(tOp) }, { t: money(tPd), c: GREEN }, { t: money(tSh), c: RED }, { t: signed(tAdj), c: sgnCol(tAdj) }, { t: balFmt(tNet), c: matched ? GRAY : RED }, matched ? "Matched" : "Check"], { fill: "#eff6ff", bold: true });
   ry = ensure(ry + 10);
   doc.text("Balance = Opening + Purchases - Expense + verified payments for " + monthLabel(ym) + ". Pending payments excluded.", 40, ry + 8, { size: 7.5, color: GRAY });
+
+  // Page 2: Opening Balance after Payments (excluding zero/null net amounts)
+  var p2List = list.map(function(r){
+    var rem = r.op + r.adj;
+    return { name: r.name + (r.active ? "" : " (arch.)"), rem: rem };
+  }).filter(function(r){ return Math.abs(r.rem) > 0.004; });
+
+  doc.addPage();
+  var p2y = 40;
+  doc.text("OPENING BALANCE AFTER PAYMENTS (" + monthLabel(ym).toUpperCase() + ")", 40, p2y + 10, { size: 10, bold: true, color: NAVY });
+  p2y += 22;
+  var p2Cols = [340, 175], p2Xs = [40, 380];
+  function drawP2Head(y) {
+    doc.rect(40, y, 515, 22, NAVY);
+    doc.text("Name", p2Xs[0] + 8, y + 15, { size: 8.5, bold: true, color: "#ffffff", align: "left" });
+    doc.text("Opening Balance - Payments", p2Xs[1] + p2Cols[1] - 8, y + 15, { size: 8.5, bold: true, color: "#ffffff", align: "right" });
+    return y + 22;
+  }
+  function drawP2Row(y, nameTxt, amtObj, opt) {
+    opt = opt || {};
+    if(opt.fill) doc.rect(40, y, 515, 20, opt.fill);
+    doc.line(40, y + 20, 555, y + 20, "#e5e7eb", 0.4);
+    doc.text(doc.fit(nameTxt, p2Cols[0] - 16, 8.5, opt.bold), p2Xs[0] + 8, y + 13.5, { size: 8.5, bold: opt.bold, align: "left", color: INK });
+    if(amtObj !== null && amtObj !== "") {
+      doc.text(amtObj.t, p2Xs[1] + p2Cols[1] - 8, y + 13.5, { size: 8.5, bold: opt.bold, align: "right", color: amtObj.c });
+    }
+    return y + 20;
+  }
+  function ensureP2(y) { return y + 20 > 790 ? (doc.addPage(), drawP2Head(40)) : y; }
+
+  p2y = drawP2Head(p2y);
+  var p2Tot = 0;
+  p2List.forEach(function(r, i){
+    p2y = ensureP2(p2y);
+    p2Tot += r.rem;
+    p2y = drawP2Row(p2y, r.name, { t: balFmt(r.rem), c: sgnCol(r.rem) }, { fill: i % 2 ? "#f8fafc" : null });
+  });
+  if(!p2List.length) {
+    p2y = ensureP2(p2y);
+    p2y = drawP2Row(p2y, "No pending opening balances", "");
+  }
+  p2y = ensureP2(p2y);
+  p2y = drawP2Row(p2y, "TOTAL", { t: balFmt(p2Tot), c: sgnCol(p2Tot) }, { fill: "#eff6ff", bold: true });
+  p2y = ensureP2(p2y + 8);
+  doc.text("Net amount = Opening Balance adjusted for verified payments in " + monthLabel(ym) + ". Zero (settled) balances excluded.", 40, p2y + 8, { size: 7.5, color: GRAY });
+
   var total = doc.pages.length;
   for(var pg = 0; pg < total; pg++) {
     doc.setPage(pg); doc.line(40, 810, 555, 810, "#d1d5db", 0.5);
