@@ -424,12 +424,14 @@ body.ny-home .hdr-ny-badge{display:inline-flex}
 .ny-2027-svg{height:32px;width:auto;display:block;overflow:visible}
 .ny-year-g{transform-box:fill-box;transform-origin:center;animation:nyfloat 2.6s ease-in-out infinite}
 @keyframes nyfloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.03)}}
+.ny-roll-g{animation:nyRoll6to7 5.6s cubic-bezier(0.22,1,0.36,1) infinite}
+@keyframes nyRoll6to7{0%,20%{transform:translateY(0)}36%,88%{transform:translateY(-36px)}96%,100%{transform:translateY(0)}}
 .ny-fw{transform-box:fill-box;transform-origin:center;animation:fwburst 1.8s ease-out infinite}
 .ny-fw.d2{animation-delay:.9s}
 @keyframes fwburst{0%{transform:scale(.4);opacity:1}70%{transform:scale(1.15);opacity:.85}100%{transform:scale(1.3);opacity:0}}
 body.ny-home .top-logo [fill="#1e3a8a"]{fill:url(#nyLogoGrad)!important}
 body.ny-home .top-logo [stroke="#1e3a8a"]{stroke:url(#nyLogoGrad)!important}
-@media (prefers-reduced-motion:reduce){.nyspark,.ny-year-g,.ny-fw{animation:none}}
+@media (prefers-reduced-motion:reduce){.nyspark,.ny-year-g,.ny-fw,.ny-roll-g{animation:none}.ny-roll-g{transform:translateY(-36px)}}
 body.dec-home{background:linear-gradient(135deg,rgba(56,189,248,0.18) 0%,rgba(248,250,252,0.94) 38%,rgba(14,165,233,0.16) 76%,rgba(30,58,138,0.14) 100%) fixed!important}
 body.dec-home::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 14% 14%,rgba(56,189,248,0.18),transparent 42%),radial-gradient(circle at 86% 84%,rgba(30,58,138,0.14),transparent 45%)}
 body.dec-home .header-curved-box,body.dec-home .card,body.dec-home .welcome-profile-card,body.dec-home .chat-container,body.dec-home .notif-container{background:rgba(255,255,255,0.68)!important;backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(14,165,233,0.24)!important;box-shadow:0 10px 28px rgba(14,165,233,0.08)}
@@ -639,8 +641,15 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
               <line x1="109" y1="9" x2="112" y2="12" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/>
               <line x1="120" y1="20" x2="123" y2="23" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
             </g>
+            <clipPath id="nyDigitClip"><rect x="77" y="8" width="28" height="36"/></clipPath>
             <g class="ny-year-g">
-              <text id="hdrNyYear" x="66" y="38" text-anchor="middle" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" letter-spacing="-1" fill="url(#nyYearGrad)">2027</text>
+              <text id="hdrNyPrefix" x="78" y="38" text-anchor="end" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" letter-spacing="-1" fill="url(#nyYearGrad)">202</text>
+              <g clip-path="url(#nyDigitClip)">
+                <g class="ny-roll-g">
+                  <text id="hdrNyOld" x="79" y="38" text-anchor="start" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" fill="url(#nyYearGrad)">6</text>
+                  <text id="hdrNyNew" x="79" y="74" text-anchor="start" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" fill="url(#nyYearGrad)">7</text>
+                </g>
+              </g>
             </g>
           </svg>
         </span>
@@ -756,6 +765,7 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
           <div id="expTabOverdueAmt" style="font-size:18px;font-weight:900;color:#dc2626;margin-top:2px">AED 0.00</div>
         </div>
         <button id="expPayNowBtn" class="btn btn-s" style="background:#059669;margin:0" onclick="openPaymentModal()"><i class="fa-solid fa-money-bill-transfer"></i> Pay Now</button>
+        <div id="expPayPendingBadge" class="hide" style="font-size:11px;font-weight:800;color:#b45309;background:#fef3c7;border:1px solid #fcd34d;padding:5px 10px;border-radius:10px;text-align:right;max-width:170px;line-height:1.3"></div>
       </div>
 
       <div class="card" style="padding:16px">
@@ -2781,7 +2791,7 @@ function renderNatDay() {
   document.body.classList.toggle("xmas-home", !!xmas && !!cur);
   document.body.classList.toggle("ny-home", !xmas && !!ny && !!cur);
   document.body.classList.toggle("dec-home", !xmas && !ny && !!dec && !!cur);
-  if(ny && $("hdrNyYear")) $("hdrNyYear").textContent = ny.year;
+  if(ny && $("hdrNyPrefix")) { var yrS = String(ny.year), prS = String(ny.year - 1); $("hdrNyPrefix").textContent = yrS.slice(0, -1); if($("hdrNyOld")) $("hdrNyOld").textContent = prS.slice(-1); if($("hdrNyNew")) $("hdrNyNew").textContent = yrS.slice(-1); }
   var gs = $("globalSnow");
   if(gs) {
     if((!!dec || !!xmas) && !!cur) {
@@ -2872,20 +2882,21 @@ function onSplitTypeChange() {
   var stEl = $("stype"); if(!stEl) return;
   if(!stEl.value) stEl.value = isGuest() ? "c" : "a";
   var st = stEl.value, cbox = $("cbox"), hint = $("splitHint");
-  var splitUsers = users.filter(function(u){ return u.active !== false && (isMess(u) || u.r === "guest"); }).slice().sort(function(a, b){
-    var ag = a.r === "guest" ? 1 : 0, bg = b.r === "guest" ? 1 : 0;
-    return ag !== bg ? ag - bg : memberName(a).localeCompare(memberName(b));
+  var splitUsers = users.filter(function(u){ return u.active !== false && (isMess(u) || u.r === "guest" || u.r === "landlord"); }).slice().sort(function(a, b){
+    var ar = a.r === "guest" ? 1 : (a.r === "landlord" ? 2 : 0), br = b.r === "guest" ? 1 : (b.r === "landlord" ? 2 : 0);
+    return ar !== br ? ar - br : memberName(a).localeCompare(memberName(b));
   });
+  function roleTag(u) { return u.r === "guest" ? " (Guest)" : (u.r === "landlord" ? " (Landlord)" : ""); }
   if(st === "custom") {
     cbox.className = "cks";
     cbox.innerHTML = splitUsers.map(function(u){
-      var n = memberName(u);
-      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;width:100%"><span style="font-size:13px;font-weight:600;color:#374151">' + escHtml(n) + (u.r === "guest" ? ' <span style="font-size:10px;color:#6b7280;font-weight:700">(Guest)</span>' : '') + '</span><input type="number" step="any" min="0" placeholder="0.00" class="custom-split-input" data-name="' + escHtml(n) + '" oninput="validateCustomSplitTotal()" style="width:100px;height:34px;padding:4px 8px;font-size:13px"></div>';
+      var n = memberName(u), rt = roleTag(u);
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;width:100%"><span style="font-size:13px;font-weight:600;color:#374151">' + escHtml(n) + (rt ? ' <span style="font-size:10px;color:#6b7280;font-weight:700">' + rt.trim() + '</span>' : '') + '</span><input type="number" step="any" min="0" placeholder="0.00" class="custom-split-input" data-name="' + escHtml(n) + '" oninput="validateCustomSplitTotal()" style="width:100px;height:34px;padding:4px 8px;font-size:13px"></div>';
     }).join('');
     validateCustomSplitTotal();
   } else if(st === "c") {
     cbox.className = "cks chips";
-    cbox.innerHTML = '<div style="width:100%;display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:#6b7280;font-weight:600">Tap to select members</span><span><button type="button" class="linkbtn" onclick="selectAllMembers(true)">Select all</button><button type="button" class="linkbtn" onclick="selectAllMembers(false)">Clear</button></span></div>' + splitUsers.map(function(u){ return chipHtml("mck", memberName(u), false, "updateSpecificHint()", u.r === "guest" ? memberName(u) + " (Guest)" : null); }).join('');
+    cbox.innerHTML = '<div style="width:100%;display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:#6b7280;font-weight:600">Tap to select members</span><span><button type="button" class="linkbtn" onclick="selectAllMembers(true)">Select all</button><button type="button" class="linkbtn" onclick="selectAllMembers(false)">Clear</button></span></div>' + splitUsers.map(function(u){ var rt = roleTag(u); return chipHtml("mck", memberName(u), false, "updateSpecificHint()", rt ? memberName(u) + rt : null); }).join('');
     hint.innerHTML = "Select at least 1 member.";
   } else {
     cbox.className = "cks hide";
@@ -3098,7 +3109,17 @@ function renderExpensesTab() {
   var odState = "settled";
   if($("expTabOverdueBox")) $("expTabOverdueBox").style.display = "flex";
   if($("expTabOverdueAmt") && $("expTabOverdueTitle")) odState = applyOverdueUI($("expTabOverdueTitle"), $("expTabOverdueAmt"), netPrev, ym);
-  if($("expPayNowBtn")) $("expPayNowBtn").style.display = odState === "payable" ? "" : "none";
+  var myPendingPay = payments.find(function(p){ return !p.verified && sameName(p.from, cName) && p.date.slice(0, 7) === ym; });
+  if(myPendingPay && odState === "payable") {
+    if($("expPayNowBtn")) $("expPayNowBtn").style.display = "none";
+    if($("expPayPendingBadge")) {
+      $("expPayPendingBadge").textContent = "Payment done to " + myPendingPay.to + " (AED " + money(myPendingPay.amt) + ") — waiting for approval";
+      $("expPayPendingBadge").className = "";
+    }
+  } else {
+    if($("expPayPendingBadge")) $("expPayPendingBadge").className = "hide";
+    if($("expPayNowBtn")) $("expPayNowBtn").style.display = odState === "payable" ? "" : "none";
+  }
 
   var entries = [], purchTotal = 0, shareTotal = 0, purchCnt = 0, shareCnt = 0;
   exps.forEach(function(x){
@@ -3198,6 +3219,14 @@ function openExpBoardingPass(id) {
 var editingPayId = null;
 function openPaymentModal(payId) {
   var cName = cur.firstName || cur.name;
+  if(!payId && !isSuper()) {
+    var curYm = selectedExpYM || todayISO().slice(0, 7);
+    var pendingOut = payments.find(function(x){ return !x.verified && sameName(x.from, cName) && x.date.slice(0, 7) === curYm; });
+    if(pendingOut) {
+      alert("Payment done to " + pendingOut.to + " (AED " + money(pendingOut.amt) + "). Please wait for " + pendingOut.to + " to approve.");
+      return;
+    }
+  }
   var p = (payId && isSuper()) ? payments.find(function(x){ return x.id == payId; }) : null;
   editingPayId = p ? p.id : null;
   var activeMembers = users.filter(function(u){ return u.active !== false && u.r !== "superadmin"; });
@@ -3250,6 +3279,13 @@ function savePayment(e) {
       return;
     }
     editingPayId = null;
+  }
+  if(!isSuper()) {
+    var dupPend = payments.find(function(x){ return !x.verified && sameName(x.from, from) && x.date.slice(0, 7) === date.slice(0, 7); });
+    if(dupPend) {
+      closeModals();
+      return alert("Payment done to " + dupPend.to + " (AED " + money(dupPend.amt) + "). Please wait for " + dupPend.to + " to approve.");
+    }
   }
   var newPay = { id: Date.now(), date: date, from: from, to: to, amt: amt, verified: false };
   payments.push(newPay);
@@ -4485,22 +4521,24 @@ function openEditExp(id) {
   $("eeVendor").innerHTML = '<option value="">-- No vendor --</option>' + optList(vendors.map(function(v){ return v.name; }), x.vendor || "");
   $("eeNote").value = x.note || "";
   $("eePby").innerHTML = optList(users.filter(function(u){ return u.active !== false; }).map(memberName), x.pb);
-  var names = users.filter(function(u){ return u.active !== false && (isMess(u) || u.r === "guest"); }).map(memberName);
+  var names = users.filter(function(u){ return u.active !== false && (isMess(u) || u.r === "guest" || u.r === "landlord"); }).map(memberName);
   var activeList = x.al || Object.keys(x.splits || {});
   activeList.forEach(function(n){ if(names.indexOf(n) === -1) names.push(n); });
-  function isGuestName(n) { var u = users.find(function(t){ return memberName(t) === n; }); return !!(u && u.r === "guest"); }
+  function nameRoleRank(n) { var u = users.find(function(t){ return memberName(t) === n; }); return u ? (u.r === "guest" ? 1 : (u.r === "landlord" ? 2 : 0)) : 0; }
+  function nameRoleTag(n) { var r = nameRoleRank(n); return r === 1 ? " (Guest)" : (r === 2 ? " (Landlord)" : ""); }
   names.sort(function(a, b){
-    var ag = isGuestName(a) ? 1 : 0, bg = isGuestName(b) ? 1 : 0;
+    var ag = nameRoleRank(a), bg = nameRoleRank(b);
     return ag !== bg ? ag - bg : a.localeCompare(b);
   });
 
   var isCustom = x.splitMode === "custom" || (!x.splitMode && x.splits && Object.values(x.splits).some(function(v, _, arr){ return Math.abs(v - arr[0]) > 0.15; }));
-  window._eeNames = names; window._eeIsGuest = isGuestName;
+  window._eeNames = names; window._eeRoleTag = nameRoleTag;
   $("eeCbox").innerHTML = isCustom ? names.map(function(n){
-    var val = x.splits && x.splits[n] !== undefined ? x.splits[n] : "";
-    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;width:100%"><span style="font-size:13px;font-weight:600;color:#374151">' + escHtml(n) + (isGuestName(n) ? ' <span style="font-size:10px;color:#6b7280;font-weight:700">(Guest)</span>' : '') + '</span><input type="number" step="any" min="0" placeholder="0.00" class="ee-custom-split-input" data-name="' + escHtml(n) + '" value="' + val + '" oninput="validateEditCustomSplitTotal()" style="width:100px;height:34px;padding:4px 8px;font-size:13px"></div>';
+    var val = x.splits && x.splits[n] !== undefined ? x.splits[n] : "", rt = nameRoleTag(n);
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;width:100%"><span style="font-size:13px;font-weight:600;color:#374151">' + escHtml(n) + (rt ? ' <span style="font-size:10px;color:#6b7280;font-weight:700">' + rt.trim() + '</span>' : '') + '</span><input type="number" step="any" min="0" placeholder="0.00" class="ee-custom-split-input" data-name="' + escHtml(n) + '" value="' + val + '" oninput="validateEditCustomSplitTotal()" style="width:100px;height:34px;padding:4px 8px;font-size:13px"></div>';
   }).join('') : names.map(function(n){
-    return chipHtml("eck", n, activeList.indexOf(n) > -1, "", isGuestName(n) ? n + " (Guest)" : null);
+    var rt = nameRoleTag(n);
+    return chipHtml("eck", n, activeList.indexOf(n) > -1, "", rt ? n + rt : null);
   }).join('');
   $("eeCbox").dataset.mode = isCustom ? "custom" : "equal"; $("eeCbox").className = isCustom ? "cks" : "cks chips";
   if($("eeToEqualBtn")) $("eeToEqualBtn").className = isCustom ? "btn btn-s" : "btn btn-s hide";
@@ -4509,10 +4547,11 @@ function openEditExp(id) {
   pushNavState("modal"); $("editExpModal").className = "modal-overlay";
 }
 function switchEditToEqual() {
-  var names = window._eeNames || [], isGuestName = window._eeIsGuest || function(){ return false; };
+  var names = window._eeNames || [], roleTagFn = window._eeRoleTag || function(){ return ""; };
   var active = Array.prototype.map.call(document.querySelectorAll(".ee-custom-split-input"), function(inp){ return parseFloat(inp.value) > 0 ? inp.getAttribute("data-name") : null; }).filter(Boolean);
   $("eeCbox").innerHTML = names.map(function(n){
-    return chipHtml("eck", n, active.indexOf(n) > -1, "", isGuestName(n) ? n + " (Guest)" : null);
+    var rt = roleTagFn(n);
+    return chipHtml("eck", n, active.indexOf(n) > -1, "", rt ? n + rt : null);
   }).join('');
   $("eeCbox").dataset.mode = "equal"; $("eeCbox").className = "cks chips";
   if($("eeToEqualBtn")) $("eeToEqualBtn").className = "btn btn-s hide";
