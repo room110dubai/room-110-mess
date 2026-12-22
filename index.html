@@ -2206,16 +2206,23 @@ function pruneOldNotifications() {
 function markAllNotificationsRead() {
   var cName = cur.firstName || cur.name;
   setNotifReadTs(cName);
-  notifications.forEach(function(n){ if(n.targetUser === "all" || n.targetUser === cName) n.read = true; });
+  notifications.forEach(function(n){ if(n.targetUser === "all" || sameName(n.targetUser, cName)) n.read = true; });
   save(true); renderNotificationsList();
 }
 
 function renderNotificationsList() {
   pruneOldNotifications();
   var cName = cur.firstName || cur.name;
-  var myNotifs = notifications.filter(function(n){ return n.targetUser === "all" || n.targetUser === cName; }).sort(function(a, b){ return Number(b.time || 0) - Number(a.time || 0); });
+  var myNotifs = notifications.filter(function(n){ return n.targetUser === "all" || sameName(n.targetUser, cName); }).sort(function(a, b){ return Number(b.time || 0) - Number(a.time || 0); });
+  var coveredPayIds = {};
+  myNotifs.forEach(function(n){ if(n.type === 'payment_request' && n.meta && n.meta.paymentId != null) coveredPayIds[String(n.meta.paymentId)] = true; });
+  // Fallback: always surface unverified payments sent to me even if the notification record was dropped/delayed
+  var missingPending = payments.filter(function(p){ return !p.verified && sameName(p.to, cName) && !coveredPayIds[String(p.id)]; }).sort(function(a, b){ return Number(b.id || 0) - Number(a.id || 0); });
+  var pendingHtml = missingPending.map(function(p){
+    return '<div class="notif-card unread"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-weight:700;font-size:14px;color:#111">Payment Verification Needed</div><div style="font-size:10px;color:#6b7280">' + escHtml(fmtDate(p.date)) + '</div></div><div style="font-size:13px;color:#374151;line-height:1.4">' + escHtml(p.from) + ' recorded a payment of AED ' + money(p.amt) + ' sent to you. Please verify and approve.</div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-s" style="background:#059669;padding:6px 12px" onclick="verifyPaymentRequest(' + p.id + ', true, 0)">Verify & Approve</button><button class="btn btn-s" style="background:#dc2626;padding:6px 12px" onclick="verifyPaymentRequest(' + p.id + ', false, 0)">Reject</button></div></div>';
+  }).join('');
   var todayStr = todayISO(), yestD = new Date(); yestD.setDate(yestD.getDate() - 1); var yestStr = toISO(yestD), lastDay = "";
-  $("notifListScroll").innerHTML = myNotifs.map(function(n){
+  var listHtml = myNotifs.map(function(n){
     var dObj = new Date(Number(n.time) || Date.now()), nDay = toISO(dObj), dayHdr = "";
     if(nDay !== lastDay) {
       lastDay = nDay;
@@ -2224,14 +2231,20 @@ function renderNotificationsList() {
     }
     var timeStr = get12HourShort(dObj);
     var act = "";
-    if(n.type === 'payment_request' && !n.verified && n.targetUser === cName) {
-      act = '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-s" style="background:#059669;padding:6px 12px" onclick="verifyPaymentRequest(' + n.meta.paymentId + ', true, ' + n.id + ')">Verify & Approve</button><button class="btn btn-s" style="background:#dc2626;padding:6px 12px" onclick="verifyPaymentRequest(' + n.meta.paymentId + ', false, ' + n.id + ')">Reject</button></div>';
-    } else if(n.type === 'payment_request' && n.verified) {
-      act = '<div style="font-size:11px;color:#059669;font-weight:700;margin-top:4px"><i class="fa-solid fa-check"></i> Approved & Verified</div>';
+    if(n.type === 'payment_request' && n.meta && n.meta.paymentId != null) {
+      var pObj = payments.find(function(x){ return x.id == n.meta.paymentId; });
+      if((pObj && pObj.verified) || n.verified === true) {
+        act = '<div style="font-size:11px;color:#059669;font-weight:700;margin-top:4px"><i class="fa-solid fa-check"></i> Approved & Verified</div>';
+      } else if(n.verified === false && !pObj) {
+        act = '<div style="font-size:11px;color:#dc2626;font-weight:700;margin-top:4px"><i class="fa-solid fa-xmark"></i> Rejected</div>';
+      } else if(pObj && !pObj.verified && sameName(n.targetUser, cName)) {
+        act = '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn btn-s" style="background:#059669;padding:6px 12px" onclick="verifyPaymentRequest(' + n.meta.paymentId + ', true, ' + n.id + ')">Verify & Approve</button><button class="btn btn-s" style="background:#dc2626;padding:6px 12px" onclick="verifyPaymentRequest(' + n.meta.paymentId + ', false, ' + n.id + ')">Reject</button></div>';
+      }
     }
     var unread = !isNotifRead(n, cName);
     return dayHdr + '<div class="notif-card ' + (unread ? 'unread' : '') + '"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="font-weight:700;font-size:14px;color:#111">' + escHtml(n.title) + '</div><div style="font-size:10px;color:#6b7280">' + timeStr + '</div></div><div style="font-size:13px;color:#374151;line-height:1.4">' + escHtml(n.body) + '</div>' + act + '</div>';
-  }).join('') || '<div style="text-align:center;color:#6b7280;font-size:13px;margin-top:30px">No notifications in the last 15 days.</div>';
+  }).join('');
+  $("notifListScroll").innerHTML = (pendingHtml ? '<div class="exp-date-head" style="margin:6px 2px 2px">Pending Approvals</div>' + pendingHtml : '') + listHtml || '<div style="text-align:center;color:#6b7280;font-size:13px;margin-top:30px">No notifications in the last 15 days.</div>';
   var hadUnread = myNotifs.some(function(n){ return !isNotifRead(n, cName); });
   setNotifReadTs(cName);
   myNotifs.forEach(function(n){ n.read = true; });
@@ -2244,9 +2257,10 @@ function updateDockBadges() {
   var cName = cur.firstName || cur.name;
   var unreadChats = msgs.filter(function(m){ return (m.target===cName || m.target==='group_room110' || m.target==='superadmin_channel' || !m.target) && !isReadByMe(m, cName) && m.sender!==cName; }).length;
   if($("chatUnreadDot")) $("chatUnreadDot").className = unreadChats > 0 ? "dock-dot" : "dock-dot hide";
-  var unreadNotifs = notifications.filter(function(n){ return (n.targetUser === "all" || n.targetUser === cName) && !isNotifRead(n, cName); }).length;
-  if($("notifBadge")) $("notifBadge").className = unreadNotifs > 0 ? "dock-dot" : "dock-dot hide";
-  if($("profileNotifDot")) $("profileNotifDot").className = unreadNotifs > 0 ? "dock-dot" : "dock-dot hide";
+  var unreadNotifs = notifications.filter(function(n){ return (n.targetUser === "all" || sameName(n.targetUser, cName)) && !isNotifRead(n, cName); }).length;
+  var pendingPays = payments.filter(function(p){ return !p.verified && sameName(p.to, cName); }).length;
+  if($("notifBadge")) $("notifBadge").className = (unreadNotifs > 0 || pendingPays > 0) ? "dock-dot" : "dock-dot hide";
+  if($("profileNotifDot")) $("profileNotifDot").className = (unreadNotifs > 0 || pendingPays > 0) ? "dock-dot" : "dock-dot hide";
 }
 
 var PROF_PAGES = ["ec","contacts","members","services","dewa","etisalat","vacation","appearance","faceid","push"];
@@ -3239,26 +3253,35 @@ function savePayment(e) {
   }
   var newPay = { id: Date.now(), date: date, from: from, to: to, amt: amt, verified: false };
   payments.push(newPay);
-  addNotification(to, "Payment Verification Needed", from + " recorded a payment of AED " + money(amt) + " sent to you. Please verify and approve.", "payment_request", { paymentId: newPay.id }, true);
-  closeModals(); save(true); alert("Payment submitted successfully! Waiting for " + to + " to verify and approve.");
+  addNotification(to, "Payment Verification Needed", from + " recorded a payment of AED " + money(amt) + " sent to you. Please verify and approve.", "payment_request", { paymentId: newPay.id }, false);
+  closeModals();
+  save(true);
+  setTimeout(function(){ alert("Payment submitted successfully! Waiting for " + to + " to verify and approve."); }, 120);
 }
 function verifyPaymentRequest(paymentId, approved, notifId) {
   var p = payments.find(function(x){ return x.id == paymentId; }), n = notifications.find(function(x){ return x.id == notifId; }), cName = cur.firstName || cur.name;
+  var msgText = "";
   if(p) {
-    if(p.to !== cName && !isSuper() && !isLandlord()) return alert("Only the payment recipient can verify or reject this transaction.");
+    if(!sameName(p.to, cName) && !isSuper() && !isLandlord()) return alert("Only the payment recipient can verify or reject this transaction.");
     if(approved) {
       p.verified = true;
       msgs.push({ id: Math.floor(Date.now() + Math.random() * 10000), sender: "Super Admin", target: "group_room110", text: "✅ <b>Payment Approved</b><br>" + escHtml(p.from) + " paid <b>AED " + money(p.amt) + "</b> to " + escHtml(p.to) + " (verified by " + escHtml(cName) + ").", timestamp: get12HourShort(new Date()), timeEpoch: Date.now(), isSystem: true, delivered: true, isRead: false, reactions: {} });
-      addNotification(p.from, "Payment Approved", cName + " verified and approved your payment of AED " + money(p.amt) + ".", "payment_verified", null, true);
-      alert("Payment approved successfully!");
+      addNotification(p.from, "Payment Approved", cName + " verified and approved your payment of AED " + money(p.amt) + ".", "payment_verified", null, false);
+      msgText = "Payment approved successfully!";
     } else {
       deletedPayIds[String(paymentId)] = true; payments = payments.filter(function(x){ return x.id != paymentId; });
-      addNotification(p.from, "Payment Rejected", cName + " rejected your payment record of AED " + money(p.amt) + ".", "payment_verified", null, true);
-      alert("Payment record rejected.");
+      addNotification(p.from, "Payment Rejected", cName + " rejected your payment record of AED " + money(p.amt) + ".", "payment_verified", null, false);
+      msgText = "Payment record rejected.";
     }
   }
-  if(n) { n.verified = approved; n.read = true; }
-  save(true); renderNotificationsList();
+  notifications.forEach(function(x){
+    if(x.id == notifId || (x.type === "payment_request" && x.meta && x.meta.paymentId == paymentId)) {
+      x.verified = approved; x.read = true;
+    }
+  });
+  save(true);
+  renderNotificationsList();
+  if(msgText) setTimeout(function(){ alert(msgText); }, 120);
 }
 function delPay(id) { if(confirm("Delete this payment?")) { deletedPayIds[String(id)] = true; payments = payments.filter(function(p){ return p.id != id; }); save(true); } }
 
