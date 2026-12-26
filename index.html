@@ -1883,7 +1883,22 @@ function setupFaceId(cb){
   });
 }
 var _waPreOpts = null;
+function isAndroidDevice(){ return /android/i.test(navigator.userAgent || ""); }
+function applyBiometricIcon(){
+  var btn = $("faceIdBtn");
+  if(!btn) return;
+  if(isAndroidDevice()) {
+    btn.innerHTML = '<i class="fa-solid fa-fingerprint" style="font-size:22px"></i>';
+    btn.title = "Sign in with Fingerprint";
+    btn.setAttribute("aria-label", "Sign in with Fingerprint");
+  } else {
+    btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2"/><path d="M16 4h2a2 2 0 0 1 2 2v2"/><path d="M20 16v2a2 2 0 0 1-2 2h-2"/><path d="M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9v1.5"/><path d="M15 9v1.5"/><path d="M12 9v3.5l-1 .5"/><path d="M9.5 15.5c.8.8 1.6 1.2 2.5 1.2s1.7-.4 2.5-1.2"/></svg>';
+    btn.title = "Sign in with Face ID";
+    btn.setAttribute("aria-label", "Sign in with Face ID");
+  }
+}
 function prefetchFaceIdOpts(){
+  applyBiometricIcon();
   if(!window.PublicKeyCredential) return;
   var savedU = "", savedCid = "";
   try { savedU = localStorage.getItem("r110_faceid_u") || ""; savedCid = localStorage.getItem("r110_faceid_cid") || ""; } catch(err) {}
@@ -4802,7 +4817,7 @@ function render(){
   }
 }
 
-if(cur) openDashboard(); else prefetchFaceIdOpts();
+applyBiometricIcon(); if(cur) openDashboard(); else prefetchFaceIdOpts();
 </script>
 </body>
 </html>
