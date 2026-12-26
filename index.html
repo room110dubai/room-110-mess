@@ -4677,7 +4677,7 @@ function render(){
   $("tot").innerText = "AED " + (isSuper() ? s.tot : myAllShare).toFixed(2);
   $("totLabel").innerText = isSuper() ? "Total Spent" : "My Total Expenses";
   $("balTitle").innerText = isSuper() ? "Member Balances (+ Gets / - Pays)" : "My Balance (+ Gets / - Pays)";
-  $("catTitle").innerText = isSuper() ? "Expenses by Category" : "My Expenses by Category";
+  $("catTitle").innerText = (isSuper() ? "Expenses by Category" : "My Expenses by Category") + " (" + monthLabel(todayISO().slice(0, 7)) + ")";
   $("mcount").innerText = users.filter(function(u){ return u.active !== false && isMess(u); }).length;
   var visibleBal = isSuper() ? s.st.filter(function(m){ return Math.abs(m.net) >= 0.005; }) : s.st.filter(function(m){ return m.name === cName; });
   $("tb").innerHTML = visibleBal.length === 0 ? "<tr><td colspan='4' style='text-align:center;color:#6b7280;font-style:italic'>All balances are settled.</td></tr>" : visibleBal.map(function(m){ return "<tr><td><b>"+escHtml(m.name)+"</b></td><td>"+m.pd.toFixed(1)+"</td><td>"+m.sh.toFixed(1)+"</td><td class='"+(m.net>=0?"g":"r")+"'>"+(m.net>=0?"+":"")+m.net.toFixed(2)+"</td></tr>"; }).join("");
@@ -4705,7 +4705,7 @@ function render(){
   else { $("dashNetLabel").innerText = "Net Receivable (You Get)"; $("dashNet").innerText = "AED " + myNet.toFixed(2); $("dashNet").style.color = "#059669"; }
 
   var catTotals = {};
-  exps.forEach(function(x){
+  monthExps.forEach(function(x){
     var cat = x.desc || "Other", v = isSuper() ? Number(x.amt) : getUserShare(x, cName);
     if(v > 0) catTotals[cat] = (catTotals[cat] || 0) + v;
   });
@@ -4714,7 +4714,7 @@ function render(){
   $("categoryBreakdownList").innerHTML = catNames.map(function(catName, ci){
     var col = catPalette[ci % catPalette.length];
     return '<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;padding:4px 0;border-bottom:1px solid #f3f4f6"><span style="color:#374151"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+col+';margin-right:8px"></span>'+escHtml(catName)+'</span><span style="color:#111;font-weight:700">AED '+catTotals[catName].toFixed(2)+'</span></div>';
-  }).join('') || '<div style="font-size:12px;color:#6b7280;font-style:italic">No category data available yet.</div>';
+  }).join('') || '<div style="font-size:12px;color:#6b7280;font-style:italic">No category data for ' + escHtml(monthLabel(currentYM)) + ' yet.</div>';
 
   if($("catChartWrap")) $("catChartWrap").style.display = catNames.length ? "block" : "none";
   if(window.Chart && catNames.length) {
