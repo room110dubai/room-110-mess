@@ -103,16 +103,6 @@ th{color:#111}
 .login-box{width:100%;max-width:420px;background:rgba(255,255,255,0.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.4);border-radius:24px;padding:28px 24px 32px;box-shadow:0 20px 40px rgba(0,0,0,0.3);text-align:center}
 .logo-svg{width:100%;max-width:340px;height:auto;margin:0 auto 6px;display:block}
 .footer-text{text-align:center;color:#fff;font-size:12px;margin-top:16px;text-shadow:0 1px 4px rgba(0,0,0,0.9);font-weight:600}
-body.xmas-login .login-box{background:linear-gradient(155deg,rgba(255,255,255,0.88) 0%,rgba(254,242,242,0.84) 52%,rgba(236,253,245,0.86) 100%);border:1.5px solid rgba(250,204,21,0.55);box-shadow:0 24px 52px rgba(15,23,42,0.42),0 0 36px rgba(220,38,38,0.18),inset 0 1px 1px rgba(255,255,255,0.95)}
-body.xmas-login .login-box .logo-svg [fill="#1e3a8a"]{fill:#b91c1c}
-body.xmas-login .login-box .logo-svg [stroke="#1e3a8a"]{stroke:#15803d}
-body.xmas-login #loginForm .btn{background:linear-gradient(135deg,#dc2626 0%,#b91c1c 50%,#15803d 100%);box-shadow:0 6px 18px rgba(185,28,28,0.28)}
-body.xmas-login #faceIdBtn{border-color:#dc2626!important;background:#fef2f2!important;color:#b91c1c!important}
-.xmas-login-pill{display:none;align-items:center;justify-content:center;gap:6px;margin:2px auto 8px;padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.3px;color:#991b1b;background:linear-gradient(135deg,rgba(254,226,226,0.95),rgba(254,243,199,0.95));border:1px solid rgba(245,158,11,0.45)}
-.login-xmas-decor{display:none}
-body.xmas-login .login-xmas-decor{display:inline}
-body.xmas-login .logo-svg{overflow:visible;margin-top:12px;padding-right:24px}
-body.xmas-login .xmas-login-pill{display:inline-flex}
 #v4{padding:0;margin:0;border:none;border-radius:0;box-shadow:none;background:transparent}
 .wrap.chat-fullscreen-wrap{max-width:750px;padding:6px 14px 82px;margin:auto}
 .chat-container{display:flex;flex-direction:column;height:calc(100dvh - 158px);min-height:430px;width:100%;background:#fff;border:1px solid #e5e7eb;border-radius:22px;box-shadow:0 12px 32px rgba(15,23,42,0.08);overflow:hidden}
@@ -168,8 +158,6 @@ body.dark-page .chat-emoji-bar{background:#141414;border-top-color:#2a2a2a}
 .chat-time-lbl{font-size:10.5px;color:#94a3b8;font-weight:600;flex-shrink:0}
 .contact-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;overflow:visible;box-shadow:0 2px 8px rgba(30,58,138,0.16)}
 .contact-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-body.xmas-home .contact-avatar::after{content:"";position:absolute;top:-22px;right:-4px;width:38px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 58'%3E%3Cpath d='M12 43 C15 15 36 3 58 14 C46 18 44 30 47 43 Z' fill='%23dc2626'/%3E%3Ccircle cx='60' cy='17' r='6.5' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3Crect x='7' y='40' width='44' height='11' rx='5.5' fill='%23ffffff' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center/contain;transform:rotate(14deg);pointer-events:none;z-index:3;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.2))}
-body.xmas-home #activeChatAvatar::after{top:-19px;right:-5px;width:31px;height:25px}
 .online-dot,.offline-dot{position:absolute;bottom:0;right:0;width:12px;height:12px;border:2px solid #fff;border-radius:50%;z-index:2}
 .online-dot{background:#10b981}.offline-dot{background:#9ca3af}
 .chat-main-pane{position:relative;display:flex;flex-direction:column;height:100%;overflow:hidden;background:radial-gradient(circle at 15% 15%,rgba(99,102,241,0.22),transparent 52%),radial-gradient(circle at 85% 22%,rgba(56,189,248,0.24),transparent 50%),radial-gradient(circle at 60% 88%,rgba(59,130,246,0.20),transparent 55%),linear-gradient(160deg,#eff6ff 0%,#dbeafe 50%,#e0e7ff 100%)}
@@ -276,16 +264,6 @@ body.dark-page .chat-main-pane[data-theme="sunset"]{background:radial-gradient(e
 body.dark-page .chat-main-pane[data-theme="emerald"]{background:radial-gradient(ellipse at 15% 18%,rgba(16,185,129,0.28),transparent 52%),radial-gradient(ellipse at 85% 80%,rgba(13,148,136,0.26),transparent 52%),linear-gradient(160deg,#03120c 0%,#062118 100%)!important}
 body.dark-page .chat-main-pane[data-theme="rose"]{background:radial-gradient(ellipse at 15% 18%,rgba(236,72,153,0.28),transparent 52%),radial-gradient(ellipse at 85% 80%,rgba(168,85,247,0.26),transparent 52%),linear-gradient(160deg,#1a0616 0%,#140822 100%)!important}
 body.dark-page .chat-main-pane[data-theme="mono"]{background:radial-gradient(ellipse at 20% 20%,rgba(148,163,184,0.16),transparent 52%),radial-gradient(ellipse at 80% 80%,rgba(51,65,85,0.22),transparent 52%),linear-gradient(160deg,#09090b 0%,#18181b 100%)!important}
-.chat-main-pane[data-theme="xmas"]{background:radial-gradient(ellipse at 12% 12%,rgba(220,38,38,0.34),transparent 50%),radial-gradient(ellipse at 88% 18%,rgba(21,128,61,0.34),transparent 52%),radial-gradient(ellipse at 22% 82%,rgba(245,158,11,0.26),transparent 48%),radial-gradient(ellipse at 82% 86%,rgba(185,28,28,0.24),transparent 52%),linear-gradient(160deg,#fff1f2 0%,#ecfdf5 48%,#fef9c3 100%)}
-.chat-main-pane[data-theme="xmas"]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle 4px at 14% 22%,rgba(255,255,255,0.85),transparent 100%),radial-gradient(circle 3px at 78% 15%,rgba(253,224,71,0.75),transparent 100%),radial-gradient(circle 5px at 88% 42%,rgba(255,255,255,0.72),transparent 100%),radial-gradient(circle 3px at 26% 56%,rgba(253,224,71,0.65),transparent 100%),radial-gradient(circle 4px at 64% 68%,rgba(255,255,255,0.78),transparent 100%),radial-gradient(circle 3px at 12% 84%,rgba(255,255,255,0.7),transparent 100%),radial-gradient(circle 4px at 82% 88%,rgba(253,224,71,0.68),transparent 100%)}
-.chat-main-pane[data-theme="xmas"] .msg-me{background:linear-gradient(135deg,#ef4444 0%,#dc2626 55%,#991b1b 100%);border:1px solid rgba(253,224,71,0.38);box-shadow:0 4px 14px rgba(185,28,28,0.28),inset 0 1px 1px rgba(255,255,255,0.3)}
-.chat-main-pane[data-theme="xmas"] .chat-date-pill{background:rgba(255,251,235,0.84);border-color:rgba(245,158,11,0.4);color:#92400e}
-.chat-main-pane[data-theme="xmas"] .chat-send-btn{background:linear-gradient(135deg,#dc2626,#15803d);box-shadow:0 4px 12px rgba(220,38,38,0.35)}
-body.dark-page .chat-main-pane[data-theme="xmas"]{background:radial-gradient(ellipse at 12% 14%,rgba(220,38,38,0.34),transparent 50%),radial-gradient(ellipse at 88% 20%,rgba(21,128,61,0.36),transparent 52%),radial-gradient(ellipse at 50% 85%,rgba(234,179,8,0.18),transparent 52%),linear-gradient(160deg,#1a070b 0%,#061a10 55%,#0e1208 100%)!important}
-body.dark-page .chat-main-pane[data-theme="xmas"] .chat-date-pill{background:rgba(30,20,10,0.78)!important;border-color:rgba(250,204,21,0.32)!important;color:#fde68a!important}
-body.xmas-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(220,38,38,0.22),transparent 48%),radial-gradient(ellipse at 90% 22%,rgba(21,128,61,0.22),transparent 50%),radial-gradient(ellipse at 50% 92%,rgba(245,158,11,0.16),transparent 52%),rgba(255,255,255,0.72)!important;box-shadow:inset 0 3px 18px rgba(250,204,21,0.18)}
-body.xmas-home .chat-header-pill{border-color:rgba(250,204,21,0.55)!important}
-body.dark-page.xmas-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(220,38,38,0.26),transparent 48%),radial-gradient(ellipse at 90% 22%,rgba(21,128,61,0.26),transparent 50%),radial-gradient(ellipse at 50% 92%,rgba(234,179,8,0.14),transparent 52%),rgba(9,18,13,0.78)!important}
 .modal-content{background:#fff;width:100%;max-width:440px;border-radius:20px;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,0.3);position:relative;max-height:90vh;overflow-y:auto}
 .modal-close{position:absolute;top:18px;right:20px;background:#f3f4f6;border:none;width:32px;height:32px;border-radius:50%;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#4b5563}
 .sw{position:relative;display:inline-block!important;width:64px;height:34px;margin:0!important;flex-shrink:0;cursor:pointer}
@@ -372,38 +350,6 @@ body.dark-page .chip.on{background:#93c5fd;border-color:#93c5fd;color:#0f172a}
 .attbox{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:12px;margin-bottom:4px}
 body.dark-page .attbox{background:#0a0a0a;border-color:#2a2a2a}
 .nattxt{position:relative;z-index:2;min-width:0}
-body.xmas-home{background:linear-gradient(135deg,rgba(220,38,38,0.15) 0%,rgba(248,250,252,0.92) 35%,rgba(21,128,61,0.17) 72%,rgba(202,138,4,0.14) 100%) fixed!important}
-body.xmas-home::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 14% 12%,rgba(220,38,38,0.14),transparent 42%),radial-gradient(circle at 86% 84%,rgba(21,128,61,0.16),transparent 45%),radial-gradient(circle at 50% 48%,rgba(255,255,255,0.28),transparent 65%)}
-body.xmas-home .header-curved-box,body.xmas-home .card,body.xmas-home .welcome-profile-card,body.xmas-home .chat-container,body.xmas-home .notif-container{background:rgba(255,255,255,0.68)!important;backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(21,128,61,0.22)!important;box-shadow:0 10px 28px rgba(21,128,61,0.08)}
-body.xmas-home .card,body.xmas-home .welcome-profile-card{border-left:4px solid #dc2626!important}
-body.xmas-home .floating-dock{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.75)}
-body.dark-page.xmas-home{background:linear-gradient(135deg,rgba(185,28,28,0.22) 0%,#07130d 38%,rgba(21,128,61,0.24) 75%,#050505 100%) fixed!important}
-body.dark-page.xmas-home .header-curved-box,body.dark-page.xmas-home .card,body.dark-page.xmas-home .welcome-profile-card,body.dark-page.xmas-home .chat-container,body.dark-page.xmas-home .notif-container{background:rgba(14,22,18,0.68)!important;border-color:rgba(34,197,94,0.30)!important}
-body.dark-page.xmas-home .floating-dock{background:rgba(10,18,14,0.46);border-color:rgba(255,255,255,0.22)}
-.xmasday{position:relative;overflow:hidden;border-radius:18px;margin-bottom:12px;padding:16px 16px 16px 22px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(21,128,61,0.92) 0%,rgba(15,61,36,0.92) 55%,rgba(153,27,27,0.90) 100%)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.28)!important;box-shadow:0 8px 24px rgba(21,128,61,0.25)}
-.xmasday::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#dc2626}
-.xmasday .t1{font-size:17px;font-weight:900;line-height:1.2}
-.xmasday .t2{font-size:12px;font-weight:700;color:#fde68a;margin-top:3px}
-.xmasday .t3{font-size:11px;opacity:.9;margin-top:2px}
-.xmassnow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:0;animation:snowfall 5s linear infinite}
-@keyframes snowfall{0%{transform:translateY(-10px) translateX(0);opacity:0}15%{opacity:.9}100%{transform:translateY(115px) translateX(12px);opacity:0}}
-.hdr-xmas-badge{display:none;align-items:center}
-body.xmas-home .hdr-xmas-badge{display:inline-flex}
-.xmas-duo-svg{height:34px;width:auto;display:block;overflow:visible}
-.xmas-tree-g{transform-box:fill-box;transform-origin:bottom center;animation:treesway 3s ease-in-out infinite}
-@keyframes treesway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(2deg)}}
-.xmas-star{transform-box:fill-box;transform-origin:center;animation:starpulse 1.6s ease-in-out infinite}
-@keyframes starpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.82}}
-.xmas-light{animation:lightblink 1.4s ease-in-out infinite}
-.xmas-light.d2{animation-delay:.45s}.xmas-light.d3{animation-delay:.9s}
-@keyframes lightblink{0%,100%{opacity:1}50%{opacity:.35}}
-.xmas-santa-g{transform-box:fill-box;transform-origin:bottom center;animation:santabob 2.2s ease-in-out infinite}
-@keyframes santabob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-.xmas-santa-arm{transform-box:fill-box;transform-origin:left center;animation:santawave 1.1s ease-in-out infinite}
-@keyframes santawave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-26deg)}}
-body.xmas-home .top-logo [fill="#1e3a8a"]{fill:url(#xmasLogoGrad)!important}
-body.xmas-home .top-logo [stroke="#1e3a8a"]{stroke:url(#xmasLogoGrad)!important}
-@media (prefers-reduced-motion:reduce){.xmassnow,.xmas-tree-g,.xmas-star,.xmas-light,.xmas-santa-g,.xmas-santa-arm{animation:none}}
 body.ny-home{background:linear-gradient(135deg,rgba(30,58,138,0.16) 0%,rgba(248,250,252,0.92) 38%,rgba(245,158,11,0.16) 76%,rgba(15,23,42,0.15) 100%) fixed!important}
 body.ny-home::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 15% 15%,rgba(245,158,11,0.16),transparent 42%),radial-gradient(circle at 85% 82%,rgba(30,58,138,0.16),transparent 45%)}
 body.ny-home .header-curved-box,body.ny-home .card,body.ny-home .welcome-profile-card,body.ny-home .chat-container,body.ny-home .notif-container{background:rgba(255,255,255,0.68)!important;backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(217,119,6,0.24)!important;box-shadow:0 10px 28px rgba(30,58,138,0.08)}
@@ -432,33 +378,6 @@ body.ny-home .hdr-ny-badge{display:inline-flex}
 body.ny-home .top-logo [fill="#1e3a8a"]{fill:url(#nyLogoGrad)!important}
 body.ny-home .top-logo [stroke="#1e3a8a"]{stroke:url(#nyLogoGrad)!important}
 @media (prefers-reduced-motion:reduce){.nyspark,.ny-year-g,.ny-fw,.ny-roll-g{animation:none}.ny-roll-g{transform:translateY(-36px)}}
-body.dec-home{background:linear-gradient(135deg,rgba(56,189,248,0.18) 0%,rgba(248,250,252,0.94) 38%,rgba(14,165,233,0.16) 76%,rgba(30,58,138,0.14) 100%) fixed!important}
-body.dec-home::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 14% 14%,rgba(56,189,248,0.18),transparent 42%),radial-gradient(circle at 86% 84%,rgba(30,58,138,0.14),transparent 45%)}
-body.dec-home .header-curved-box,body.dec-home .card,body.dec-home .welcome-profile-card,body.dec-home .chat-container,body.dec-home .notif-container{background:rgba(255,255,255,0.68)!important;backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(14,165,233,0.24)!important;box-shadow:0 10px 28px rgba(14,165,233,0.08)}
-body.dec-home .card,body.dec-home .welcome-profile-card{border-left:4px solid #0284c7!important}
-body.dec-home .floating-dock{background:rgba(255,255,255,0.22);border-color:rgba(255,255,255,0.75)}
-body.dark-page.dec-home{background:linear-gradient(135deg,rgba(14,165,233,0.22) 0%,#060c14 40%,rgba(30,58,138,0.26) 78%,#04060a 100%) fixed!important}
-body.dark-page.dec-home .header-curved-box,body.dark-page.dec-home .card,body.dark-page.dec-home .welcome-profile-card,body.dark-page.dec-home .chat-container,body.dark-page.dec-home .notif-container{background:rgba(10,18,28,0.68)!important;border-color:rgba(56,189,248,0.30)!important}
-body.dark-page.dec-home .floating-dock{background:rgba(10,16,26,0.46);border-color:rgba(255,255,255,0.22)}
-.decday{position:relative;overflow:hidden;border-radius:18px;margin-bottom:12px;padding:16px 16px 16px 22px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(3,105,161,0.92) 0%,rgba(30,58,138,0.92) 55%,rgba(15,23,42,0.94) 100%)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(125,211,252,0.35)!important;box-shadow:0 8px 24px rgba(3,105,161,0.25)}
-.decday::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#38bdf8}
-.decday .t1{font-size:17px;font-weight:900;line-height:1.2}
-.decday .t2{font-size:12px;font-weight:700;color:#bae6fd;margin-top:3px}
-.decday .t3{font-size:11px;opacity:.9;margin-top:2px}
-.hdr-dec-badge{display:none;align-items:center}
-body.dec-home .hdr-dec-badge{display:inline-flex}
-.dec-svg{height:30px;width:auto;display:block;overflow:visible}
-.dec-flake{transform-box:fill-box;transform-origin:center;animation:decspin 8s linear infinite}
-@keyframes decspin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
-.dec-txt{transform-box:fill-box;transform-origin:center;animation:decfloat 2.6s ease-in-out infinite}
-@keyframes decfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-body.dec-home .top-logo [fill="#1e3a8a"]{fill:url(#decLogoGrad)!important}
-body.dec-home .top-logo [stroke="#1e3a8a"]{stroke:url(#decLogoGrad)!important}
-@media (prefers-reduced-motion:reduce){.dec-flake,.dec-txt{animation:none}}
-.global-snow{position:fixed;inset:0;pointer-events:none;z-index:1000;overflow:hidden}
-.global-snow i{position:absolute;top:-14px;border-radius:50%;background:rgba(255,255,255,0.92);box-shadow:0 0 6px rgba(56,189,248,0.75);opacity:0;animation:globalsnowfall linear infinite}
-@keyframes globalsnowfall{0%{transform:translateY(-14px) translateX(0);opacity:0}10%{opacity:.92}90%{opacity:.85}100%{transform:translateY(105vh) translateX(24px);opacity:0}}
-@media (prefers-reduced-motion:reduce){.global-snow{display:none}}
 .bdayday{border-radius:18px;margin-bottom:12px;padding:16px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#be185d 0%,#7c3aed 100%);box-shadow:0 8px 24px rgba(124,58,237,.25)}
 .bdayday .t1{font-size:16px;font-weight:900;line-height:1.2}
 .bdayday .t2{font-size:12px;font-weight:700;color:#fde68a;margin-top:4px;line-height:1.5}
@@ -480,6 +399,142 @@ body.dark-page .bp-ticket,body.dark-page .bp-tear,body.dark-page .bp-body{backgr
 body.dark-page .bp-tear-line{border-top-color:#334155}
 body.dark-page .bp-val{color:#f8fafc}
 body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
+
+body.rep-home{background:linear-gradient(135deg,rgba(255,153,51,0.18) 0%,rgba(248,250,252,0.95) 48%,rgba(19,136,8,0.18) 100%) fixed!important}
+body.rep-home::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 12% 14%,rgba(255,153,51,0.22),transparent 42%),radial-gradient(circle at 88% 84%,rgba(19,136,8,0.20),transparent 44%),radial-gradient(circle at 50% 50%,rgba(0,0,128,0.05),transparent 50%)}
+body.rep-home .header-curved-box,body.rep-home .card,body.rep-home .welcome-profile-card,body.rep-home .chat-container,body.rep-home .notif-container{background:rgba(255,255,255,0.74)!important;backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(255,153,51,0.28)!important;box-shadow:0 10px 28px rgba(0,0,128,0.08)}
+body.rep-home .card,body.rep-home .welcome-profile-card{border-left:4px solid #ff9933!important}
+body.rep-home .floating-dock{background:rgba(255,255,255,0.36);border-color:rgba(255,153,51,0.38)}
+body.dark-page.rep-home{background:linear-gradient(135deg,rgba(234,88,12,0.24) 0%,#060b14 48%,rgba(21,128,61,0.24) 100%) fixed!important}
+body.dark-page.rep-home .header-curved-box,body.dark-page.rep-home .card,body.dark-page.rep-home .welcome-profile-card,body.dark-page.rep-home .chat-container,body.dark-page.rep-home .notif-container{background:rgba(10,16,28,0.72)!important;border-color:rgba(255,153,51,0.28)!important}
+body.dark-page.rep-home .floating-dock{background:rgba(10,16,28,0.56);border-color:rgba(255,153,51,0.30)}
+body.rep-home .top-logo [fill="#1e3a8a"]{fill:url(#repLogoGrad)!important}
+body.rep-home .top-logo [stroke="#1e3a8a"]{stroke:url(#repLogoGrad)!important}
+.repday{position:relative;overflow:hidden;border-radius:18px;margin-bottom:12px;padding:16px 16px 16px 22px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(125deg,rgba(234,88,12,0.96) 0%,rgba(15,23,42,0.92) 50%,rgba(21,128,61,0.95) 100%)!important;backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.28)!important;box-shadow:0 8px 24px rgba(0,0,128,0.22)}
+.repday::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,#ff9933 0%,#ff9933 33.3%,#ffffff 33.3%,#ffffff 66.6%,#138808 66.6%,#138808 100%)}
+.repday .t1{font-size:17px;font-weight:900;line-height:1.2}
+.repday .t2{font-size:12px;font-weight:700;color:#fed7aa;margin-top:3px}
+.repday .t3{font-size:11px;opacity:.92;margin-top:2px}
+.rep-confetti i{position:absolute;top:-12px;width:6px;height:6px;border-radius:2px;opacity:0;animation:repfall 4.6s linear infinite}
+@keyframes repfall{0%{transform:translateY(-10px) rotate(0deg);opacity:0}15%{opacity:.9}100%{transform:translateY(118px) rotate(240deg);opacity:0}}
+.hdr-rep-badge{display:none;align-items:center}
+body.rep-home .hdr-rep-badge{display:inline-flex}
+.rep-svg{height:32px;width:auto;display:block;overflow:visible}
+.rep-chakra{transform-box:fill-box;transform-origin:center;animation:repSpin 10s linear infinite}
+@keyframes repSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rep-confetti,.rep-chakra{animation:none}}
+.chat-main-pane[data-theme="republic"]{background:radial-gradient(ellipse at 10% 10%,rgba(255,153,51,0.30),transparent 48%),radial-gradient(ellipse at 90% 90%,rgba(19,136,8,0.28),transparent 50%),radial-gradient(ellipse at 50% 50%,rgba(0,0,128,0.08),transparent 56%),linear-gradient(160deg,#fff7ed 0%,#ffffff 50%,#f0fdf4 100%)}
+.chat-main-pane[data-theme="republic"] .msg-me{background:linear-gradient(135deg,#1e3a8a 0%,#0f172a 100%);border:1px solid rgba(255,153,51,0.42);box-shadow:0 4px 14px rgba(0,0,128,0.24)}
+.chat-main-pane[data-theme="republic"] .chat-date-pill{background:rgba(255,247,237,0.9);border-color:rgba(255,153,51,0.45);color:#9a3412}
+.chat-main-pane[data-theme="republic"] .chat-send-btn{background:linear-gradient(135deg,#ff9933,#138808);box-shadow:0 4px 12px rgba(19,136,8,0.30)}
+body.dark-page .chat-main-pane[data-theme="republic"]{background:radial-gradient(ellipse at 10% 12%,rgba(234,88,12,0.28),transparent 50%),radial-gradient(ellipse at 90% 88%,rgba(21,128,61,0.30),transparent 52%),linear-gradient(160deg,#1a0c04 0%,#080d1a 52%,#041709 100%)!important}
+body.dark-page .chat-main-pane[data-theme="republic"] .chat-date-pill{background:rgba(15,23,42,0.82)!important;border-color:rgba(255,153,51,0.38)!important;color:#fed7aa!important}
+body.rep-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(255,153,51,0.20),transparent 48%),radial-gradient(ellipse at 90% 90%,rgba(19,136,8,0.18),transparent 50%),rgba(255,255,255,0.74)!important}
+body.dark-page.rep-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(234,88,12,0.22),transparent 48%),radial-gradient(ellipse at 90% 90%,rgba(21,128,61,0.22),transparent 50%),rgba(8,14,26,0.80)!important}
+body.rep-home .chat-header-pill{border-color:rgba(255,153,51,0.52)!important}
+
+body.val-home{background:linear-gradient(135deg,rgba(244,63,94,0.16) 0%,rgba(255,241,242,0.94) 40%,rgba(236,72,153,0.15) 75%,rgba(251,191,36,0.12) 100%) fixed!important}
+body.val-home::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 12% 14%,rgba(244,63,94,0.20),transparent 42%),radial-gradient(circle at 88% 82%,rgba(236,72,153,0.18),transparent 45%)}
+body.val-home .header-curved-box,body.val-home .card,body.val-home .welcome-profile-card,body.val-home .chat-container,body.val-home .notif-container{background:rgba(255,255,255,0.72)!important;backdrop-filter:blur(20px) saturate(175%);-webkit-backdrop-filter:blur(20px) saturate(175%);border:1px solid rgba(244,63,94,0.24)!important;box-shadow:0 10px 28px rgba(190,24,93,0.10)}
+body.val-home .card,body.val-home .welcome-profile-card{border-left:4px solid #e11d48!important}
+body.val-home .floating-dock{background:rgba(255,255,255,0.34);border-color:rgba(255,228,230,0.8)}
+body.dark-page.val-home{background:linear-gradient(135deg,rgba(159,18,57,0.34) 0%,#12050b 45%,rgba(190,24,93,0.24) 80%,#090306 100%) fixed!important}
+body.dark-page.val-home .header-curved-box,body.dark-page.val-home .card,body.dark-page.val-home .welcome-profile-card,body.dark-page.val-home .chat-container,body.dark-page.val-home .notif-container{background:rgba(26,8,16,0.70)!important;border-color:rgba(244,114,182,0.28)!important}
+body.dark-page.val-home .floating-dock{background:rgba(32,10,20,0.52);border-color:rgba(244,114,182,0.28)}
+body.val-home .top-logo [fill="#1e3a8a"]{fill:#be123c!important}
+body.val-home .top-logo [stroke="#1e3a8a"]{stroke:#be123c!important}
+.valday{position:relative;overflow:hidden;border-radius:18px;margin-bottom:12px;padding:16px 16px 16px 22px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,rgba(159,18,57,0.95) 0%,rgba(225,29,72,0.92) 52%,rgba(236,72,153,0.90) 100%)!important;backdrop-filter:blur(16px);border:1px solid rgba(255,228,230,0.42)!important;box-shadow:0 8px 24px rgba(190,18,60,0.28)}
+.valday::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#fda4af}
+.valday .t1{font-size:17px;font-weight:900;line-height:1.2}
+.valday .t2{font-size:12px;font-weight:700;color:#fecdd3;margin-top:3px}
+.valday .t3{font-size:11px;opacity:.92;margin-top:2px}
+.val-hearts i{position:absolute;bottom:-14px;font-style:normal;opacity:0;animation:valfloat 4.8s ease-in infinite}
+@keyframes valfloat{0%{transform:translateY(0) scale(.7);opacity:0}18%{opacity:.85}100%{transform:translateY(-120px) scale(1.2);opacity:0}}
+.hdr-val-badge{display:none;align-items:center;font-size:24px;animation:valbeat 1.25s ease-in-out infinite;transform-origin:center}
+body.val-home .hdr-val-badge{display:inline-flex}
+@keyframes valbeat{0%,100%{transform:scale(1)}14%{transform:scale(1.22)}28%{transform:scale(1)}42%{transform:scale(1.16)}70%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.val-hearts,.hdr-val-badge{animation:none}}
+.chat-main-pane[data-theme="valentine"]{background:radial-gradient(ellipse at 14% 12%,rgba(244,63,94,0.34),transparent 52%),radial-gradient(ellipse at 86% 20%,rgba(236,72,153,0.30),transparent 52%),radial-gradient(ellipse at 25% 85%,rgba(251,113,133,0.26),transparent 50%),linear-gradient(160deg,#fff1f2 0%,#fce7f3 52%,#ffe4e6 100%)}
+.chat-main-pane[data-theme="valentine"]::before{content:"\2665   \2661   \2665   \2661   \2665";position:absolute;inset:0;pointer-events:none;z-index:0;font-size:32px;letter-spacing:44px;line-height:110px;color:rgba(225,29,72,0.08);text-align:center;overflow:hidden;transform:rotate(-12deg)}
+.chat-main-pane[data-theme="valentine"] .msg-me{background:linear-gradient(135deg,#f43f5e 0%,#e11d48 52%,#be123c 100%);border:1px solid rgba(254,205,211,0.45);box-shadow:0 4px 14px rgba(190,18,60,0.28),inset 0 1px 1px rgba(255,255,255,0.32)}
+.chat-main-pane[data-theme="valentine"] .chat-date-pill{background:rgba(255,241,242,0.88);border-color:rgba(244,63,94,0.38);color:#9f1239}
+.chat-main-pane[data-theme="valentine"] .chat-send-btn{background:linear-gradient(135deg,#e11d48,#ec4899);box-shadow:0 4px 12px rgba(225,29,72,0.35)}
+body.dark-page .chat-main-pane[data-theme="valentine"]{background:radial-gradient(ellipse at 14% 12%,rgba(225,29,72,0.36),transparent 52%),radial-gradient(ellipse at 86% 20%,rgba(219,39,119,0.32),transparent 52%),linear-gradient(160deg,#1f0611 0%,#14040c 55%,#220814 100%)!important}
+body.dark-page .chat-main-pane[data-theme="valentine"]::before{color:rgba(251,113,133,0.10)}
+body.dark-page .chat-main-pane[data-theme="valentine"] .chat-date-pill{background:rgba(46,10,24,0.82)!important;border-color:rgba(244,114,182,0.36)!important;color:#fecdd3!important}
+body.val-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(244,63,94,0.22),transparent 48%),radial-gradient(ellipse at 90% 22%,rgba(236,72,153,0.22),transparent 50%),rgba(255,248,250,0.74)!important}
+body.dark-page.val-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(190,18,60,0.28),transparent 48%),radial-gradient(ellipse at 90% 22%,rgba(219,39,119,0.24),transparent 50%),rgba(24,6,14,0.80)!important}
+body.val-home .chat-header-pill{border-color:rgba(244,114,182,0.52)!important}
+
+body.vishu-home{background:linear-gradient(135deg,rgba(250,204,21,0.20) 0%,rgba(255,253,240,0.95) 48%,rgba(22,163,74,0.14) 100%) fixed!important}
+body.vishu-home::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 14% 12%,rgba(250,204,21,0.28),transparent 42%),radial-gradient(circle at 86% 84%,rgba(245,158,11,0.22),transparent 44%),radial-gradient(circle at 82% 18%,rgba(22,163,74,0.14),transparent 40%)}
+body.vishu-home .header-curved-box,body.vishu-home .card,body.vishu-home .welcome-profile-card,body.vishu-home .chat-container,body.vishu-home .notif-container{background:rgba(255,253,245,0.78)!important;backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(234,179,8,0.34)!important;box-shadow:0 10px 28px rgba(161,98,7,0.10)}
+body.vishu-home .card,body.vishu-home .welcome-profile-card{border-left:4px solid #eab308!important}
+body.vishu-home .floating-dock{background:rgba(255,252,235,0.46);border-color:rgba(234,179,8,0.46)}
+body.dark-page.vishu-home{background:linear-gradient(135deg,rgba(202,138,4,0.26) 0%,#120d04 48%,rgba(21,128,61,0.22) 100%) fixed!important}
+body.dark-page.vishu-home .header-curved-box,body.dark-page.vishu-home .card,body.dark-page.vishu-home .welcome-profile-card,body.dark-page.vishu-home .chat-container,body.dark-page.vishu-home .notif-container{background:rgba(22,17,6,0.74)!important;border-color:rgba(250,204,21,0.30)!important}
+body.dark-page.vishu-home .floating-dock{background:rgba(24,18,6,0.58);border-color:rgba(250,204,21,0.32)}
+body.vishu-home .top-logo [fill="#1e3a8a"]{fill:url(#vishuLogoGrad)!important}
+body.vishu-home .top-logo [stroke="#1e3a8a"]{stroke:url(#vishuLogoGrad)!important}
+.vishuday{position:relative;overflow:hidden;border-radius:18px;margin-bottom:12px;padding:16px 16px 16px 22px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(125deg,rgba(161,98,7,0.96) 0%,rgba(217,119,6,0.94) 50%,rgba(21,128,61,0.93) 100%)!important;backdrop-filter:blur(16px);border:1px solid rgba(254,240,138,0.48)!important;box-shadow:0 8px 24px rgba(161,98,7,0.28)}
+.vishuday::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,#fef08a 0%,#eab308 55%,#16a34a 100%)}
+.vishuday .t1{font-size:17px;font-weight:900;line-height:1.2}
+.vishuday .t2{font-size:12px;font-weight:700;color:#fef08a;margin-top:3px}
+.vishuday .t3{font-size:11px;opacity:.94;margin-top:2px}
+.vishu-petals i{position:absolute;top:-12px;width:7px;height:7px;border-radius:70% 0 70% 0;background:#fde047;opacity:0;animation:vishufall 4.8s ease-in-out infinite}
+@keyframes vishufall{0%{transform:translateY(-10px) translateX(0) rotate(0deg);opacity:0}18%{opacity:.92}100%{transform:translateY(118px) translateX(18px) rotate(260deg);opacity:0}}
+.hdr-vishu-badge{display:none;align-items:center}
+body.vishu-home .hdr-vishu-badge{display:inline-flex}
+.vishu-svg{height:32px;width:auto;display:block;overflow:visible}
+.vishu-flame{transform-box:fill-box;transform-origin:bottom center;animation:vishuFlicker 1.3s ease-in-out infinite}
+@keyframes vishuFlicker{0%,100%{transform:scaleY(1) scaleX(1)}50%{transform:scaleY(1.16) scaleX(0.92)}}
+@media (prefers-reduced-motion:reduce){.vishu-petals,.vishu-flame{animation:none}}
+.chat-main-pane[data-theme="vishu"]{background:radial-gradient(ellipse at 14% 12%,rgba(250,204,21,0.34),transparent 50%),radial-gradient(ellipse at 86% 20%,rgba(245,158,11,0.26),transparent 52%),radial-gradient(ellipse at 50% 90%,rgba(22,163,74,0.20),transparent 50%),linear-gradient(160deg,#fefce8 0%,#fffbeb 52%,#f0fdf4 100%)}
+.chat-main-pane[data-theme="vishu"]::before{content:"\273F   \2728   \273F   \2728   \273F";position:absolute;inset:0;pointer-events:none;z-index:0;font-size:28px;letter-spacing:44px;line-height:112px;color:rgba(202,138,4,0.12);text-align:center;overflow:hidden;transform:rotate(-10deg)}
+.chat-main-pane[data-theme="vishu"] .msg-me{background:linear-gradient(135deg,#d97706 0%,#b45309 58%,#92400e 100%);border:1px solid rgba(254,240,138,0.45);box-shadow:0 4px 14px rgba(161,98,7,0.28)}
+.chat-main-pane[data-theme="vishu"] .chat-date-pill{background:rgba(254,249,195,0.90);border-color:rgba(234,179,8,0.48);color:#854d0e}
+.chat-main-pane[data-theme="vishu"] .chat-send-btn{background:linear-gradient(135deg,#eab308,#15803d);box-shadow:0 4px 12px rgba(161,98,7,0.32)}
+body.dark-page .chat-main-pane[data-theme="vishu"]{background:radial-gradient(ellipse at 14% 12%,rgba(202,138,4,0.30),transparent 50%),radial-gradient(ellipse at 86% 88%,rgba(21,128,61,0.26),transparent 52%),linear-gradient(160deg,#1a1204 0%,#120d03 55%,#07160b 100%)!important}
+body.dark-page .chat-main-pane[data-theme="vishu"]::before{color:rgba(250,204,21,0.11)}
+body.dark-page .chat-main-pane[data-theme="vishu"] .chat-date-pill{background:rgba(40,28,6,0.82)!important;border-color:rgba(250,204,21,0.36)!important;color:#fef08a!important}
+body.vishu-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(250,204,21,0.22),transparent 48%),radial-gradient(ellipse at 90% 90%,rgba(22,163,74,0.16),transparent 50%),rgba(255,253,245,0.78)!important}
+body.dark-page.vishu-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(202,138,4,0.24),transparent 48%),radial-gradient(ellipse at 90% 90%,rgba(21,128,61,0.20),transparent 50%),rgba(20,15,5,0.82)!important}
+body.vishu-home .chat-header-pill{border-color:rgba(234,179,8,0.55)!important}
+
+body.ram-home{background:linear-gradient(135deg,rgba(15,118,110,0.16) 0%,rgba(240,253,250,0.94) 48%,rgba(245,158,11,0.14) 100%) fixed!important}
+body.ram-home::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 14% 14%,rgba(13,148,136,0.20),transparent 42%),radial-gradient(circle at 86% 18%,rgba(251,191,36,0.22),transparent 40%),radial-gradient(circle at 50% 88%,rgba(6,78,59,0.14),transparent 48%)}
+body.ram-home .header-curved-box,body.ram-home .card,body.ram-home .welcome-profile-card,body.ram-home .chat-container,body.ram-home .notif-container{background:rgba(255,255,252,0.76)!important;backdrop-filter:blur(20px) saturate(170%);-webkit-backdrop-filter:blur(20px) saturate(170%);border:1px solid rgba(217,119,6,0.26)!important;box-shadow:0 10px 28px rgba(6,78,59,0.10)}
+body.ram-home .card,body.ram-home .welcome-profile-card{border-left:4px solid #d97706!important}
+body.ram-home .floating-dock{background:rgba(240,253,250,0.44);border-color:rgba(217,119,6,0.38)}
+body.dark-page.ram-home{background:linear-gradient(135deg,rgba(6,78,59,0.40) 0%,#040c10 48%,rgba(180,83,9,0.20) 100%) fixed!important}
+body.dark-page.ram-home .header-curved-box,body.dark-page.ram-home .card,body.dark-page.ram-home .welcome-profile-card,body.dark-page.ram-home .chat-container,body.dark-page.ram-home .notif-container{background:rgba(5,18,18,0.76)!important;border-color:rgba(251,191,36,0.28)!important}
+body.dark-page.ram-home .floating-dock{background:rgba(6,20,20,0.60);border-color:rgba(251,191,36,0.30)}
+body.ram-home .top-logo [fill="#1e3a8a"]{fill:url(#ramLogoGrad)!important}
+body.ram-home .top-logo [stroke="#1e3a8a"]{stroke:url(#ramLogoGrad)!important}
+.ramday{position:relative;overflow:hidden;border-radius:18px;margin-bottom:12px;padding:16px 16px 16px 22px;color:#fff;display:flex;align-items:center;gap:14px;background:linear-gradient(125deg,rgba(6,78,59,0.97) 0%,rgba(15,23,42,0.94) 56%,rgba(146,64,14,0.90) 100%)!important;backdrop-filter:blur(16px);border:1px solid rgba(253,224,71,0.38)!important;box-shadow:0 8px 24px rgba(6,78,59,0.30)}
+.ramday::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,#fde047 0%,#d97706 55%,#0f766e 100%)}
+.ramday .t1{font-size:17px;font-weight:900;line-height:1.2}
+.ramday .t2{font-size:12px;font-weight:700;color:#fde68a;margin-top:3px}
+.ramday .t3{font-size:11px;opacity:.92;margin-top:2px}
+.ram-stars i{position:absolute;border-radius:50%;background:#fde68a;opacity:0;animation:ramtwinkle 3.2s ease-in-out infinite}
+@keyframes ramtwinkle{0%,100%{opacity:.15;transform:scale(.75)}50%{opacity:.95;transform:scale(1.2)}}
+.hdr-ram-badge{display:none;align-items:center}
+body.ram-home .hdr-ram-badge{display:inline-flex}
+.ram-svg{height:32px;width:auto;display:block;overflow:visible}
+.ram-moon{transform-box:fill-box;transform-origin:center;animation:ramGlow 3.6s ease-in-out infinite}
+@keyframes ramGlow{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){.ram-stars,.ram-moon{animation:none}}
+.chat-main-pane[data-theme="ramadan"]{background:radial-gradient(ellipse at 12% 12%,rgba(13,148,136,0.28),transparent 50%),radial-gradient(ellipse at 86% 18%,rgba(251,191,36,0.24),transparent 48%),radial-gradient(ellipse at 50% 88%,rgba(6,78,59,0.22),transparent 54%),linear-gradient(160deg,#ecfdf5 0%,#f0fdfa 52%,#fefce8 100%)}
+.chat-main-pane[data-theme="ramadan"]::before{content:"\2726   \263E   \2726   \263E   \2726";position:absolute;inset:0;pointer-events:none;z-index:0;font-size:26px;letter-spacing:44px;line-height:112px;color:rgba(15,118,110,0.09);text-align:center;overflow:hidden;transform:rotate(-8deg)}
+.chat-main-pane[data-theme="ramadan"] .msg-me{background:linear-gradient(135deg,#0f766e 0%,#064e3b 100%);border:1px solid rgba(251,191,36,0.40);box-shadow:0 4px 14px rgba(6,78,59,0.28)}
+.chat-main-pane[data-theme="ramadan"] .chat-date-pill{background:rgba(254,249,195,0.88);border-color:rgba(217,119,6,0.42);color:#92400e}
+.chat-main-pane[data-theme="ramadan"] .chat-send-btn{background:linear-gradient(135deg,#0f766e,#d97706);box-shadow:0 4px 12px rgba(6,78,59,0.32)}
+body.dark-page .chat-main-pane[data-theme="ramadan"]{background:radial-gradient(ellipse at 12% 12%,rgba(15,118,110,0.34),transparent 50%),radial-gradient(ellipse at 86% 18%,rgba(217,119,6,0.26),transparent 48%),linear-gradient(160deg,#041614 0%,#05101a 56%,#171006 100%)!important}
+body.dark-page .chat-main-pane[data-theme="ramadan"]::before{color:rgba(253,224,71,0.10)}
+body.dark-page .chat-main-pane[data-theme="ramadan"] .chat-date-pill{background:rgba(6,28,26,0.84)!important;border-color:rgba(251,191,36,0.34)!important;color:#fde68a!important}
+body.ram-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(13,148,136,0.20),transparent 48%),radial-gradient(ellipse at 90% 18%,rgba(251,191,36,0.18),transparent 48%),rgba(248,253,252,0.78)!important}
+body.dark-page.ram-home .chat-sidebar{background:radial-gradient(ellipse at 10% 10%,rgba(15,118,110,0.26),transparent 48%),radial-gradient(ellipse at 90% 18%,rgba(217,119,6,0.20),transparent 48%),rgba(5,18,18,0.82)!important}
+body.ram-home .chat-header-pill{border-color:rgba(217,119,6,0.48)!important}
 </style>
 </head>
 <body>
@@ -499,36 +554,6 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
     <path d="M 596 6 L 598 6 L 599 38 L 601 38 L 601 62 L 604 62 L 604 90 L 608 90 L 608 120 L 612 120 L 612 153 L 582 153 L 582 120 L 586 120 L 586 90 L 590 90 L 590 62 L 593 62 L 593 38 L 595 38 Z" fill="#1e3a8a"/>
     <line x1="597" y1="62" x2="597" y2="152" stroke="#fff" stroke-width="2.2"/><line x1="591" y1="95" x2="591" y2="152" stroke="#fff" stroke-width="1.8"/><line x1="603" y1="110" x2="603" y2="152" stroke="#fff" stroke-width="1.8"/>
     <path d="M 385 172 Q 532 130 678 172 Q 532 146 385 172 Z" fill="#1e3a8a"/>
-    <g class="login-xmas-decor">
-      <g transform="translate(558,-22) rotate(12 38 35)">
-        <path d="M 10 48 C 16 14 42 2 68 16 C 54 20 52 34 55 48 Z" fill="#dc2626"/>
-        <circle cx="71" cy="18" r="7.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-        <rect x="4" y="44" width="54" height="14" rx="7" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-      </g>
-      <g transform="translate(632,46) rotate(-9 14 34) scale(3.05)">
-        <g class="xmas-santa-g">
-          <ellipse cx="14" cy="36" rx="10" ry="3" fill="rgba(0,0,0,0.18)"/>
-          <rect x="7" y="31" width="5" height="5" rx="1.8" fill="#1e293b"/>
-          <rect x="16" y="31" width="5" height="5" rx="1.8" fill="#1e293b"/>
-          <rect x="6" y="18" width="16" height="15" rx="6" fill="#dc2626"/>
-          <rect x="6" y="25" width="16" height="3" fill="#1e293b"/>
-          <rect x="12" y="24.5" width="4" height="4" rx="0.8" fill="#facc15"/>
-          <path d="M 7 21 L 2.5 25" stroke="#dc2626" stroke-width="3.8" stroke-linecap="round"/>
-          <circle cx="2" cy="25.5" r="2.1" fill="#fde68a"/>
-          <g class="xmas-santa-arm">
-            <path d="M 21 21 L 29 11" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="29.5" cy="10.5" r="2.4" fill="#fde68a"/>
-          </g>
-          <circle cx="14" cy="13" r="6" fill="#fed7aa"/>
-          <path d="M 8.5 14 C 8.5 21.5, 19.5 21.5, 19.5 14 Z" fill="#ffffff"/>
-          <circle cx="12.2" cy="11.5" r="0.95" fill="#0f172a"/><circle cx="15.8" cy="11.5" r="0.95" fill="#0f172a"/>
-          <circle cx="14" cy="13.5" r="1.15" fill="#f87171"/>
-          <path d="M 7.5 10 C 9 2, 19 2, 21.5 9 Z" fill="#dc2626"/>
-          <rect x="7" y="9" width="14" height="3" rx="1.5" fill="#ffffff"/>
-          <circle cx="22" cy="9" r="2.3" fill="#ffffff"/>
-        </g>
-      </g>
-    </g>
   </svg>
   <p style="font-size:15px;font-weight:600;color:#1f2937;margin-top:2px">Welcome back,</p>
   <p style="font-size:13px;color:#4b5563;margin-bottom:20px">Please sign in to your account below.</p>
@@ -562,13 +587,12 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
 
 <!-- MAIN DASHBOARD SCREEN -->
 <div id="appBox" class="hide" style="width:100%">
-  <div id="globalSnow" class="global-snow hide"></div>
   <div class="header-sticky-container">
     <div class="header-curved-box">
       <div class="top-left-box">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <svg class="top-logo" viewBox="0 0 700 185" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="xmasLogoGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#dc2626"/><stop offset="50%" stop-color="#15803d"/><stop offset="100%" stop-color="#ca8a04"/></linearGradient><linearGradient id="nyLogoGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="decLogoGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+          <defs><linearGradient id="nyLogoGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#1e3a8a"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#0f172a"/></linearGradient><linearGradient id="repLogoGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff9933"/><stop offset="50%" stop-color="#000080"/><stop offset="100%" stop-color="#138808"/></linearGradient><linearGradient id="vishuLogoGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#d97706"/><stop offset="52%" stop-color="#eab308"/><stop offset="100%" stop-color="#15803d"/></linearGradient><linearGradient id="ramLogoGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#064e3b"/><stop offset="54%" stop-color="#0f766e"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
           <text x="0" y="150" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="130" letter-spacing="-3" fill="#1e3a8a">Room</text>
           <path d="M 383 44 L 425 22 L 425 152 L 405 152 L 405 50 L 383 50 Z" fill="#1e3a8a"/>
           <path d="M 419 56 C 385 84, 387 128, 395 152 L 431 152 C 438 125, 436 84, 419 56 Z" fill="none" stroke="#1e3a8a" stroke-width="8.5" stroke-linecap="round"/>
@@ -582,42 +606,10 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
           <line x1="582" y1="62" x2="582" y2="152" stroke="#fff" stroke-width="2.2"/><line x1="576" y1="95" x2="576" y2="152" stroke="#fff" stroke-width="1.8"/><line x1="588" y1="110" x2="588" y2="152" stroke="#fff" stroke-width="1.8"/>
           <path d="M 370 172 Q 517 130 663 172 Q 517 146 370 172 Z" fill="#1e3a8a"/>
         </svg>
-                <span id="hdrXmasBadge" class="hdr-xmas-badge" title="Merry Christmas">
-          <svg class="xmas-duo-svg" viewBox="0 0 118 58" xmlns="http://www.w3.org/2000/svg">
-            <g class="xmas-tree-g">
-              <rect x="22" y="45" width="7" height="9" rx="1.5" fill="#78350f"/>
-              <polygon points="25.5,14 8,33 43,33" fill="#15803d"/>
-              <polygon points="25.5,22 5,41 46,41" fill="#166534"/>
-              <polygon points="25.5,30 3,47 48,47" fill="#14532d"/>
-              <polygon class="xmas-star" points="25.5,3 27.6,8.2 33,8.5 28.8,12 30.2,17.3 25.5,14.3 20.8,17.3 22.2,12 18,8.5 23.4,8.2" fill="#facc15"/>
-              <circle class="xmas-light" cx="21" cy="28" r="2.2" fill="#ef4444"/>
-              <circle class="xmas-light d2" cx="30" cy="30" r="2.2" fill="#facc15"/>
-              <circle class="xmas-light d3" cx="17" cy="38" r="2.2" fill="#38bdf8"/>
-              <circle class="xmas-light" cx="26" cy="41" r="2.2" fill="#facc15"/>
-              <circle class="xmas-light d2" cx="35" cy="40" r="2.2" fill="#ef4444"/>
-            </g>
-            <g class="xmas-santa-g" transform="translate(56, 2)">
-              <rect x="13" y="46" width="6" height="7" rx="1.5" fill="#111827"/>
-              <rect x="23" y="46" width="6" height="7" rx="1.5" fill="#111827"/>
-              <path d="M 10 29 C 10 24 32 24 32 29 L 34 47 L 8 47 Z" fill="#dc2626"/>
-              <rect x="9" y="37" width="24" height="3.5" fill="#111827"/>
-              <rect x="19" y="36.5" width="4" height="4.5" rx="0.8" fill="none" stroke="#facc15" stroke-width="1.3"/>
-              <g class="xmas-santa-arm">
-                <path d="M 31 28 Q 41 21 44 15" stroke="#dc2626" stroke-width="5" stroke-linecap="round" fill="none"/>
-                <circle cx="44" cy="14" r="3" fill="#ffffff"/>
-              </g>
-              <circle cx="21" cy="19" r="8.5" fill="#fed7aa"/>
-              <path d="M 12.5 20 C 12.5 31 29.5 31 29.5 20 C 26 23 16 23 12.5 20 Z" fill="#ffffff"/>
-              <circle cx="18" cy="17.5" r="1.1" fill="#111827"/>
-              <circle cx="24" cy="17.5" r="1.1" fill="#111827"/>
-              <circle cx="21" cy="19.5" r="1.4" fill="#ef4444"/>
-              <path d="M 12 14 C 13 5 29 5 30 14 Z" fill="#dc2626"/>
-              <path d="M 27 8 Q 34 9 35 15" stroke="#dc2626" stroke-width="4" stroke-linecap="round" fill="none"/>
-              <circle cx="35.5" cy="15.5" r="2.8" fill="#ffffff"/>
-              <rect x="11" y="13" width="20" height="3.5" rx="1.8" fill="#ffffff"/>
-            </g>
-          </svg>
-        </span>
+        <span id="hdrRepBadge" class="hdr-rep-badge" title="Happy Republic Day"><svg class="rep-svg" viewBox="0 0 116 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="repBadgeGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff9933"/><stop offset="52%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#138808"/></linearGradient></defs><g class="rep-chakra" stroke="#000080" stroke-width="1.8" fill="none"><circle cx="22" cy="24" r="15"/><circle cx="22" cy="24" r="2.8" fill="#000080" stroke="none"/><line x1="22" y1="9" x2="22" y2="39"/><line x1="7" y1="24" x2="37" y2="24"/><line x1="11.4" y1="13.4" x2="32.6" y2="34.6"/><line x1="32.6" y1="13.4" x2="11.4" y2="34.6"/><line x1="16.3" y1="10.1" x2="27.7" y2="37.9"/><line x1="27.7" y1="10.1" x2="16.3" y2="37.9"/><line x1="10.1" y1="18.3" x2="33.9" y2="29.7"/><line x1="33.9" y1="18.3" x2="10.1" y2="29.7"/></g><text x="45" y="25" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="16" fill="url(#repBadgeGrad)">IND</text><text id="hdrRepOrd" x="45" y="39" font-family="Arial, sans-serif" font-weight="800" font-size="10.5" fill="#138808">26 JAN</text></svg></span>
+        <span id="hdrValBadge" class="hdr-val-badge" title="Happy Valentine's Day">&#128150;</span>
+        <span id="hdrVishuBadge" class="hdr-vishu-badge" title="Happy Vishu"><svg class="vishu-svg" viewBox="0 0 118 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vishuBadgeGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#d97706"/><stop offset="55%" stop-color="#eab308"/><stop offset="100%" stop-color="#15803d"/></linearGradient></defs><g transform="translate(6,2)"><ellipse cx="14" cy="40" rx="10" ry="2.6" fill="#92400e"/><rect x="12" y="22" width="4" height="18" rx="1.5" fill="#d97706"/><path d="M4 22 Q14 29 24 22 Z" fill="#eab308" stroke="#b45309" stroke-width="0.9"/><path class="vishu-flame" d="M14 5 C19 12 19 18 14 20 C9 18 9 12 14 5 Z" fill="#f59e0b"/><path class="vishu-flame" d="M14 10 C16.5 14 16.5 17.5 14 18.8 C11.5 17.5 11.5 14 14 10 Z" fill="#fef08a"/></g><text x="36" y="27" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="16" fill="url(#vishuBadgeGrad)">VISHU</text><text id="hdrVishuYr" x="36" y="40" font-family="Arial, sans-serif" font-weight="800" font-size="10.5" fill="#15803d">15 APR</text></svg></span>
+        <span id="hdrRamBadge" class="hdr-ram-badge" title="Ramadan Kareem"><svg class="ram-svg" viewBox="0 0 132 48" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="ramBadgeGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0f766e"/><stop offset="55%" stop-color="#d97706"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs><g class="ram-moon"><path d="M23 9 A14 14 0 1 0 33 33 A11 11 0 1 1 23 9 Z" fill="#f59e0b" stroke="#b45309" stroke-width="0.9"/><polygon points="31,11 32.3,14.2 35.8,14.4 33,16.5 33.9,19.8 31,17.9 28.1,19.8 29,16.5 26.2,14.4 29.7,14.2" fill="#fde047"/></g><text x="44" y="25" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="13.5" fill="url(#ramBadgeGrad)">RAMADAN</text><text id="hdrRamDay" x="44" y="39" font-family="Arial, sans-serif" font-weight="800" font-size="10.5" fill="#0f766e">DAY 1/30</text></svg></span>
         <span id="hdrNyBadge" class="hdr-ny-badge" title="Happy New Year">
           <svg class="ny-2027-svg" viewBox="0 0 132 54" xmlns="http://www.w3.org/2000/svg">
             <defs><linearGradient id="nyYearGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="50%" stop-color="#fbbf24"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs>
@@ -650,20 +642,6 @@ body.dark-page .bp-stub{background:#0a0a0a;border-color:#2a2a2a}
                   <text id="hdrNyNew" x="79" y="74" text-anchor="start" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="30" fill="url(#nyYearGrad)">7</text>
                 </g>
               </g>
-            </g>
-          </svg>
-        </span>
-        <span id="hdrDecBadge" class="hdr-dec-badge" title="Hello December">
-          <svg class="dec-svg" viewBox="0 0 116 48" xmlns="http://www.w3.org/2000/svg">
-            <defs><linearGradient id="decYearGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs>
-            <g class="dec-flake" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round">
-              <line x1="22" y1="6" x2="22" y2="42"/>
-              <line x1="6" y1="15" x2="38" y2="33"/>
-              <line x1="38" y1="15" x2="6" y2="33"/>
-              <circle cx="22" cy="24" r="3.5" fill="#38bdf8" stroke="none"/>
-            </g>
-            <g class="dec-txt">
-              <text x="48" y="33" font-family="Arial Black, Impact, sans-serif" font-weight="900" font-size="25" letter-spacing="0.5" fill="url(#decYearGrad)">DEC</text>
             </g>
           </svg>
         </span>
@@ -1493,41 +1471,7 @@ var megaBackgrounds = [
   'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=1200&q=75',
   'https://images.unsplash.com/photo-1578895101408-1a364e49ee90?auto=format&fit=crop&w=1200&q=75'
 ];
-var xmasBackgrounds = [
-  'https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1200&q=75',
-  'https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=1200&q=75',
-  'https://images.unsplash.com/photo-1482517967863-00e15c9b44be?auto=format&fit=crop&w=1200&q=75',
-  'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=1200&q=75',
-  'https://images.unsplash.com/photo-1544273677-c433136021d4?auto=format&fit=crop&w=1200&q=75',
-  'https://images.unsplash.com/photo-1512909006721-3d6018887383?auto=format&fit=crop&w=1200&q=75'
-];
-function isXmasSeasonNow() {
-  var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
-  return m === 12 && day >= 15 && day <= 27;
-}
 function setRandomBackground() {
-  var xmas = isXmasSeasonNow();
-  document.body.classList.toggle("xmas-login", xmas);
-  if(xmas) {
-    var xbg = xmasBackgrounds[Math.floor(Math.random() * xmasBackgrounds.length)];
-    document.body.style.backgroundImage = "linear-gradient(rgba(15,23,42,0.42), rgba(20,8,12,0.48)), url('" + xbg + "')";
-    document.body.style.backgroundSize = "cover";
-    document.body.style.backgroundPosition = "center center";
-    document.body.style.backgroundAttachment = "fixed";
-    var gs = $("globalSnow");
-    if(gs) {
-      if(!gs._built) {
-        var fl = "";
-        for(var f = 0; f < 28; f++) {
-          var sz = 4 + (f % 4) * 1.4;
-          fl += '<i style="left:' + ((f * 37) % 100) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-duration:' + (7 + (f % 6) * 1.3) + 's,' + (3 + (f % 3)) + 's;animation-delay:' + ((f % 8) * 0.7) + 's"></i>';
-        }
-        gs.innerHTML = fl; gs._built = true;
-      }
-      gs.className = "global-snow";
-    }
-    return;
-  }
   var bg = megaBackgrounds[Math.floor(Math.random() * megaBackgrounds.length)];
   document.body.style.backgroundImage = "linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url('" + bg + "')";
   document.body.style.backgroundSize = "cover";
@@ -2068,9 +2012,10 @@ var _fxPlayed = false;
 function playFestiveIntro() {
   if(_fxPlayed) return;
   if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var isXmas = document.body.classList.contains("xmas-home");
   var isNy = document.body.classList.contains("ny-home");
-  if(!isXmas && !isNy) return;
+  var isRep = document.body.classList.contains("rep-home");
+  var isVishu = document.body.classList.contains("vishu-home");
+  if(!isNy && !isRep && !isVishu) return;
   _fxPlayed = true;
   var old = $("festiveFxCanvas"); if(old) old.remove();
   var cv = document.createElement("canvas");
@@ -2084,12 +2029,12 @@ function playFestiveIntro() {
   var rect = logoEl ? logoEl.getBoundingClientRect() : null;
   var originX = (rect && rect.width) ? (rect.left + rect.width / 2) : (W * 0.25);
   var originY = (rect && rect.height) ? (rect.top + rect.height / 2) : 52;
-  var cols = isNy ? ["#facc15", "#38bdf8", "#a855f7", "#ffffff", "#f59e0b"] : ["#ef4444", "#22c55e", "#facc15", "#ffffff", "#fb7185"];
+  var cols = isNy ? ["#facc15", "#38bdf8", "#a855f7", "#ffffff", "#f59e0b"] : (isVishu ? ["#fde047", "#f59e0b", "#fef9c3", "#22c55e", "#fbbf24"] : ["#ff9933", "#ffffff", "#138808", "#38bdf8", "#facc15"]);
   var rockets = [], particles = [];
   function spawnBurst(cx, cy, count) {
     for(var i = 0; i < count; i++) {
       var ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28, spd = 2.6 + Math.random() * 6.2;
-      particles.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.5, r: 2.3 + Math.random() * 2.8, col: cols[Math.floor(Math.random() * cols.length)], alpha: 1, decay: 0.014 + Math.random() * 0.012, star: isXmas && Math.random() < 0.28 });
+      particles.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.5, r: 2.3 + Math.random() * 2.8, col: cols[Math.floor(Math.random() * cols.length)], alpha: 1, decay: 0.014 + Math.random() * 0.012, star: (isRep || isVishu) && Math.random() < 0.24 });
     }
   }
   function launchRocket(tx, ty, count) {
@@ -2140,7 +2085,6 @@ function playFestiveIntro() {
 }
 
 function openDashboard(){
-  document.body.classList.remove("xmas-login");
   try { history.replaceState({ r110: "home" }, ""); } catch(e) {}
   $("loginBox").className = "hide"; $("loginFooter").className = "hide"; $("appBox").className = "";
   document.body.style.background = "#f8fafc"; document.body.style.justifyContent = "flex-start"; document.body.style.padding = "0";
@@ -2150,8 +2094,7 @@ function openDashboard(){
 
 function logout(){
   cur = null; TOKEN = ""; localStorage.removeItem("r110_tok"); try { sessionStorage.removeItem("r110_tok"); } catch(err) {} localStorage.removeItem("r110_saved_uid"); try { sessionStorage.removeItem("r110_sess_uid"); } catch(err) {}
-  document.body.classList.remove("dark-page", "xmas-home", "ny-home", "dec-home", "chat-thread-open");
-  if($("globalSnow")) $("globalSnow").className = "global-snow hide";
+  document.body.classList.remove("dark-page", "ny-home", "rep-home", "val-home", "vishu-home", "ram-home", "chat-thread-open");
   $("appBox").className = "hide"; $("loginBox").className = "login-box"; prefetchFaceIdOpts(); $("loginFooter").className = "footer-text";
   document.body.style.padding = "20px"; setRandomBackground(); document.body.style.justifyContent = "center";
 }
@@ -2786,54 +2729,81 @@ function selectAllMembers(flag) {
   updateSpecificHint();
 }
 
-function xmasInfo() {
-  var t = todayISO(), y = Number(t.slice(0, 4));
-  if(t < y + "-12-15" || t > y + "-12-27") return null;
-  return { diff: Math.round((new Date(y + "-12-25") - new Date(t)) / 86400000) };
-}
 function nyInfo() {
   var t = todayISO(), m = Number(t.slice(5, 7)), d = Number(t.slice(8, 10)), y = Number(t.slice(0, 4));
   if(!((m === 12 && d >= 28) || (m === 1 && d <= 3))) return null;
   var ty = m === 12 ? y + 1 : y;
   return { year: ty, diff: Math.round((new Date(ty + "-01-01") - new Date(t)) / 86400000) };
 }
-function decInfo() {
-  var t = todayISO();
-  return t.slice(5, 7) === "12" ? { year: t.slice(0, 4) } : null;
+function repInfo() {
+  var t = todayISO(), y = Number(t.slice(0, 4));
+  if(t < y + "-01-24" || t > y + "-01-26") return null;
+  return { year: y, count: y - 1949, diff: Math.round((new Date(y + "-01-26") - new Date(t)) / 86400000) };
+}
+function valInfo() {
+  var t = todayISO(), y = Number(t.slice(0, 4));
+  if(t < y + "-02-12" || t > y + "-02-14") return null;
+  return { year: y, diff: Math.round((new Date(y + "-02-14") - new Date(t)) / 86400000) };
+}
+function vishuInfo() {
+  var t = todayISO(), y = Number(t.slice(0, 4));
+  var dates = { 2026: "04-15", 2027: "04-15", 2028: "04-14", 2029: "04-14", 2030: "04-15" };
+  var target = y + "-" + (dates[y] || "04-14");
+  var diff = Math.round((new Date(target) - new Date(t)) / 86400000);
+  if(diff < 0 || diff > 2) return null;
+  return { year: y, day: Number(target.slice(8, 10)), diff: diff };
+}
+function ramInfo() {
+  var t = todayISO(), y = Number(t.slice(0, 4));
+  var starts = { 2027: "2027-02-08", 2028: "2028-01-28", 2029: "2029-01-16", 2030: "2030-01-06" };
+  var start = starts[y]; if(!start) return null;
+  var dayNum = Math.round((new Date(t) - new Date(start)) / 86400000) + 1;
+  if(dayNum < 1 || dayNum > 30) return null;
+  return { year: y, day: dayNum, total: 30 };
 }
 function renderNatDay() {
-  var el = $("natDayBanner"), xmas = xmasInfo(), ny = xmas ? null : nyInfo(), dec = (xmas || ny) ? null : decInfo();
-  document.body.classList.toggle("xmas-home", !!xmas && !!cur);
-  document.body.classList.toggle("ny-home", !xmas && !!ny && !!cur);
-  document.body.classList.toggle("dec-home", !xmas && !ny && !!dec && !!cur);
+  var el = $("natDayBanner"), ny = nyInfo(), rep = ny ? null : repInfo(), val = (ny || rep) ? null : valInfo(), vishu = (ny || rep || val) ? null : vishuInfo(), ram = (ny || rep || val || vishu) ? null : ramInfo();
+  document.body.classList.toggle("ny-home", !!ny && !!cur);
+  document.body.classList.toggle("rep-home", !ny && !!rep && !!cur);
+  document.body.classList.toggle("val-home", !ny && !rep && !!val && !!cur);
+  document.body.classList.toggle("vishu-home", !ny && !rep && !val && !!vishu && !!cur);
+  document.body.classList.toggle("ram-home", !ny && !rep && !val && !vishu && !!ram && !!cur);
+  if(vishu && $("hdrVishuYr")) { $("hdrVishuYr").textContent = vishu.day + " APR"; }
+  if(ram && $("hdrRamDay")) { $("hdrRamDay").textContent = "DAY " + ram.day + "/" + ram.total; }
   if(ny && $("hdrNyPrefix")) { var yrS = String(ny.year), prS = String(ny.year - 1); $("hdrNyPrefix").textContent = yrS.slice(0, -1); if($("hdrNyOld")) $("hdrNyOld").textContent = prS.slice(-1); if($("hdrNyNew")) $("hdrNyNew").textContent = yrS.slice(-1); }
-  var gs = $("globalSnow");
-  if(gs) {
-    if((!!dec || !!xmas) && !!cur) {
-      if(!gs._built) {
-        var fl = "";
-        for(var f = 0; f < 28; f++) {
-          var sz = 4 + (f % 4) * 1.4;
-          fl += '<i style="left:' + ((f * 3.6 + (f % 3)) % 98).toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-delay:' + ((f * 0.47) % 7).toFixed(2) + 's;animation-duration:' + (5.5 + (f % 5) * 1.1).toFixed(1) + 's"></i>';
-        }
-        gs.innerHTML = fl; gs._built = true;
-      }
-      gs.className = "global-snow";
-    } else { gs.className = "global-snow hide"; }
-  }
+  if(rep && $("hdrRepOrd")) { $("hdrRepOrd").textContent = ordSuffix(rep.count); }
   if(!el) return;
-  if(xmas) {
-    var xsub = xmas.diff > 1 ? xmas.diff + " days to Christmas &bull; 25 Dec" : (xmas.diff === 1 ? "Christmas Eve! &#127876;" : (xmas.diff === 0 ? "Merry Christmas! &#127877;&#127873;" : "Happy Holidays! &#10052;&#65039;"));
-    var snow = "";
-    for(var j = 0; j < 14; j++) snow += '<i style="left:' + (4 + j * 7) + '%;animation-delay:' + ((j * 0.41) % 4.5).toFixed(2) + 's;animation-duration:' + (3.8 + (j % 4) * 0.5) + 's"></i>';
-    setHtmlIfChanged(el, '<div class="xmassnow">' + snow + '</div><div style="font-size:34px;line-height:1;position:relative;z-index:2;flex-shrink:0">&#127876;</div><div class="nattxt"><div class="t1">Merry Christmas! &#127877;&#10052;&#65039;</div><div class="t2">' + xsub + '</div><div class="t3">Wishing everyone in Room 110 joy, warmth &amp; good food</div></div>');
-    el.className = "xmasday";
-  } else if(ny) {
+  if(ny) {
     var nsub = ny.diff > 1 ? ny.diff + " days to " + ny.year + " &bull; 1 Jan" : (ny.diff === 1 ? "New Year's Eve! &#127878;" : (ny.diff === 0 ? "Happy New Year " + ny.year + "! &#129346;" : "Welcome " + ny.year + "! &#127881;"));
     var spCols = ["#fbbf24", "#38bdf8", "#f472b6", "#ffffff"], sp = "";
     for(var k = 0; k < 16; k++) sp += '<i style="left:' + (3 + k * 6.2) + '%;background:' + spCols[k % 4] + ';animation-delay:' + ((k * 0.31) % 4).toFixed(2) + 's;animation-duration:' + (3.2 + (k % 4) * 0.5) + 's"></i>';
     setHtmlIfChanged(el, '<div class="nyspark">' + sp + '</div><div style="font-size:34px;line-height:1;position:relative;z-index:2;flex-shrink:0">&#127878;</div><div class="nattxt"><div class="t1">Happy New Year ' + ny.year + '! &#10024;</div><div class="t2">' + nsub + '</div><div class="t3">Wishing everyone in Room 110 a bright &amp; prosperous year</div></div>');
     el.className = "nyday";
+  } else if(rep) {
+    var rsub = rep.diff > 1 ? rep.diff + " days to Republic Day &bull; 26 Jan" : (rep.diff === 1 ? "Republic Day Eve! &#127470;&#127475;" : ordSuffix(rep.count) + " Republic Day &bull; 26 Jan");
+    var rcCols = ["#ff9933", "#ffffff", "#138808"], rc = "";
+    for(var ri = 0; ri < 15; ri++) rc += '<i style="left:' + (3 + ri * 6.4) + '%;background:' + rcCols[ri % 3] + ';animation-delay:' + ((ri * 0.33) % 4).toFixed(2) + 's;animation-duration:' + (3.6 + (ri % 4) * 0.45) + 's"></i>';
+    setHtmlIfChanged(el, '<div class="rep-confetti">' + rc + '</div><div style="font-size:34px;line-height:1;position:relative;z-index:2;flex-shrink:0">&#127470;&#127475;</div><div class="nattxt"><div class="t1">Happy ' + ordSuffix(rep.count) + ' Republic Day!</div><div class="t2">' + rsub + '</div><div class="t3">Celebrating unity, pride &amp; freedom in Room 110</div></div>');
+    el.className = "repday";
+  } else if(val) {
+    var vsub = val.diff > 1 ? val.diff + " days to Valentine&#39;s Day &bull; 14 Feb" : (val.diff === 1 ? "Valentine&#39;s Eve! &#128149;" : "14 Feb &bull; Spreading love in Room 110");
+    var vh = "", vgl = ["&#10084;&#65039;","&#128150;","&#128149;","&#128151;","&#10024;"];
+    for(var vi = 0; vi < 12; vi++) vh += '<i style="left:' + (vi * 8.2 + 3) + '%;font-size:' + (10 + (vi % 3) * 4) + 'px;animation-delay:' + ((vi * 0.42) % 4).toFixed(2) + 's">' + vgl[vi % vgl.length] + '</i>';
+    setHtmlIfChanged(el, '<div class="val-hearts">' + vh + '</div><div style="font-size:34px;line-height:1;position:relative;z-index:2;flex-shrink:0">&#128149;</div><div class="nattxt"><div class="t1">Happy Valentine&#39;s Day! &#10084;&#65039;</div><div class="t2">' + vsub + '</div><div class="t3">Split bills, not hearts &mdash; have a lovely day!</div></div>');
+    el.className = "valday";
+  } else if(vishu) {
+    var visub = vishu.diff > 1 ? vishu.diff + " days to Vishu &bull; " + vishu.day + " Apr" : (vishu.diff === 1 ? "Vishu Eve &bull; Prepare the Vishukkani! &#129684;" : vishu.day + " Apr &bull; Vishu Ashamsakal! &#127804;");
+    var vpCols = ["#fde047", "#facc15", "#fef08a", "#4ade80"], vp = "";
+    for(var vpi = 0; vpi < 14; vpi++) vp += '<i style="left:' + (3 + vpi * 6.8) + '%;background:' + vpCols[vpi % 4] + ';animation-delay:' + ((vpi * 0.36) % 4).toFixed(2) + 's;animation-duration:' + (3.8 + (vpi % 4) * 0.45) + 's"></i>';
+    setHtmlIfChanged(el, '<div class="vishu-petals">' + vp + '</div><div style="font-size:34px;line-height:1;position:relative;z-index:2;flex-shrink:0">&#129684;</div><div class="nattxt"><div class="t1">Happy Vishu! &#10024;</div><div class="t2">' + visub + '</div><div class="t3">Prosperity, golden light &amp; Vishukkaineettam to Room 110</div></div>');
+    el.className = "vishuday";
+  } else if(ram) {
+    var rst = "";
+    for(var rsi = 0; rsi < 14; rsi++) rst += '<i style="left:' + (5 + (rsi * 7) % 92) + '%;top:' + (10 + (rsi * 19) % 78) + '%;width:' + (3 + (rsi % 3) * 1.5) + 'px;height:' + (3 + (rsi % 3) * 1.5) + 'px;animation-delay:' + ((rsi * 0.31) % 3).toFixed(2) + 's"></i>';
+    var ramRem = ram.total - ram.day;
+    var rmsub = "Day " + ram.day + " of " + ram.total + (ramRem > 0 ? " &bull; " + ramRem + (ramRem === 1 ? " day" : " days") + " remaining" : " &bull; Final day of fasting");
+    setHtmlIfChanged(el, '<div class="ram-stars">' + rst + '</div><div style="font-size:34px;line-height:1;position:relative;z-index:2;flex-shrink:0">&#127769;</div><div class="nattxt"><div class="t1">Ramadan Kareem! &#10024;</div><div class="t2">' + rmsub + '</div><div class="t3">Wishing peace, blessings &amp; easy fasts to Room 110</div></div>');
+    el.className = "ramday";
   } else {
     el.className = "hide";
   }
@@ -3826,7 +3796,10 @@ function renderChatContactsList() {
 }
 
 var CHAT_THEMES = [
-  { id: "xmas", name: "Christmas", grad: "linear-gradient(135deg,#dc2626,#15803d)" },
+  { id: "republic", name: "Republic", grad: "linear-gradient(135deg,#ff9933,#138808)" },
+  { id: "valentine", name: "Valentine", grad: "linear-gradient(135deg,#e11d48,#ec4899)" },
+  { id: "vishu", name: "Vishu", grad: "linear-gradient(135deg,#eab308,#15803d)" },
+  { id: "ramadan", name: "Ramadan", grad: "linear-gradient(135deg,#0f766e,#d97706)" },
   { id: "default", name: "Aurora", grad: "linear-gradient(135deg,#4f46e5,#0ea5e9)" },
   { id: "ocean", name: "Ocean", grad: "linear-gradient(135deg,#06b6d4,#1d4ed8)" },
   { id: "sunset", name: "Sunset", grad: "linear-gradient(135deg,#fb7185,#9333ea)" },
@@ -3841,7 +3814,7 @@ function getChatThemeKey(target) {
   return [cName, t].sort().join("::");
 }
 function getActiveChatTheme() {
-  var fallback = document.body.classList.contains("xmas-home") ? "xmas" : "default";
+  var fallback = document.body.classList.contains("ram-home") ? "ramadan" : (document.body.classList.contains("vishu-home") ? "vishu" : (document.body.classList.contains("val-home") ? "valentine" : (document.body.classList.contains("rep-home") ? "republic" : "default")));
   var key = getChatThemeKey(activeChatTarget), entry = chatThemes && chatThemes[key];
   if(entry) return typeof entry === "string" ? entry : (entry.id || fallback);
   try {
